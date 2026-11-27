@@ -89,16 +89,13 @@ export default function Header() {
 							aria-label={m.mobile_navigation()}
 						>
 							<ul>
-								{links.map((link, index) => (
+								{links.map((link) => (
 									<li key={link.to}>
 										<Link
 											to={link.to}
 											onClick={() => setOpen(false)}
 											className="group flex items-baseline gap-4 border-b border-bone/10 py-4 text-bone data-[status=active]:text-brass-light"
 										>
-											<span className="font-mono text-[0.66rem] font-semibold uppercase leading-none tracking-[0.18em] text-brass">
-												{String(index + 1).padStart(2, "0")}
-											</span>
 											<span className="flex-1 font-serif text-[1.75rem] leading-tight tracking-[-0.02em] transition-colors group-hover:text-brass-light">
 												{link.label}
 											</span>
