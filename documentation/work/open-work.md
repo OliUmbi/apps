@@ -311,6 +311,8 @@ surfaces; `2026.11.18-test.4` aligned the browser chrome;
 - [x] Uncle-T: "selbständig" corrected to "selbstständig"; "Abdankungen &
   Trauerfeiern" added to the catering formats because families search for it.
   The odd seventh format spans the full last row.
+- [x] Uncle-T: the mobile drawer drops the `01`-`03` numbering on the owner's
+  request; links lead with the label and the arrow. (`2026.11.27-test.2`)
 - [x] Jublawoma: the olive/beige palette is replaced by white paper, near-black
   ink and the flyer red `#a93343`. Illustrations render at full saturation, the
   nav CTA and primary buttons carry the red, and the About partner band is a
