@@ -8,9 +8,13 @@ WORKDIR /workspace
 RUN npm install -g corepack@0.36.0 && corepack enable pnpm
 
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml web/tsconfig.json ./
-COPY web/sites/studio/package.json sites/studio/package.json
+# Fetch resolves the whole lockfile into the store in a layer keyed only by the
+# lockfile. Package source edits then install offline instead of re-downloading
+# every dependency (the registry rate-limits bursts).
+RUN pnpm fetch
 COPY web/packages/ packages/
-RUN pnpm install --frozen-lockfile
+COPY web/sites/studio/package.json sites/studio/package.json
+RUN pnpm install --offline --frozen-lockfile
 
 COPY web/sites/studio/ sites/studio/
 RUN pnpm run build:studio

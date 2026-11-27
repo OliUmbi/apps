@@ -207,6 +207,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Maven Central rate-limits anonymous clients; four image builds pulling
+      # dependencies at once already crowds the tag build, and web installs are
+      # quick cache hits. Keeping the fan-out low avoids the 429 bursts.
+      max-parallel: 4
       matrix:
         include:
           - image: apps-identity

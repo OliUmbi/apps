@@ -70,6 +70,15 @@ The workflow uses GitHub Actions cache for layer reuse and `GITHUB_TOKEN` with
 new tag reuses the previous tag's compiled Caddy and base layers instead of
 starting cold. No other secret is needed to publish.
 
+Dependency downloads are cached in their own layers: the Java images resolve
+Maven artifacts with `dependency:go-offline` keyed only by the POMs, and the web
+images run `pnpm fetch` keyed only by the lockfile before installing `--offline`.
+A source edit therefore reuses the local repository or store instead of asking
+Maven Central or the npm registry for every artifact again — anonymous Maven
+clients get HTTP 429 on those bursts. Both dependency steps and the package step
+retry up to three times with backoff, and the image matrix runs at most four
+builds at once. The `java` job keeps `actions/setup-java`'s Maven cache.
+
 ## Release flow
 
 ```text

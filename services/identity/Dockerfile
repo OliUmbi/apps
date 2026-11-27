@@ -10,9 +10,24 @@ COPY services/shared/pom.xml shared/pom.xml
 COPY services/identity/pom.xml identity/pom.xml
 COPY services/messaging/pom.xml messaging/pom.xml
 COPY services/assets/pom.xml assets/pom.xml
+# Dependencies resolve in their own layer, keyed only by the POMs. Source edits
+# then reuse the local repository instead of asking Maven Central for every
+# artifact again (anonymous clients get HTTP 429 on those bursts). -U makes the
+# retry revisit an artifact the previous attempt failed to resolve.
+RUN for attempt in 1 2 3; do \
+      mvn -U -q -pl identity -am -DskipTests dependency:go-offline && break; \
+      if [ "$attempt" = 3 ]; then exit 1; fi; \
+      sleep $((attempt * 20)); \
+    done
 COPY services/shared/src shared/src
 COPY services/identity/src identity/src
-RUN mvn -q -pl identity -am -DskipTests package
+# The only step that can still touch the network; three bounded attempts keep a
+# transient 429 from failing a tag build.
+RUN for attempt in 1 2 3; do \
+      mvn -U -q -pl identity -am -DskipTests package && break; \
+      if [ "$attempt" = 3 ]; then exit 1; fi; \
+      sleep $((attempt * 20)); \
+    done
 
 FROM eclipse-temurin:25-jre-alpine@sha256:e1898fd6a11fc965a994d8ace186fd3585aeb636cf8f05f47a723fcfee0b0918
 WORKDIR /app

@@ -25,6 +25,9 @@ jobs:
 
     strategy:
       fail-fast: false
+      # Maven Central rate-limits anonymous clients; four builds at once is the
+      # ceiling that still keeps a tag build inside the publish window.
+      max-parallel: 4
       matrix:
         include:
           - image: apps-identity
