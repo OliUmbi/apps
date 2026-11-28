@@ -361,6 +361,12 @@ the newsletter and audit work below.
   PostgreSQL is at Flyway V012, Caddy obtained the wildcard certificates, the
   first admin exists and the public sites answer through the router. SSH is
   key-only; `deploy` has passwordless sudo. (2026-11-28)
+- [x] Dyndns is enabled: the timer is active, all existing A records resolve and
+  the apex-update bug was fixed on 2026-11-29. `admin.*` warnings for
+  Jublawoma/Zelglihof are expected until the legacy names are retired.
+- [x] The first backup ran, its success metric was written and the archive was
+  pulled to the workstation (`C:\Users\olive\backups\oliumbi-apps`); the age
+  round-trip and archive contents were verified. (2026-11-29)
 - [x] Removed the hidden `www.jublawoma.ch` subdomain zone via the Infomaniak
   API; deleting it also removed its A record, so the parent A was recreated in
   `jublawoma.ch`. Both authoritative nameservers converged, Cloudflare DNSSEC
@@ -369,9 +375,9 @@ the newsletter and audit work below.
 - [ ] [owner] Import the real content and media into the new database, then run
   the environment integration pass (forms, reservations, Studio, mail) before
   the first durable public write.
-- [ ] [owner] Enable dyndns after the cutover with a `site.yml` run that passes
-  `-e dyndns_enabled=true`; every later `site.yml` run must keep the flag or the
-  timer is disabled again.
+- [x] Enable dyndns after the cutover with a `site.yml` run that passes
+  `-e dyndns_enabled=true`; the timer is active and every later `site.yml` run
+  must keep the flag or the timer is disabled again. (2026-11-29)
 - [ ] [owner] The restore drill is deferred past go-live; record the backup
   verification date before cutover and schedule the drill. The launch-gate
   restore evidence stays open until then.

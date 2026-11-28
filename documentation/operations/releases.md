@@ -9,6 +9,7 @@ tag actually running afterwards.
 
 | Date (UTC) | Tag deployed | Source commit | Migration | Verified by | Result | Rollback target | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | `2026.11.28-test.4` | `8579001` | `V012` | Oliver | pass with notes | none - first production host | Fresh Debian host; all units healthy; wildcard certificates issued; first admin created; public sites answer; `www.jublawoma.ch` subdomain removed; dyndns enabled after apex fix; first backup pulled. Content import and restore drill still pending. |
 | _example_ | `2026.10.24` | `abc1234` | `V012` | _name_ | pass / pass with notes / rolled back | `2026.10.17` | _what changed, what was checked_ |
 
 The highest migration is currently V012 (V006 studio with audit, V007
