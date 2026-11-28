@@ -12,11 +12,12 @@ Oliumbi is now a static placeholder on `:8004` with its apex route, so it is no
 longer a missing site. The complete launch gate includes deployment/bootstrap,
 application P1 debt, restore and import rehearsals, and content/legal approval;
 see [open work](open-work.md) and the
-[remediation plan](go-live-remediation-plan.md). Migrations end at V011 (V008
-Jublawoma, V009 Uncle-T, V010 Zelglihof and V011 analytics; the monitoring role
-is in V001); V007 is intentionally unused, and the old empty Oliumbi placeholder
-migration is removed with its schema/role reserved in V001. Deploy mechanics are
-in [deployment](../operations/deployment.md); the cutover sequence is below.
+[remediation plan](go-live-remediation-plan.md). Migrations end at V012 (V008
+Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics and V012 the newsletter
+unsubscribe column; the monitoring role is in V001); V007 is intentionally
+unused, and the old empty Oliumbi placeholder migration is removed with its
+schema/role reserved in V001. Deploy mechanics are in
+[deployment](../operations/deployment.md); the cutover sequence is below.
 
 ## Phases
 
@@ -31,7 +32,7 @@ in [deployment](../operations/deployment.md); the cutover sequence is below.
 ## Data migration method
 
 Use the [owner-led manual migration checklist](manual-migration-checklist.md)
-(D16); no importer will be built. The replacement schema is at the V011 baseline
+(D16); no importer will be built. The replacement schema is at the V012 baseline
 until the first accepted production import freezes it.
 
 - **Discover**: row counts, invalid references, status values, duplicates,
@@ -48,6 +49,25 @@ until the first accepted production import freezes it.
   sample-check long content, Unicode, missing images, drafts, future dates and
   deleted states with the owner; crawl migrated routes; store the signed-off
   report with the release.
+
+## Before the old host is wiped
+
+Taking the old machine offline is the point where the source environment becomes
+the backups, not the server. Before the disk is reset:
+
+- Verify the final database export with `pg_restore -l`, the media archive with
+  `tar tzf` and a sample restore; keep the artifacts and checksums off-host.
+- Copy every `.env`, vault file and credential the old stack used, including
+  SMTP, the Infomaniak token and any mailbox passwords. A backup of the database
+  without the mail credentials cannot cut over.
+- Record the current public IP, router forwards (80/443/51820), DNS zone/TTLs,
+  MX/SPF/DKIM/DMARC records and the mailbox/alias list.
+- Copy static files that live outside the database: PDFs, documents, legacy
+  uploads and the media manifest.
+- Keep the `age` private identity or recovery sheet that can decrypt the old
+  archives; do not rotate it before the old backups are restored or retired.
+- Confirm the old disk can be set aside until the new host has passed its smoke
+  tests, or take a full disk image before reinstalling.
 
 ## URL and SEO rules
 

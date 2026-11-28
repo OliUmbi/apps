@@ -39,9 +39,10 @@ uses their HTTP contracts. A site never reads another site's schema.
 | `V009__unclet.sql` | showcases, reviews, inquiries and submission idempotency |
 | `V010__zelglihof.sql` | articles, products, reservations, inquiries, newsletter and submission idempotency |
 | `V011__analytics.sql` | anonymous daily page-view counters |
+| `V012__newsletter_unsubscribe.sql` | optional one-click unsubscribe URL on queue and delivery records |
 
 V007 is intentionally unused (no migration file) because the first Oliumbi
-table set is post-launch; it will start at the then-current head (V012 or
+table set is post-launch; it will start at the then-current head (V013 or
 later), never as an out-of-order V007. The old empty Oliumbi migration is gone.
 The `oliumbi` schema remains reserved for future content and has no tables.
 Its role is provisioned only for the shared anonymous counter; the placeholder
