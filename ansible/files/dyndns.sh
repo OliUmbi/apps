@@ -29,7 +29,9 @@ for fqdn in ${INFOMANIAK_RECORDS}; do
   # registered domain = last two labels (oliumbi.ch, jublawoma.ch, ...)
   domain=$(echo "$fqdn" | sed 's/.*\.\([^.]*\.[^.]*\)$/\1/')
   name=${fqdn%.$domain}
-  [ "$name" = "$fqdn" ] && name="@"
+  # The apex has no label left after stripping the registered domain; the
+  # API serves its A record with source "." (an empty normalized source).
+  [ -z "$name" ] && name="@"
 
   zone=$(api "$API/2/domains/$domain/zones" | jq -r '.data[0].fqdn')
   if [ -z "$zone" ] || [ "$zone" = "null" ]; then
@@ -41,7 +43,8 @@ for fqdn in ${INFOMANIAK_RECORDS}; do
     jq -c --arg fqdn "$fqdn" --arg name "$name" --arg zone "$zone" '
       (.data // [])[] | select(.type == "A")
       | select((.source | gsub("\\.$"; "")) as $s
-          | $s == $fqdn or $s == $name or ($s == $zone and $name == "@"))
+          | $s == $fqdn or $s == $name or $s == $zone or $s == "@"
+            or ($s == "" and $name == "@"))
     ')
 
   if [ -z "$records" ]; then
