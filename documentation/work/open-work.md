@@ -361,12 +361,11 @@ the newsletter and audit work below.
   PostgreSQL is at Flyway V012, Caddy obtained the wildcard certificates, the
   first admin exists and the public sites answer through the router. SSH is
   key-only; `deploy` has passwordless sudo. (2026-11-28)
-- [ ] [owner] Remove the `www` subdomain zone from Infomaniak for
-  `jublawoma.ch`. The parent zone has the correct A record, but the remaining
-  `www` delegation to `nsany*.infomaniak.com` masks it; validating resolvers
-  return a DNSSEC `NSEC Missing` failure while local/legacy resolvers still
-  show the old child record. Delete the subdomain (not only its A record), keep
-  the parent A, then verify with a validating resolver.
+- [x] Removed the hidden `www.jublawoma.ch` subdomain zone via the Infomaniak
+  API; deleting it also removed its A record, so the parent A was recreated in
+  `jublawoma.ch`. Both authoritative nameservers converged, Cloudflare DNSSEC
+  returns `AD: true`, and `https://www.jublawoma.ch/` answers `301`.
+  (2026-11-28)
 - [ ] [owner] Import the real content and media into the new database, then run
   the environment integration pass (forms, reservations, Studio, mail) before
   the first durable public write.
