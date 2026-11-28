@@ -366,6 +366,10 @@ the newsletter and audit work below.
   restore evidence stays open until then.
 - [ ] [owner] Retire the disposable feedback host after the new host is
   verified.
+- [ ] [owner] Retire the legacy `admin.*` hostnames after cutover: remove them
+  from the Caddyfile and `dyndns_records`, delete the remaining A records and
+  keep `studio.*` as the only Studio entry point. They were intentionally not
+  created for the new host.
 
 ## First go-live review (2026-11)
 
