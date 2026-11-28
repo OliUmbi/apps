@@ -164,7 +164,9 @@ export function campaignTestEmail(
 				bodyHtml: bodyHtml(blocks),
 				reason: m.zelglihof_newsletter_email_reason(),
 				unsubscribeUrl,
-				testNote: m.zelglihof_newsletter_email_test_note(),
+				testNote: unsubscribeUrl
+					? undefined
+					: m.zelglihof_newsletter_email_test_note(),
 			}),
 			listUnsubscribe: unsubscribeUrl ?? undefined,
 		},
