@@ -23,14 +23,16 @@ V001 defines schemas, roles (including the read-only `monitoring` role), the
 inbox. V003 defines identity. V004 defines messaging's delivery state and
 attempt history. V005 defines assets. V006 defines the studio schema, including
 the append-only `studio.audit_event` history. V007 is intentionally unused: it
-has no migration file and no table, so a future Oliumbi table set starts at
-V012 rather than becoming an out-of-order migration after the baseline freezes.
-V008–V010 define the three site schemas (jublawoma, unclet, zelglihof), including
-nullable `submission_id` idempotency keys and unique indexes on the five
-public-submission tables. V011 adds the anonymous `analytics.view_daily`
-counter in the V001 `analytics` schema. Every table carries `created_at` and
-`updated_at`, except the append-only `studio.audit_event` (`created_at` only)
-and the pre-aggregated `analytics.view_daily` (`day` is its date).
+has no migration file and no table. V008–V010 define the three site schemas
+(jublawoma, unclet, zelglihof), including nullable `submission_id` idempotency
+keys and unique indexes on the five public-submission tables. V011 adds the
+anonymous `analytics.view_daily` counter in the V001 `analytics` schema. V012
+adds the optional `list_unsubscribe` URL to the queue and delivery records, so
+subscriber mail can carry one-click unsubscribe headers. Every table carries
+`created_at` and `updated_at`, except the append-only `studio.audit_event`
+(`created_at` only) and the pre-aggregated `analytics.view_daily` (`day` is its
+date). A future Oliumbi table set starts after the last applied migration, not
+at a reserved number.
 
 V001 reserves the `oliumbi` content schema and creates its role, but there is no
 Oliumbi content migration and no table. The role is provisioned only for the

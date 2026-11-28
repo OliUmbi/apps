@@ -57,6 +57,9 @@ public class Message {
     @Column(columnDefinition = "text")
     private String html;
 
+    @Column(name = "list_unsubscribe", columnDefinition = "text")
+    private String listUnsubscribe;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "text")
     private MessageStatus status;
@@ -96,6 +99,7 @@ public class Message {
         this.subject = request.getSubject();
         this.text = request.getText();
         this.html = request.getHtml();
+        this.listUnsubscribe = request.getListUnsubscribe();
         this.requestedAt = request.getCreatedAt();
         apply(initialState);
     }
@@ -136,6 +140,7 @@ public class Message {
 
     public DeliveryClaim claim() {
         if (status != MessageStatus.PROCESSING) throw new IllegalStateException("Message is not processing");
-        return new DeliveryClaim(id, attemptCount, site, type, sender, recipient, replyTo, subject, text, html);
+        return new DeliveryClaim(id, attemptCount, site, type, sender, recipient, replyTo, subject, text, html,
+                listUnsubscribe);
     }
 }

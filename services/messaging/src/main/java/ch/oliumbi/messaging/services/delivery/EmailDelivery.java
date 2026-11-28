@@ -73,6 +73,12 @@ public class EmailDelivery {
         } else {
             helper.setText(claim.text(), claim.html());
         }
+        // RFC 2369 / RFC 8058: a subscriber mail names the unsubscribe URL and
+        // offers the one-click POST the public site already implements.
+        if (claim.listUnsubscribe() != null && !claim.listUnsubscribe().isBlank()) {
+            message.setHeader("List-Unsubscribe", "<" + claim.listUnsubscribe() + ">");
+            message.setHeader("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");
+        }
         return message;
     }
 

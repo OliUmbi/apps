@@ -10,6 +10,12 @@ function escapeHtml(value: string) {
 		.replaceAll("'", "&#039;");
 }
 
+export interface EmailMessageOptions {
+	html?: string;
+	/** Absolute URL for the List-Unsubscribe header; the one-click POST route exists. */
+	listUnsubscribe?: string;
+}
+
 export function emailMessage(
 	site: string,
 	sender: string,
@@ -17,6 +23,7 @@ export function emailMessage(
 	subject: string,
 	text: string,
 	replyTo?: string,
+	options?: EmailMessageOptions,
 ): QueuedEmail {
 	return {
 		id: randomUUID(),
@@ -26,7 +33,9 @@ export function emailMessage(
 		replyTo: replyTo ?? null,
 		subject,
 		text,
-		html: `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>`,
+		html:
+			options?.html ?? `<p>${escapeHtml(text).replaceAll("\n", "<br>")}</p>`,
+		listUnsubscribe: options?.listUnsubscribe ?? null,
 	};
 }
 

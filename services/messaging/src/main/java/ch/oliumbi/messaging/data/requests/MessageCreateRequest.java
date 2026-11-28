@@ -16,10 +16,16 @@ public record MessageCreateRequest(
         @NotBlank @Pattern(regexp = "[^\\r\\n]*", message = "subject must not contain line breaks")
         @Size(max = 200) String subject,
         @NotBlank @Size(max = 65536) String text,
-        @Size(max = 262144) String html) {
+        @Size(max = 262144) String html,
+        // Absolute URL only; the delivery layer wraps it in angle brackets and
+        // rejects line breaks so the header cannot be smuggled into.
+        @Size(max = 2048)
+        @Pattern(regexp = "\\Ahttps?://[^\\r\\n]+\\z", message = "listUnsubscribe must be an absolute http(s) URL")
+        String listUnsubscribe) {
 
     public static MessageCreateRequest fromClaim(DeliveryClaim claim) {
         return new MessageCreateRequest(claim.site(), claim.type(), claim.sender(),
-                claim.recipient(), claim.replyTo(), claim.subject(), claim.text(), claim.html());
+                claim.recipient(), claim.replyTo(), claim.subject(), claim.text(), claim.html(),
+                claim.listUnsubscribe());
     }
 }

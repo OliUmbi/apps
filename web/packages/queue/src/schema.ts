@@ -15,6 +15,7 @@ export const message = queue.table("message", {
 	subject: text("subject").notNull(),
 	text: text("text").notNull(),
 	html: text("html"),
+	listUnsubscribe: text("list_unsubscribe"),
 	createdAt: isoTimestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: isoTimestamp("updated_at").notNull().default(sql`now()`),
 });

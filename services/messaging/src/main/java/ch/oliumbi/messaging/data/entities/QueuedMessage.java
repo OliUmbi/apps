@@ -46,6 +46,9 @@ public class QueuedMessage {
     @Column(columnDefinition = "text")
     private String html;
 
+    @Column(name = "list_unsubscribe", columnDefinition = "text")
+    private String listUnsubscribe;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

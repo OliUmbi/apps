@@ -7,4 +7,6 @@ export interface QueuedEmail {
 	subject: string;
 	text: string;
 	html: string;
+	/** Null for transactional mail; the unsubscribe URL for subscriber mail. */
+	listUnsubscribe: string | null;
 }

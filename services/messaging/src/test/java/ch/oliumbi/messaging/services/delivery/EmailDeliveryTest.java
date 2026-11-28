@@ -212,6 +212,30 @@ class EmailDeliveryTest {
                 });
     }
 
+    @Test
+    void setsOneClickUnsubscribeHeadersWhenTheClaimCarriesAUrl() throws Exception {
+        var claim = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                CLAIM.sender(), CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null,
+                "https://zelglihof.example/newsletter/unsubscribe/token");
+
+        delivery.send(claim);
+
+        var message = sent();
+        assertThat(message.getHeader("List-Unsubscribe", null))
+                .isEqualTo("<https://zelglihof.example/newsletter/unsubscribe/token>");
+        assertThat(message.getHeader("List-Unsubscribe-Post", null))
+                .isEqualTo("List-Unsubscribe=One-Click");
+    }
+
+    @Test
+    void leavesUnsubscribeHeadersOffTransactionalMail() throws Exception {
+        delivery.send(CLAIM);
+
+        var message = sent();
+        assertThat(message.getHeader("List-Unsubscribe", null)).isNull();
+        assertThat(message.getHeader("List-Unsubscribe-Post", null)).isNull();
+    }
+
     private MimeMessage sent() throws Exception {
         var captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(captor.capture());

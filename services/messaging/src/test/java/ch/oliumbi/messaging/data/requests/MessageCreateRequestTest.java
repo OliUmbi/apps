@@ -64,4 +64,22 @@ class MessageCreateRequestTest {
         assertThat(violations(claim("email ", CLAIM.subject(), CLAIM.text(), null)))
                 .containsExactly("type");
     }
+
+    @Test
+    void onlyAcceptsAnAbsoluteHttpUnsubscribeUrl() {
+        var valid = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                CLAIM.sender(), CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null,
+                "https://zelglihof.example/newsletter/unsubscribe/token");
+        assertThat(violations(valid)).isEmpty();
+
+        var scripted = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                CLAIM.sender(), CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null,
+                "javascript:alert(1)");
+        assertThat(violations(scripted)).containsExactly("listUnsubscribe");
+
+        var smuggled = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                CLAIM.sender(), CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null,
+                "https://example.com/\r\nBcc: attacker@evil.com");
+        assertThat(violations(smuggled)).containsExactly("listUnsubscribe");
+    }
 }

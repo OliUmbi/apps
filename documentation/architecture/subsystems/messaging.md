@@ -35,17 +35,20 @@ domain write:
 
 ```sql
 INSERT INTO queue.message
-    (id, site, type, sender, recipient, subject, text, html)
+    (id, site, type, sender, recipient, subject, text, html, list_unsubscribe)
 VALUES
-    (:id, :site, 'email', :sender, :recipient, :subject, :text, :html);
+    (:id, :site, 'email', :sender, :recipient, :subject, :text, :html, :list_unsubscribe);
 ```
 
 The id is the producer's request UUID. The domain idempotency check prevents a
 normal replay from enqueueing again; a duplicate id is a fail-closed unique
 violation rather than a silent success, so producers need only INSERT privilege,
 never queue reads. Text and HTML are alternatives of the same email. Templates
-and localization remain producer responsibilities. Messaging consumes
-`type = 'email'` only; other types stay untouched for a future consumer.
+and localization remain producer responsibilities. `list_unsubscribe` is an
+optional absolute URL for subscriber mail; the delivery layer wraps it in
+`List-Unsubscribe` and adds `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
+Messaging consumes `type = 'email'` only; other types stay untouched for a
+future consumer.
 
 ## Flow
 
