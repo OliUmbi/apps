@@ -46,6 +46,7 @@ export function newsletterFrame({
 		.join("");
 	return `<!doctype html>
 <html lang="de">
+<head><meta charset="utf-8"><title>${escapeHtml(m.zelglihof_newsletter_email_label())}</title></head>
 <body style="margin:0;padding:0;background:${oat}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${oat};padding:24px 12px">
 <tr><td align="center">
