@@ -26,6 +26,19 @@
     name:
       - podman
 
+# The edge is IPv4-only and this host has no global IPv6 prefix. Without this,
+# podman's resolver can choose an AAAA record and image pulls fail with
+# "network is unreachable" (found on the first production bootstrap,
+# 2026-11-28); the container runtime then never falls back to IPv4.
+- name: disable IPv6 on the IPv4-only host
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-disable-ipv6.conf
+    mode: "0644"
+    content: |
+      net.ipv6.conf.all.disable_ipv6 = 1
+      net.ipv6.conf.default.disable_ipv6 = 1
+  notify: apply sysctl
+
 # A minimal Debian install does not necessarily ship the journald drop-in
 # directory; create it before writing the limit (found on the first real-host
 # bootstrap, 2026-11).
