@@ -73,8 +73,11 @@ forwarding or enables live DNS.
 
 4. **DNS.** Create the A records listed in `dyndns_records`
    (`ansible/group_vars/all/all.yml`) once in the Infomaniak manager, including
-   `studio.*`, `admin.*` and `vpn.oliumbi.ch`. The dyndns timer only updates
-   existing records; it never creates them. Pre-cutover the timer is disabled,
+   `studio.*`, `admin.*` and `vpn.oliumbi.ch`. Create them as plain A records in
+   the domain's own zone: a subdomain delegated to its own zone (`NS` records for
+   `www`, for example) resolves, but the dyndns timer only updates A records in
+   the parent zone. The timer only updates existing records; it never creates
+   them. Pre-cutover the timer is disabled,
    so if the public IP changes, update `vpn.oliumbi.ch` by hand before the
    tunnel breaks.
 
