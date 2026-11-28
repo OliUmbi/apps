@@ -29,9 +29,12 @@ for fqdn in ${INFOMANIAK_RECORDS}; do
   # registered domain = last two labels (oliumbi.ch, jublawoma.ch, ...)
   domain=$(echo "$fqdn" | sed 's/.*\.\([^.]*\.[^.]*\)$/\1/')
   name=${fqdn%.$domain}
-  # The apex has no label left after stripping the registered domain; the
-  # API serves its A record with source "." (an empty normalized source).
-  [ -z "$name" ] && name="@"
+  # The apex has no label left after stripping the registered domain, or the
+  # pattern does not match at all; both cases mean "@". The API serves its A
+  # record with source "." (an empty normalized source).
+  if [ -z "$name" ] || [ "$name" = "$fqdn" ]; then
+    name="@"
+  fi
 
   zone=$(api "$API/2/domains/$domain/zones" | jq -r '.data[0].fqdn')
   if [ -z "$zone" ] || [ "$zone" = "null" ]; then
