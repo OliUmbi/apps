@@ -14,10 +14,12 @@ import {
 	updateCampaign,
 } from "../../../server/content/zelglihof/campaign.functions";
 import { CampaignSend } from "../../campaign-send";
+import { CampaignTest } from "../../campaign-test";
 import { RecordField, RecordFields } from "../../ui/record-fields";
 import { TextField } from "../../ui/text-field";
 import type { EditorFieldsProps } from "../content-form";
 import { displayStatus } from "../display";
+import { MarkdownField } from "../markdown-field";
 import { PageCollection } from "../page-collection";
 
 export function CampaignsView() {
@@ -72,9 +74,12 @@ export function CampaignsView() {
 					render: (record) => displayStatus(record.status),
 				},
 			]}
-			renderSideActions={(record) =>
-				record.status === "draft" ? <CampaignSend id={record.id} /> : null
-			}
+			renderSideActions={(record) => (
+				<div className="grid gap-3">
+					{record.status === "draft" ? <CampaignSend id={record.id} /> : null}
+					<CampaignTest id={record.id} />
+				</div>
+			)}
 		/>
 	);
 }
@@ -92,13 +97,13 @@ function CampaignFields({
 				required
 				onChange={(event) => onChange("subject", event.target.value)}
 			/>
-			<TextField
+			<MarkdownField
 				name="body"
 				label={m.body()}
 				value={values.body}
 				required
-				render={<textarea rows={18} />}
-				onChange={(event) => onChange("body", event.target.value)}
+				rows={18}
+				onChange={(value) => onChange("body", value)}
 			/>
 		</>
 	);

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DatabasePool, Transaction } from "../packages/database/src";
-import { campaignEmail } from "../packages/zelglihof-data/src/campaign.email";
+import {
+	campaignEmail,
+	campaignTestEmail,
+} from "../packages/zelglihof-data/src/campaign.email";
 import { createCampaignService } from "../packages/zelglihof-data/src/campaign.service";
 import {
 	type CampaignDispatch,
@@ -185,9 +188,16 @@ test("each queued mail carries the body and a working unsubscribe link", async (
 	assert.equal(message.replyTo, options.replyTo);
 	assert.equal(message.recipient, "a@example.com");
 	assert.equal(message.subject, "Frühling");
+	const text = String(message.text);
+	assert.ok(text.includes("Hallo"));
+	assert.ok(
+		text.includes(
+			"Newsletter abbestellen: http://localhost:8003/newsletter/unsubscribe/tok-a",
+		),
+	);
 	assert.equal(
-		message.text,
-		"Hallo\n\nNewsletter abbestellen: http://localhost:8003/newsletter/unsubscribe/tok-a",
+		message.listUnsubscribe,
+		"http://localhost:8003/newsletter/unsubscribe/tok-a",
 	);
 });
 
@@ -206,12 +216,50 @@ test("the campaign mail is built from the dispatch row, the recipient and the op
 	const message = campaignEmail(campaign, recipient, options);
 	assert.equal(message.recipient, "a@example.com");
 	assert.equal(message.subject, "Frühling");
-	assert.equal(
-		message.text,
-		"Hallo & willkommen\n\nNewsletter abbestellen: http://localhost:8003/newsletter/unsubscribe/tok-a",
-	);
+	assert.ok(message.text.includes("Hallo & willkommen"));
 	assert.ok(
-		message.html.includes("Hallo &amp; willkommen"),
-		"the body is escaped into the HTML part",
+		message.text.includes(
+			"Newsletter abbestellen: http://localhost:8003/newsletter/unsubscribe/tok-a",
+		),
 	);
+	assert.ok(message.html.includes("Hallo &amp; willkommen"));
+	assert.ok(message.html.includes("<!doctype html>"));
+	assert.equal(
+		message.listUnsubscribe,
+		"http://localhost:8003/newsletter/unsubscribe/tok-a",
+	);
+});
+
+test("a test send marks itself and only links unsubscribe for a stored subscriber", () => {
+	const campaign: CampaignDispatch = {
+		id,
+		subject: "Frühling",
+		body: "## Neuigkeiten\n\n*Frisch* vom Feld",
+		status: "draft",
+	};
+
+	const withoutSubscriber = campaignTestEmail(
+		campaign,
+		"me@example.com",
+		null,
+		options,
+	);
+	assert.equal(withoutSubscriber.recipient, "me@example.com");
+	assert.equal(withoutSubscriber.subject, "[Test] Frühling");
+	assert.ok(withoutSubscriber.text.includes("Testversand"));
+	assert.equal(withoutSubscriber.listUnsubscribe, null);
+	assert.ok(withoutSubscriber.html.includes("<h2"));
+	assert.ok(withoutSubscriber.html.includes("<strong>Frisch</strong>"));
+
+	const withSubscriber = campaignTestEmail(
+		campaign,
+		"me@example.com",
+		"tok-me",
+		options,
+	);
+	assert.equal(
+		withSubscriber.listUnsubscribe,
+		"http://localhost:8003/newsletter/unsubscribe/tok-me",
+	);
+	assert.ok(withSubscriber.text.includes("/newsletter/unsubscribe/tok-me"));
 });

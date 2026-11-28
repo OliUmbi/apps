@@ -11,6 +11,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { recordAudit } from "./audit.server";
 import { database } from "./database.server";
+import { identity } from "./identity.server";
 import { studioAuthorization } from "./studio-authorization";
 
 const options = () => ({
@@ -39,6 +40,28 @@ export const sendCampaign = createServerFn({ method: "POST" })
 					entityId: data.id,
 					summary: `${result.count} recipients`,
 				});
+			return result;
+		});
+	});
+// A test goes to the actor's own account address: it exercises the saved
+// campaign and the rendered frame without touching the subscriber list.
+export const sendCampaignTest = createServerFn({ method: "POST" })
+	.middleware([studioAuthorization("zelglihof")])
+	.validator(z.object({ id: idSchema }))
+	.handler(async ({ data, context }) => {
+		return mapErrors(async () => {
+			const { account } = await identity.getAccount(context.actor.id);
+			const result = await createCampaignService(database, options()).test(
+				data.id,
+				account.email,
+			);
+			await recordAudit(context.actor, {
+				site: "zelglihof",
+				action: "campaign.test",
+				entity: "campaign",
+				entityId: data.id,
+				summary: "test send",
+			});
 			return result;
 		});
 	});

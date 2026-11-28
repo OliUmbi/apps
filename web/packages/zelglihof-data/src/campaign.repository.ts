@@ -22,6 +22,30 @@ export function createCampaignDispatchRepository(transaction: Transaction) {
 				.for("update");
 			return record;
 		},
+		// A test send reads the saved row without locking or changing its status.
+		async find(id: string): Promise<CampaignDispatch | undefined> {
+			const [record] = await transaction
+				.select({
+					id: campaign.id,
+					subject: campaign.subject,
+					body: campaign.body,
+					status: campaign.status,
+				})
+				.from(campaign)
+				.where(eq(campaign.id, id));
+			return record;
+		},
+		async recipientByEmail(email: string): Promise<CampaignRecipient | null> {
+			const [record] = await transaction
+				.select({
+					id: subscriber.id,
+					email: subscriber.email,
+					unsubscribeToken: subscriber.unsubscribeToken,
+				})
+				.from(subscriber)
+				.where(eq(subscriber.email, email));
+			return record ?? null;
+		},
 		// The send bound needs the real active-audience size before a single
 		// message is queued; the count runs inside the campaign's transaction.
 		async countRecipients(): Promise<number> {

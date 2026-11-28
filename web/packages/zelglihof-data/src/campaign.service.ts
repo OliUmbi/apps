@@ -1,13 +1,14 @@
 import { AppError, mapErrors } from "@oliumbi/contracts";
 import type { DatabasePool, Transaction } from "@oliumbi/database";
 import { createQueueClient } from "@oliumbi/queue";
-import { campaignEmail } from "./campaign.email";
+import { campaignEmail, campaignTestEmail } from "./campaign.email";
 import { createCampaignDispatchRepository } from "./campaign.repository";
 import type {
 	CampaignDispatch,
 	CampaignOptions,
 	CampaignSendPlan,
 	CampaignSendResult,
+	CampaignTestResult,
 } from "./campaign.types";
 import { campaignRecipientLimit } from "./campaign.types";
 import { createCampaignRepository } from "./content/campaign.repository";
@@ -89,6 +90,27 @@ export function createCampaignService(
 					const count = await queueRecipients(transaction, campaign, options);
 					await repository.markQueued(id, new Date());
 					return { outcome: "queued", count, savedAt: saved.updatedAt };
+				});
+			});
+		},
+		// One message, the saved body, no status change: a formatting and
+		// deliverability check that can run before the real send.
+		test(id: string, email: string): Promise<CampaignTestResult> {
+			return mapErrors(async () => {
+				return database.transaction(async (transaction) => {
+					const repository = createCampaignDispatchRepository(transaction);
+					const campaign = await repository.find(id);
+					if (!campaign) throw new AppError("not-found", "Campaign not found");
+					const recipient = await repository.recipientByEmail(email);
+					await createQueueClient(transaction).enqueue(
+						campaignTestEmail(
+							campaign,
+							email,
+							recipient?.unsubscribeToken ?? null,
+							options,
+						),
+					);
+					return { outcome: "queued" };
 				});
 			});
 		},

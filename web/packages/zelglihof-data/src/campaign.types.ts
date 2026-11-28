@@ -42,6 +42,8 @@ export type CampaignSendPlan =
 	| { outcome: "queued"; queue: true }
 	| { outcome: "stale-draft"; queue: false };
 
+export type CampaignTestResult = { outcome: "queued" };
+
 // The confirmation of a run refers to the exact saved version queued: savedAt
 // is the saved row's updatedAt timestamp of the body that was queued.
 export type CampaignSendResult =
