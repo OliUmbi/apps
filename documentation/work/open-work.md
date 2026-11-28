@@ -337,17 +337,21 @@ surfaces; `2026.11.18-test.4` aligned the browser chrome;
 
 The release is a no-pressure hard cutover from the old host to a fresh Debian
 install; downtime is accepted and the target is a working stack the next day.
-The disposable feedback host retires after cutover.
+The disposable feedback host retires after cutover. `2026.11.28-test.2` carries
+the newsletter and audit work below.
 
 - [x] Newsletter campaigns use the Simple Markdown dialect in Studio, render a
   neutral framed HTML part plus a plain-text part, and carry a visible
   unsubscribe link. Subscriber mail also sends `List-Unsubscribe` and
   `List-Unsubscribe-Post` one-click headers; the public POST route already
-  existed.
+  existed. Verified on `2026.11.28-test.2`: a test send arrived in Mailpit with
+  the UTF-8 frame, an absolute unsubscribe header and a `204` one-click POST.
 - [x] Studio campaigns have **Test an mich**, which queues the saved draft once
   to the signed-in account address without touching the subscriber list.
 - [x] Audit trail: account- and permission-level events record `site = studio`,
-  and the Audit view has a Studio filter next to the site filters.
+  and the Audit view has a Studio filter next to the site filters. Verified by
+  creating an account and filtering the trail to Studio; the test account was
+  removed afterwards.
 - [ ] [owner] Cutover: final legacy backup, install the fresh Debian host,
   deploy the tag, import the Uncle-T requests with the owner's dedupe rule and
   no historical notifications, verify the stack, then enable dyndns and the
