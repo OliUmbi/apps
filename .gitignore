@@ -11,6 +11,7 @@ ansible/group_vars/vault.yml.*
 ansible/group_vars/all/vault.yml
 ansible/group_vars/all/vault.yml.*
 !ansible/group_vars/all/vault.yml.example
+ansible/inventory-first-run.yml
 
 # web
 node_modules

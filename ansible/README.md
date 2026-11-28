@@ -9,6 +9,7 @@ these playbooks, run from the workstation over WireGuard. Context:
 | path | purpose |
 | --- | --- |
 | `inventory.yml` | the one server (WireGuard address) |
+| `inventory-first-run.yml.example` | first-run inventory over the LAN, before the tunnel exists; copy and fill the address |
 | `group_vars/all/all.yml` | non-secret configuration |
 | `group_vars/all/vault.yml.example` | every secret key, template for the vault |
 | `playbooks/` | one action per playbook |

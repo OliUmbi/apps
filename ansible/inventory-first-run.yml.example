@@ -1,0 +1,18 @@
+# First-run inventory, used until the server's WireGuard tunnel is up.
+# Copy to inventory-first-run.yml (gitignored) and replace the LAN address and
+# user with the values from the fresh Debian install:
+#
+#   copy inventory-first-run.yml.example inventory-first-run.yml
+#   ansible-playbook -i inventory-first-run.yml playbooks/site.yml -e image_tag=<tag>
+#
+# Once the server role has configured WireGuard, switch to inventory.yml. The
+# regular inventory reaches the host on 10.8.0.1 over the tunnel; the public
+# endpoint (vpn.oliumbi.ch:51820) only reaches the new host after the router
+# forwards UDP 51820 to it.
+all:
+  hosts:
+    server:
+      ansible_host: 192.168.1.50
+      ansible_user: deploy
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
