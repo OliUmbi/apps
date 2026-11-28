@@ -65,8 +65,11 @@ in place and keep the commit.
 - [ ] **SSH** Key-only authentication from the first run; the tunnel works from
   the LAN and from outside before lockdown.
   Evidence:
-- [ ] **Mail** The provider sends as every configured identity; SPF/DKIM/DMARC
-  and the request/newsletter split are confirmed; a real message arrives.
+- [ ] **Mail** The provider accepts the owned sender
+  (`vault_messaging_sender_email`, the authenticated mailbox) and delivers to a
+  real address; site addresses stay recipients/`Reply-To`; SPF/DKIM/DMARC and
+  the request/newsletter split are confirmed. Sending *as* the site addresses is
+  not available at this provider.
   Evidence:
 - [ ] **Legacy exposure** 5432/8080/8000 on the legacy host are not reachable
   (checked 2026-11-11); only 80/443 and UDP 51820 are forwarded.

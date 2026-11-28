@@ -35,6 +35,24 @@ test("the admin inquiry email labels its fields in German", () => {
 	assert.match(mail.text, /Referenz: REF-1234/);
 });
 
+test("the admin inquiry email can use the owned sender", () => {
+	const mail = inquiryNotification(
+		{
+			submissionId: id,
+			name: "Anna Meier",
+			email: "",
+			phone: "079 123 45 67",
+			subject: "hofladen",
+			message: "Habt ihr noch Eier?",
+		},
+		"REF-1234",
+		"hof@zelglihof-maegenwil.ch",
+		"root@oliumbi.ch",
+	);
+	assert.equal(mail.sender, "root@oliumbi.ch");
+	assert.equal(mail.recipient, "hof@zelglihof-maegenwil.ch");
+});
+
 test("article dates render in the pinned de-CH locale with the midday anchor", () => {
 	assert.equal(formatArticleDate("2025-06-01"), "1. Juni 2025");
 	// Year and month edges stay on their calendar day.

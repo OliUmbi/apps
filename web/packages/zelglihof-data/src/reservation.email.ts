@@ -7,6 +7,7 @@ export function reservationEmails(
 	input: ReservationInput,
 	variant: ReservableVariant,
 	reference: string,
+	senderEmail: string = requestsEmail,
 ) {
 	const details = [
 		input.name,
@@ -21,7 +22,7 @@ export function reservationEmails(
 	const messages = [
 		emailMessage(
 			"zelglihof",
-			requestsEmail,
+			senderEmail,
 			requestsEmail,
 			"Neue Reservation",
 			details,
@@ -32,7 +33,7 @@ export function reservationEmails(
 		messages.push(
 			emailMessage(
 				"zelglihof",
-				requestsEmail,
+				senderEmail,
 				input.email,
 				"Deine Reservation beim Zelglihof",
 				details,

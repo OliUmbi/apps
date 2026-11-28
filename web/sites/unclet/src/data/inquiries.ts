@@ -11,8 +11,10 @@ export const sendInquiry = createServerFn({ method: "POST" })
 	.handler(({ data }) => saveInquiry(data));
 
 function saveInquiry(input: InquirySubmissionInput) {
+	const requestsEmail = process.env.UNCLET_REQUESTS_EMAIL ?? "info@uncle-t.ch";
 	return createInquiryService(
 		database,
-		process.env.UNCLET_REQUESTS_EMAIL ?? "info@uncle-t.ch",
+		requestsEmail,
+		process.env.MESSAGING_SENDER_EMAIL ?? requestsEmail,
 	).submit(input);
 }

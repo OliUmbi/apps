@@ -6,6 +6,7 @@ export function inquiryEmails(
 	requestsEmail: string,
 	input: InquirySubmissionInput,
 	reference: string,
+	senderEmail: string = requestsEmail,
 ) {
 	const details = [
 		input.name,
@@ -20,7 +21,7 @@ export function inquiryEmails(
 	return [
 		emailMessage(
 			"unclet",
-			requestsEmail,
+			senderEmail,
 			requestsEmail,
 			m.unclet_inquiry_email_admin_subject(),
 			details,
@@ -28,7 +29,7 @@ export function inquiryEmails(
 		),
 		emailMessage(
 			"unclet",
-			requestsEmail,
+			senderEmail,
 			input.email,
 			m.unclet_inquiry_email_customer_subject(),
 			m.unclet_inquiry_email_customer_body({ reference }),

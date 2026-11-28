@@ -11,8 +11,11 @@ export const createReservation = createServerFn({ method: "POST" })
 	.handler(({ data }) => reserveProduct(data));
 
 function reserveProduct(input: ReservationInput) {
+	const requestsEmail =
+		process.env.ZELGLIHOF_REQUESTS_EMAIL ?? "hof@zelglihof-maegenwil.ch";
 	return createReservationService(
 		database,
-		process.env.ZELGLIHOF_REQUESTS_EMAIL ?? "hof@zelglihof-maegenwil.ch",
+		requestsEmail,
+		process.env.MESSAGING_SENDER_EMAIL ?? requestsEmail,
 	).reserve(input);
 }

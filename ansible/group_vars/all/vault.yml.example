@@ -48,6 +48,10 @@ vault_messaging_smtp_host: ""
 vault_messaging_smtp_port: "587"
 vault_messaging_smtp_username: ""
 vault_messaging_smtp_password: ""
+# The authenticated mailbox cannot send as the site addresses at the provider,
+# so every message uses this owned From address; site addresses stay recipients
+# and Reply-To. Defaults to the SMTP username when omitted.
+vault_messaging_sender_email: ""
 
 # --- sites ---
 # requests: form notifications and Reply-To for visitors.

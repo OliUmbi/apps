@@ -12,6 +12,7 @@ export function inquiryNotification(
 	input: ContactInput,
 	reference: string,
 	requestsEmail: string,
+	senderEmail: string = requestsEmail,
 ) {
 	const text = [
 		`Name: ${input.name}`,
@@ -23,7 +24,7 @@ export function inquiryNotification(
 	].join("\n\n");
 	return emailMessage(
 		"zelglihof",
-		requestsEmail,
+		senderEmail,
 		requestsEmail,
 		"Neue Hofanfrage",
 		text,

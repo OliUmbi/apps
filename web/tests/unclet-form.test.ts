@@ -80,6 +80,21 @@ test("the list teaser is plain text, markup-free and bounded (U-07)", () => {
 	assert.equal(showcaseExcerpt("*kurz*"), "kurz");
 });
 
+test("inquiry emails can use one owned sender while the site inbox stays the recipient", () => {
+	const input = inquiryWith("2027-05-20");
+	const [notification, confirmation] = inquiryEmails(
+		"info@uncle-t.ch",
+		input,
+		"A1B2C3D4E5F6",
+		"root@oliumbi.ch",
+	);
+	assert.equal(notification.sender, "root@oliumbi.ch");
+	assert.equal(notification.recipient, "info@uncle-t.ch");
+	assert.equal(notification.replyTo, input.email);
+	assert.equal(confirmation.sender, "root@oliumbi.ch");
+	assert.equal(confirmation.replyTo, "info@uncle-t.ch");
+});
+
 test("inquiry emails carry the submitted details and the stable reference (U-02)", () => {
 	const input = inquiryWith("2027-05-20");
 	const [notification, confirmation] = inquiryEmails(

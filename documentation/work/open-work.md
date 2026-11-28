@@ -352,6 +352,11 @@ the newsletter and audit work below.
   and the Audit view has a Studio filter next to the site filters. Verified by
   creating an account and filtering the trail to Studio; the test account was
   removed afterwards.
+- [x] Mail uses one owned sender: the provider rejects `info@`, `hof@` and
+  `newsletter@` as `From` from the authenticated mailbox, so
+  `vault_messaging_sender_email` is the authenticated address and the site
+  addresses stay recipients/`Reply-To`. SMTP login and owned-sender delivery
+  verified; SPF/DKIM/DMARC remain provider evidence.
 - [ ] [owner] Cutover: final legacy backup, install the fresh Debian host,
   deploy the tag, import the Uncle-T requests with the owner's dedupe rule and
   no historical notifications, verify the stack, then enable dyndns and the
@@ -543,11 +548,15 @@ Remaining product features are deliberately deferred until after launch; see
 - [ ] [owner] Jubla: decide whether to keep the custom site or move to the
   jubla.ch WordPress template. The 2026-11-21 direction is to keep it and fix
   the brand fit (white/ink/red palette); the club has not decided.
-- [ ] [verify] Mail identities: the code now defaults to
-  `newsletter@zelglihof-maegenwil.ch` plus the requests inbox (`hof@`) and the
-  newsletter/requests split is implemented. Confirm the provider SMTP may send
-  as both addresses and that the mailboxes exist; deliverability is provider
-  evidence, not code.
+- [x] Mail identities: the provider rejects the site addresses as `From` from
+  the authenticated `root@oliumbi.ch` account (`550 5.7.1 Sender mismatch`).
+  The stack therefore uses one owned sender (`vault_messaging_sender_email`,
+  defaulting to the SMTP username); `hof@`, `newsletter@` and `info@` stay
+  recipients and `Reply-To`. Login and owned-sender delivery are verified.
+  Authorized senders or per-site SMTP accounts remain a later improvement.
+- [ ] [verify] Mail deliverability: confirm SPF/DKIM/DMARC and a real message to
+  Gmail/Outlook make it out of spam with the owned sender; provider evidence,
+  not code.
 - [x] Content review (2026-11), Jubla: the club's founding year. The rewrite's
   hero eyebrow claim "seit 1981" had no source in legacy or jubla.ch and was
   removed; no unverified founding year is published.

@@ -20,6 +20,7 @@ export function decideInquiry(input: { replayed: boolean }): InquiryPlan {
 export function createInquiryService(
 	database: DatabasePool,
 	requestsEmail: string,
+	senderEmail: string = requestsEmail,
 ) {
 	return {
 		async submit(input: ContactInput) {
@@ -48,7 +49,12 @@ export function createInquiryService(
 						(await repository.insert(randomUUID(), values, new Date()))
 					) {
 						await createQueueClient(transaction).enqueue(
-							inquiryNotification(values, reference, requestsEmail),
+							inquiryNotification(
+								values,
+								reference,
+								requestsEmail,
+								senderEmail,
+							),
 						);
 					}
 					return { outcome: plan.outcome, reference };

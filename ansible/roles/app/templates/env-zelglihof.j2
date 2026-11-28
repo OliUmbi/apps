@@ -7,3 +7,4 @@ DATABASE_URL=postgresql://postgres:5432/{{ vault_postgres_db }}
 ZELGLIHOF_DATABASE_PASSWORD={{ vault_zelglihof_database_password }}
 ZELGLIHOF_REQUESTS_EMAIL={{ vault_zelglihof_requests_email }}
 ZELGLIHOF_NEWSLETTER_EMAIL={{ vault_zelglihof_newsletter_email }}
+MESSAGING_SENDER_EMAIL={{ vault_messaging_sender_email | default(vault_messaging_smtp_username) }}

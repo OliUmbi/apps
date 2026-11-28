@@ -43,6 +43,7 @@ export function decideReservation(input: {
 export function createReservationService(
 	database: DatabasePool,
 	requestsEmail: string,
+	senderEmail: string = requestsEmail,
 ) {
 	return {
 		async reserve(input: ReservationInput): Promise<ReservationResult> {
@@ -91,6 +92,7 @@ export function createReservationService(
 							values,
 							variant,
 							reference,
+							senderEmail,
 						))
 							await queue.enqueue(message);
 					}

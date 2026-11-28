@@ -6,3 +6,4 @@
 DATABASE_URL=postgresql://postgres:5432/{{ vault_postgres_db }}
 UNCLET_DATABASE_PASSWORD={{ vault_unclet_database_password }}
 UNCLET_REQUESTS_EMAIL={{ vault_unclet_requests_email }}
+MESSAGING_SENDER_EMAIL={{ vault_messaging_sender_email | default(vault_messaging_smtp_username) }}
