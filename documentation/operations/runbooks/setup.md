@@ -86,7 +86,7 @@ forwarding or enables live DNS.
    ```
 
    At minimum: `vault_wireguard_server_private_key`,
-   `vault_wireguard_laptop_public_key`, `vault_acme_email`,
+   `vault_wireguard_client_public_key`, `vault_acme_email`,
    `vault_infomaniak_api_token`, every database role password, the SMTP values,
    the site request/newsletter addresses, `vault_age_recipient`,
    `vault_first_admin_*`, `vault_ntfy_webhook_url` and

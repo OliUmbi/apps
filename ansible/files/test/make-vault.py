@@ -62,7 +62,7 @@ first_admin_password = password()
 
 vault = {
     "vault_wireguard_server_private_key": server_private,
-    "vault_wireguard_laptop_public_key": laptop_public,
+    "vault_wireguard_client_public_key": laptop_public,
     "vault_acme_email": "test@example.invalid",
     "vault_infomaniak_api_token": "test-not-used",
     "vault_postgres_db": "apps",
