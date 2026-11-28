@@ -610,10 +610,17 @@ Remaining product features are deliberately deferred until after launch; see
   recipient. Agree retry rules for failed and uncertain sends, a suppression
   list for hard bounces, and provider-paced campaign sending so a large send
   cannot sit ahead of transactional mail.
-- [ ] After launch by the go-live plan: add allowed senders per site. The
-  `replyTo` contract field, the `*_REQUESTS_EMAIL` / `*_NEWSLETTER_EMAIL` split
-  and `List-Unsubscribe` one-click headers are implemented (2026-11-28). Set
-  retention rules for messages, tokens and personal data.
+- [ ] After launch by the go-live plan: allowed senders and per-site SMTP. The
+  current stack authenticates as `root@oliumbi.ch` and uses it as the single
+  `From`; `*_REQUESTS_EMAIL` / `*_NEWSLETTER_EMAIL` remain recipients/Reply-To,
+  and `List-Unsubscribe` one-click headers are implemented (2026-11-28). Add
+  per-site/per-purpose credentials and a mail-account selector before expanding
+  the sender set. Set retention rules for messages, tokens and personal data.
+- [ ] After launch by the go-live plan: give the Zelglihof newsletter its own
+  sender identity and SMTP connection (for example `newsletter@…` with its own
+  mailbox password). This needs a per-message mail-account selector in
+  `queue.message`/`messaging.message` or a per-site SMTP map in messaging, plus
+  separate vault keys; transactional mail can stay on the shared sender.
 - [ ] After launch by the go-live plan: move the Jublawoma registration form,
   annual calendar and privacy PDF behind the assets service. The table already
   stores a unique slug and visibility, but there is no public
