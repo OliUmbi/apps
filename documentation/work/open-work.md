@@ -333,6 +333,31 @@ surfaces; `2026.11.18-test.4` aligned the browser chrome;
   custom site and fix the brand fit.
 - [ ] [owner] Zelglihof: feedback for the 2026-11-21 round is pending.
 
+## Go-live (2026-11-28)
+
+The release is a no-pressure hard cutover from the old host to a fresh Debian
+install; downtime is accepted and the target is a working stack the next day.
+The disposable feedback host retires after cutover.
+
+- [x] Newsletter campaigns use the Simple Markdown dialect in Studio, render a
+  neutral framed HTML part plus a plain-text part, and carry a visible
+  unsubscribe link. Subscriber mail also sends `List-Unsubscribe` and
+  `List-Unsubscribe-Post` one-click headers; the public POST route already
+  existed.
+- [x] Studio campaigns have **Test an mich**, which queues the saved draft once
+  to the signed-in account address without touching the subscriber list.
+- [x] Audit trail: account- and permission-level events record `site = studio`,
+  and the Audit view has a Studio filter next to the site filters.
+- [ ] [owner] Cutover: final legacy backup, install the fresh Debian host,
+  deploy the tag, import the Uncle-T requests with the owner's dedupe rule and
+  no historical notifications, verify the stack, then enable dyndns and the
+  router forwarding.
+- [ ] [owner] The restore drill is deferred past go-live; record the backup
+  verification date before cutover and schedule the drill. The launch-gate
+  restore evidence stays open until then.
+- [ ] [owner] Retire the disposable feedback host after the new host is
+  verified.
+
 ## First go-live review (2026-11)
 
 Evidence: [first go-live review](../history/go-live-review-2026-11.md).
@@ -401,7 +426,9 @@ Deployment shape: ghcr images pinned by tag, systemd units from
   preferred target is the not-yet-live replacement host after a meaningful import
   rehearsal, while legacy remains live; no third host is needed for that drill.
   The workstation drill is retired with the compose files. The draft procedure is
-  in [restore](../operations/runbooks/restore.md).
+  in [restore](../operations/runbooks/restore.md). *Deferred (2026-11-28): the
+  owner moved the drill past go-live and verifies backups before the cutover;
+  the drill and its evidence stay open.*
 - [ ] [verify] Housekeeping timer is scripted (`ansible/files/housekeep.sh`):
   confirm it runs on the server and check the first journal output.
 - [ ] [verify] WireGuard config is templated (server role). Verify provider
@@ -556,14 +583,24 @@ Remaining product features are deliberately deferred until after launch; see
   sends nothing; Studio distinguishes unchanged, confirmation-sent and
   unsubscribed corrections.)
 - [ ] After launch by the go-live plan: connect notifications to users with site
-  access. Choose event names and initial subscribers.
+  access. Choose event names and initial subscribers, and add the Studio inbox
+  (in-app notification and read state) that replaces per-site request mail.
+  Jublawoma donation commitments need a notification path in the same round;
+  today they are visible in Studio only.
   `studio.account_notification` has no event catalog or dispatch contract yet.
 - [ ] After launch by the go-live plan: show campaign delivery results per
-  recipient. Agree retry rules for failed and uncertain sends.
-- [ ] After launch by the go-live plan: add allowed senders per site and
-  `List-Unsubscribe` headers. The `replyTo` contract field and the
-  `*_REQUESTS_EMAIL` / `*_NEWSLETTER_EMAIL` split are implemented. Set retention
-  rules for messages, tokens and personal data.
+  recipient. Agree retry rules for failed and uncertain sends, a suppression
+  list for hard bounces, and provider-paced campaign sending so a large send
+  cannot sit ahead of transactional mail.
+- [ ] After launch by the go-live plan: add allowed senders per site. The
+  `replyTo` contract field, the `*_REQUESTS_EMAIL` / `*_NEWSLETTER_EMAIL` split
+  and `List-Unsubscribe` one-click headers are implemented (2026-11-28). Set
+  retention rules for messages, tokens and personal data.
+- [ ] After launch by the go-live plan: move the Jublawoma registration form,
+  annual calendar and privacy PDF behind the assets service. The table already
+  stores a unique slug and visibility, but there is no public
+  `/documents/{slug}` route, no replace-file operation and no public URL in
+  Studio, so the files remain static and are replaced by a deploy.
 - [ ] After launch by the go-live plan: clarify image publication and retention
   when linked content outlives an image.
 - [ ] Replace the static Oliumbi placeholder with real content when it exists;
