@@ -18,7 +18,7 @@ import { Body, Title } from "./ui/text";
 
 export function AuditView() {
 	const list = useServerFn(listAudit);
-	const [site, setSite] = useState<SiteId | null>(null);
+	const [site, setSite] = useState<SiteId | "studio" | null>(null);
 	const query = useQuery({
 		queryKey: ["audit", site],
 		queryFn: () => list({ data: { site } }),
@@ -31,6 +31,12 @@ export function AuditView() {
 			<div className="flex flex-wrap gap-3">
 				<FilterChip selected={site === null} onClick={() => setSite(null)}>
 					{m.studio_audit_all_sites()}
+				</FilterChip>
+				<FilterChip
+					selected={site === "studio"}
+					onClick={() => setSite("studio")}
+				>
+					{m.studio_scope_studio()}
 				</FilterChip>
 				{siteIds.map((id) => (
 					<FilterChip

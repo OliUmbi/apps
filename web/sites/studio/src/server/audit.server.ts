@@ -16,7 +16,7 @@ export interface AuditActor {
 }
 
 export interface AuditEventInput {
-	site?: SiteId | null;
+	site?: SiteId | "studio" | null;
 	action: string;
 	entity: string;
 	entityId?: string | null;
@@ -63,7 +63,7 @@ export interface AuditEventResponse {
 }
 
 export async function listAuditEvents(filter: {
-	site?: SiteId;
+	site?: SiteId | "studio";
 	limit: number;
 }): Promise<AuditEventResponse[]> {
 	const conditions: SQL[] = [];

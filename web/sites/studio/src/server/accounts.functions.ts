@@ -28,6 +28,7 @@ export const createAccount = createServerFn({ method: "POST" })
 	.handler(async ({ data, context }) => {
 		const account = await identity.createAccount(data);
 		await recordAudit(context.actor, {
+			site: "studio",
 			action: "account.create",
 			entity: "account",
 			entityId: account.id,
@@ -43,6 +44,7 @@ export const updateAccount = createServerFn({ method: "POST" })
 			throw new AppError("forbidden", "Cannot disable your own account");
 		const account = await identity.updateAccount(data.id, data);
 		await recordAudit(context.actor, {
+			site: "studio",
 			action: "account.update",
 			entity: "account",
 			entityId: account.id,
@@ -58,6 +60,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
 			throw new AppError("forbidden", "Cannot delete your own account");
 		await identity.deleteAccount(data);
 		await recordAudit(context.actor, {
+			site: "studio",
 			action: "account.delete",
 			entity: "account",
 			entityId: data,
@@ -69,6 +72,7 @@ export const changePassword = createServerFn({ method: "POST" })
 	.handler(async ({ data, context }) => {
 		await identity.changePassword(data.id, data.password);
 		await recordAudit(context.actor, {
+			site: "studio",
 			action: "account.password",
 			entity: "account",
 			entityId: data.id,
@@ -96,6 +100,7 @@ export const setPermission = createServerFn({ method: "POST" })
 		if (data.granted) await identity.grantPermission(data.id, data.permission);
 		else await identity.revokePermission(data.id, data.permission);
 		await recordAudit(context.actor, {
+			site: "studio",
 			action: data.granted ? "permission.grant" : "permission.revoke",
 			entity: "account",
 			entityId: data.id,
