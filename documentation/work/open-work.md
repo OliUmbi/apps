@@ -357,10 +357,22 @@ the newsletter and audit work below.
   `vault_messaging_sender_email` is the authenticated address and the site
   addresses stay recipients/`Reply-To`. SMTP login and owned-sender delivery
   verified; SPF/DKIM/DMARC remain provider evidence.
-- [ ] [owner] Cutover: final legacy backup, install the fresh Debian host,
-  deploy the tag, import the Uncle-T requests with the owner's dedupe rule and
-  no historical notifications, verify the stack, then enable dyndns and the
-  router forwarding.
+- [x] The replacement host is bootstrapped: every `apps-*` unit is healthy,
+  PostgreSQL is at Flyway V012, Caddy obtained the wildcard certificates, the
+  first admin exists and the public sites answer through the router. SSH is
+  key-only; `deploy` has passwordless sudo. (2026-11-28)
+- [ ] [owner] Remove the `www` subdomain zone from Infomaniak for
+  `jublawoma.ch`. The parent zone has the correct A record, but the remaining
+  `www` delegation to `nsany*.infomaniak.com` masks it; validating resolvers
+  return a DNSSEC `NSEC Missing` failure while local/legacy resolvers still
+  show the old child record. Delete the subdomain (not only its A record), keep
+  the parent A, then verify with a validating resolver.
+- [ ] [owner] Import the real content and media into the new database, then run
+  the environment integration pass (forms, reservations, Studio, mail) before
+  the first durable public write.
+- [ ] [owner] Enable dyndns after the cutover with a `site.yml` run that passes
+  `-e dyndns_enabled=true`; every later `site.yml` run must keep the flag or the
+  timer is disabled again.
 - [ ] [owner] The restore drill is deferred past go-live; record the backup
   verification date before cutover and schedule the drill. The launch-gate
   restore evidence stays open until then.
