@@ -51,10 +51,17 @@ function ReviewSection({ initialPage }: { initialPage: Page<PublicReview> }) {
 
 	// Expanding shows everything; load the remaining pages one after another.
 	useEffect(() => {
-		if (!expanded || !query.hasNextPage || query.isFetchingNextPage) return;
+		if (
+			!expanded ||
+			query.isError ||
+			!query.hasNextPage ||
+			query.isFetchingNextPage
+		)
+			return;
 		void query.fetchNextPage();
 	}, [
 		expanded,
+		query.isError,
 		query.hasNextPage,
 		query.isFetchingNextPage,
 		query.fetchNextPage,
