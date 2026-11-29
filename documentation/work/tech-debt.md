@@ -42,8 +42,10 @@ debt: it is listed so it is not rediscovered as a surprise.
 | [TD-22](#td-22) | Operations: retention runs in the housekeeping shell script | P3 | accepted |
 | [TD-23](#td-23) | Operations: rootful Quadlet services | P2 | accepted |
 | [TD-24](#td-24) | Edge: Caddy admin API trust boundary | P3 | accepted |
+| [TD-25](#td-25) | Operations: deploys run from a hand-synced tree | P3 | open |
+| [TD-26](#td-26) | Operations: failed deploy leaves a mixed tag | P2 | open |
 
-Open counts: 1 P1, 0 P2, 0 P3. Accepted: TD-13 (P3), TD-15 (P2), TD-16 (P2),
+Open counts: 1 P1, 1 P2, 1 P3. Accepted: TD-13 (P3), TD-15 (P2), TD-16 (P2),
 TD-22 (P3), TD-23 (P2) and TD-24 (P3); accepted debt stays listed. Every other
 entry is resolved. The 2026-10 refactor
 resolved most findings in the [code quality review](../history/code-quality-review.md);
@@ -294,6 +296,21 @@ public ports, and the application processes are already unprivileged. The altern
 is a full deployment-shape migration that cannot be validated before go-live.
 Revisit on a second tenant, an exposed container escape, or a podman CVE whose
 mitigation requires rootless.*
+
+### TD-26
+
+**A failed deploy can leave a mixed image tag on retry.** Unit and environment
+rendering notifies the ordered `restart stack` handler, but a later failure (for
+example a registry DNS error during `pull images`) ends the play before the
+handler runs. A retry then renders nothing new, notifies no handler, and only
+starts units that are inactive - so units restarted by an earlier attempt run
+the new tag while the rest keep the old one. The `2026.11.29` deploy left
+`oliumbi` and `caddy` on `2026.11.28-test.4` until they were restarted by hand.
+
+- **Next action:** make the deploy assert that each running container's image
+  matches the rendered `Image=` line, or restart the stack whenever `image_tag`
+  differs from the running images, so a retry converges without manual work.
+- **Source:** 2026-11-29, found while deploying `2026.11.29`.
 
 ## P3 - smaller or later
 

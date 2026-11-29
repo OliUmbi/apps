@@ -9,6 +9,7 @@ tag actually running afterwards.
 
 | Date (UTC) | Tag deployed | Source commit | Migration | Verified by | Result | Rollback target | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | `2026.11.29` | `4e7baba` | `V012` | Oliver | pass with notes | `2026.11.28-test.4` | First non-test tag. Studio image picker and date controls. All `apps-*` units active and all app containers on the new tag; public sites `200`, Studio root `200` with the new picker strings in the served bundle; migration unchanged. The first run hit a transient registry DNS failure and its retry left `oliumbi` and `caddy` on the old tag until restarted by hand - see TD-26. |
 | 2026-11-29 | `2026.11.28-test.4` | `8579001` | `V012` | Oliver | pass with notes | none - first production host | Fresh Debian host; all units healthy; wildcard certificates issued; first admin created; public sites answer; `www.jublawoma.ch` subdomain removed; dyndns enabled after apex fix; first backup pulled. Content import and restore drill still pending. |
 | _example_ | `2026.10.24` | `abc1234` | `V012` | _name_ | pass / pass with notes / rolled back | `2026.10.17` | _what changed, what was checked_ |
 
