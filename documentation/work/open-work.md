@@ -375,10 +375,10 @@ the newsletter and audit work below.
 - [ ] [owner] Import the real content and media into the new database, then run
   the environment integration pass (forms, reservations, Studio, mail) before
   the first durable public write.
-- [ ] [owner] Uncle-T reviews: concatenate the roughly 30 existing reviews with
-  new submissions when the content is imported - bring the legacy rows over as
-  moderated/visible, keep the names and texts, and avoid duplicates if the
-  import is rerun. More reviews arrive through `/bewerten`.
+- [ ] [owner] Uncle-T reviews: concatenate the remaining legacy reviews (13 are
+  live) with new submissions when the content is imported - keep the names and
+  texts and avoid duplicates if the import is rerun. More reviews arrive through
+  `/bewerten`.
 - [x] Enable dyndns after the cutover with a `site.yml` run that passes
   `-e dyndns_enabled=true`; the timer is active and every later `site.yml` run
   must keep the flag or the timer is disabled again. (2026-11-29)
