@@ -20,15 +20,20 @@ export function ImageThumbnail({
 	site,
 	id,
 	placeholder = false,
+	size = "sm",
 }: {
 	site: string;
 	id: string | null;
 	placeholder?: boolean;
+	size?: "sm" | "lg";
 }) {
+	const box = size === "lg" ? "h-20 w-28" : "h-11 w-16";
 	if (!id) {
 		return placeholder ? (
-			<span className="grid h-11 w-16 place-items-center rounded-control border border-line-subtle bg-layer-1 text-fg-subtle">
-				<ImageIcon size={16} aria-hidden="true" />
+			<span
+				className={`grid ${box} place-items-center rounded-control border border-dashed border-line-control bg-layer-2 text-fg-subtle`}
+			>
+				<ImageIcon size={size === "lg" ? 22 : 16} aria-hidden="true" />
 			</span>
 		) : null;
 	}
@@ -37,7 +42,7 @@ export function ImageThumbnail({
 			src={`/api/assets/${encodeURIComponent(id)}?site=${encodeURIComponent(site)}&size=xs`}
 			alt=""
 			loading="lazy"
-			className="block h-11 w-16 rounded-control object-cover"
+			className={`block ${box} rounded-control object-cover`}
 		/>
 	);
 }

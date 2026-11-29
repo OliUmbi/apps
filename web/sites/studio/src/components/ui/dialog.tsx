@@ -55,13 +55,26 @@ export function DialogRoot({
 	return <Dialog.Root {...props}>{children}</Dialog.Root>;
 }
 
+const triggerVariants = {
+	control: `${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`,
+	card: [
+		"group flex w-full items-center gap-4 rounded-panel border border-line-control bg-layer-1 p-3 text-left",
+		"transition-colors hover:border-fg-subtle hover:bg-layer-2 data-popup-open:border-interactive",
+		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive",
+	].join(" "),
+} as const;
+
 export function DialogTrigger({
+	variant = "control",
+	className,
 	children,
 	...props
-}: ComponentProps<typeof Dialog.Trigger>) {
+}: ComponentProps<typeof Dialog.Trigger> & {
+	variant?: keyof typeof triggerVariants;
+}) {
 	return (
 		<Dialog.Trigger
-			className={`${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`}
+			className={[triggerVariants[variant], className ?? ""].join(" ")}
 			{...props}
 		>
 			{children}
@@ -78,17 +91,19 @@ export function DialogPanel({
 	title,
 	description,
 	children,
+	footer,
 	bodyRef,
 }: {
 	title: ReactNode;
 	description?: ReactNode;
 	children: ReactNode;
+	footer?: ReactNode;
 	bodyRef?: Ref<HTMLDivElement>;
 }) {
 	return (
 		<Dialog.Portal>
 			<Dialog.Backdrop className="fixed inset-0 z-40 bg-canvas/80" />
-			<Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[min(92vw,64rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-line bg-layer-2 shadow-overlay">
+			<Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(94vw,72rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-line bg-layer-2 shadow-overlay">
 				<header className="flex items-start justify-between gap-4 border-b border-line-subtle p-5">
 					<div className="min-w-0">
 						<Dialog.Title className="text-lg font-semibold tracking-tight text-fg">
@@ -110,6 +125,9 @@ export function DialogPanel({
 				<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">
 					{children}
 				</div>
+				{footer ? (
+					<div className="border-t border-line-subtle p-4">{footer}</div>
+				) : null}
 			</Dialog.Popup>
 		</Dialog.Portal>
 	);

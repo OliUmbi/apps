@@ -38,7 +38,11 @@ export function ImageChoice({
 					src={`/api/assets/${encodeURIComponent(id)}?site=${encodeURIComponent(site)}&size=sm`}
 					alt=""
 					loading="lazy"
-					className="h-full w-full object-cover"
+					className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+				/>
+				<span
+					className="absolute inset-0 bg-canvas/0 transition-colors group-hover:bg-canvas/10"
+					aria-hidden="true"
 				/>
 				{selected ? (
 					<span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-fg text-canvas">

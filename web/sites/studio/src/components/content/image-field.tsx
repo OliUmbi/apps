@@ -6,7 +6,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ImageIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { listAssets, uploadAsset } from "../../server/assets.functions";
 import { Alert } from "../ui/alert";
@@ -105,20 +105,26 @@ export function ImageField({
 		<FieldRoot name="imageId">
 			<FieldLabel htmlFor={triggerId}>{label}</FieldLabel>
 			<DialogRoot open={open} onOpenChange={setOpen}>
-				<DialogTrigger id={triggerId}>
-					<ImageThumbnail site={site} id={value} placeholder />
-					<span
-						className={
-							value
-								? "min-w-0 flex-1 truncate font-mono text-xs"
-								: "min-w-0 flex-1 truncate text-fg-subtle"
-						}
-					>
-						{value ?? m.studio_image_choose()}
+				<DialogTrigger id={triggerId} variant="card">
+					<ImageThumbnail site={site} id={value} placeholder size="lg" />
+					<span className="grid min-w-0 flex-1 gap-0.5">
+						<span className="text-sm font-medium text-fg">
+							{value ? m.studio_image_change() : m.studio_image_choose()}
+						</span>
+						<span
+							className={
+								value
+									? "truncate font-mono text-[0.7rem] text-fg-subtle"
+									: "text-xs text-fg-subtle"
+							}
+							title={value ?? undefined}
+						>
+							{value ?? m.studio_image_none_selected()}
+						</span>
 					</span>
 					<ChevronDown
 						size={16}
-						className="shrink-0 text-fg-subtle"
+						className="shrink-0 text-fg-subtle transition-transform group-data-popup-open:rotate-180"
 						aria-hidden="true"
 					/>
 				</DialogTrigger>
@@ -126,29 +132,63 @@ export function ImageField({
 					title={m.studio_image_choose()}
 					description={m.studio_image_choose_description()}
 					bodyRef={bodyRef}
-				>
-					{nullable ? (
-						<div className="mb-4 flex justify-end">
-							<Button
-								type="button"
-								size="sm"
-								variant="secondary"
-								onClick={() => select(null)}
-							>
-								{m.studio_no_selection()}
-							</Button>
+					footer={
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<FileInput
+								variant="compact"
+								label={m.studio_upload_image_here()}
+								accept="image/jpeg,image/png"
+								disabled={creation.isPending}
+								onSelect={(file) => creation.mutate(file)}
+							/>
+							<div className="flex items-center gap-2">
+								{nullable ? (
+									<Button
+										type="button"
+										size="sm"
+										variant="secondary"
+										onClick={() => select(null)}
+									>
+										{m.studio_no_selection()}
+									</Button>
+								) : null}
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									onClick={() => setOpen(false)}
+								>
+									{m.close()}
+								</Button>
+							</div>
 						</div>
+					}
+				>
+					{creation.isError ? (
+						<Alert tone="error">{m.error_generic()}</Alert>
 					) : null}
 					{query.isPending ? (
-						<p role="status" className="text-sm text-fg-muted">
+						<p
+							role="status"
+							className="py-10 text-center text-sm text-fg-muted"
+						>
 							{m.loading()}
 						</p>
 					) : null}
-					<Alert tone="error">{query.isError ? m.error_generic() : null}</Alert>
-					{!query.isPending && !query.isError && images.length === 0 ? (
-						<p className="text-sm text-fg-muted">{m.studio_image_empty()}</p>
+					{query.isError ? (
+						<Alert tone="error">{m.error_generic()}</Alert>
 					) : null}
-					<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+					{!query.isPending && !query.isError && images.length === 0 ? (
+						<div className="grid place-items-center gap-2 py-16 text-center">
+							<ImageIcon
+								size={22}
+								className="text-fg-subtle"
+								aria-hidden="true"
+							/>
+							<p className="text-sm text-fg-muted">{m.studio_image_empty()}</p>
+						</div>
+					) : null}
+					<ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
 						{images.map((image) => (
 							<li key={image.id}>
 								<ImageChoice
@@ -176,13 +216,6 @@ export function ImageField({
 					) : null}
 				</DialogPanel>
 			</DialogRoot>
-			<FileInput
-				label={m.studio_upload_image_here()}
-				accept="image/jpeg,image/png"
-				disabled={creation.isPending}
-				onSelect={(file) => creation.mutate(file)}
-			/>
-			<Alert tone="error">{creation.isError ? m.error_generic() : null}</Alert>
 			<FieldMessage hint={m.studio_image_upload_public_hint()} />
 		</FieldRoot>
 	);
