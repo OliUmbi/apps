@@ -34,18 +34,10 @@ export function EventPlanning() {
 							{m.unclet_services_planning_title()}
 						</p>
 						<div className="mt-10">
-							{steps.map(([title, body], index) => (
-								<div
-									key={title}
-									className="grid grid-cols-[3rem_1fr] gap-4 border-t border-bone/15 py-6"
-								>
-									<span className="font-mono text-xs text-brass">
-										0{index + 1}
-									</span>
-									<div>
-										<h3 className="font-serif text-2xl">{title}</h3>
-										<p className="mt-2 leading-relaxed text-bone/55">{body}</p>
-									</div>
+							{steps.map(([title, body]) => (
+								<div key={title} className="border-t border-bone/15 py-6">
+									<h3 className="font-serif text-2xl">{title}</h3>
+									<p className="mt-2 leading-relaxed text-bone/55">{body}</p>
 								</div>
 							))}
 						</div>
