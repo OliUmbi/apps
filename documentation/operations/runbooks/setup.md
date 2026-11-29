@@ -149,7 +149,8 @@ forwarding or enables live DNS.
 
 ## Done when
 
-- Every `apps-*` unit is active and every timer is enabled except dyndns.
+- Every `apps-*` unit is active and every timer is enabled except dyndns
+  (pre-cutover).
 - The public sites and Studio answer over the tunnel with valid certificates.
 - Secure Studio cookies (`__Host-studio_session`), the CSP header and the 429
   rate limit are confirmed (see [security](security.md#edge-checks)).
