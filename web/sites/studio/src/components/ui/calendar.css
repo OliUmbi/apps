@@ -87,4 +87,16 @@
 	border-radius: var(--radius-control);
 	padding: 4px 8px;
 	background: var(--color-field);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.studio-calendar .rdp-dropdown_root:focus-within {
+	border-color: var(--color-interactive);
+}
+
+/* The month grid is seven fixed day columns; pin the month to that width so a
+ * long month name or a dropdown cannot widen the popover. */
+.studio-calendar .rdp-month {
+	width: calc(var(--rdp-day-width) * 7);
 }

@@ -6,18 +6,15 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { listAssets, uploadAsset } from "../../server/assets.functions";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
+import { DialogPanel, DialogRoot, DialogTrigger } from "../ui/dialog";
 import { FieldLabel, FieldMessage, FieldRoot } from "../ui/field";
 import { FileInput } from "../ui/file-input";
-import {
-	SelectItem,
-	SelectPanel,
-	SelectRoot,
-	SelectTrigger,
-	SelectValue,
-} from "../ui/select";
+import { ImageChoice } from "../ui/image-choice";
 import { ImageThumbnail } from "./display";
 
 export function ImageField({
@@ -38,8 +35,15 @@ export function ImageField({
 	const cache = useQueryClient();
 	const list = useServerFn(listAssets);
 	const upload = useServerFn(uploadAsset);
+	const triggerId = useId();
+	const [open, setOpen] = useState(false);
+	const bodyRef = useRef<HTMLDivElement>(null);
+	const sentinelRef = useRef<HTMLDivElement>(null);
 	const query = useInfiniteQuery({
 		queryKey: ["assets", site, "images"],
+		// A content form may carry several image fields; the list is only needed
+		// once the picker is open.
+		enabled: open,
 		initialPageParam: 0,
 		queryFn: ({ pageParam }) =>
 			list({
@@ -48,6 +52,7 @@ export function ImageField({
 		getNextPageParam: (page) => page.nextPage,
 	});
 	const images = query.data?.pages.flatMap((page) => page.items) ?? [];
+	const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 	const creation = useMutation({
 		mutationFn: (file: File) => {
 			onPendingChange(true);
@@ -68,44 +73,109 @@ export function ImageField({
 		onSettled: () => onPendingChange(false),
 	});
 
+	// A grid with a load-more button is still a lot of clicks with hundreds of
+	// images. The sentinel pulls the next page as the body scrolls near its end;
+	// the button stays for keyboard users and when the observer is unavailable.
+	useEffect(() => {
+		if (!open || !hasNextPage) return;
+		const root = bodyRef.current;
+		const target = sentinelRef.current;
+		if (!root || !target) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (
+					entries.some((entry) => entry.isIntersecting) &&
+					!isFetchingNextPage
+				) {
+					void fetchNextPage();
+				}
+			},
+			{ root, rootMargin: "240px" },
+		);
+		observer.observe(target);
+		return () => observer.disconnect();
+	}, [open, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+	const select = (next: string | null) => {
+		onChange(next);
+		setOpen(false);
+	};
+
 	return (
 		<FieldRoot name="imageId">
-			<FieldLabel>{label}</FieldLabel>
-			<SelectRoot
-				value={value ?? ""}
-				onValueChange={(next) =>
-					onChange(typeof next === "string" && next.length > 0 ? next : null)
-				}
-				required={!nullable}
-			>
-				<SelectTrigger>
-					<ImageThumbnail site={site} id={value} />
-					<SelectValue>{value || m.studio_select_record()}</SelectValue>
-				</SelectTrigger>
-				<SelectPanel>
-					{nullable && <SelectItem value="" label={m.studio_no_selection()} />}
-					{images.map((image) => (
-						<SelectItem
-							key={image.id}
-							value={image.id}
-							label={image.id}
-							prefix={<ImageThumbnail site={site} id={image.id} />}
-						/>
-					))}
-					{query.isPending && <p role="status">{m.loading()}</p>}
+			<FieldLabel htmlFor={triggerId}>{label}</FieldLabel>
+			<DialogRoot open={open} onOpenChange={setOpen}>
+				<DialogTrigger id={triggerId}>
+					<ImageThumbnail site={site} id={value} placeholder />
+					<span
+						className={
+							value
+								? "min-w-0 flex-1 truncate font-mono text-xs"
+								: "min-w-0 flex-1 truncate text-fg-subtle"
+						}
+					>
+						{value ?? m.studio_image_choose()}
+					</span>
+					<ChevronDown
+						size={16}
+						className="shrink-0 text-fg-subtle"
+						aria-hidden="true"
+					/>
+				</DialogTrigger>
+				<DialogPanel
+					title={m.studio_image_choose()}
+					description={m.studio_image_choose_description()}
+					bodyRef={bodyRef}
+				>
+					{nullable ? (
+						<div className="mb-4 flex justify-end">
+							<Button
+								type="button"
+								size="sm"
+								variant="secondary"
+								onClick={() => select(null)}
+							>
+								{m.studio_no_selection()}
+							</Button>
+						</div>
+					) : null}
+					{query.isPending ? (
+						<p role="status" className="text-sm text-fg-muted">
+							{m.loading()}
+						</p>
+					) : null}
 					<Alert tone="error">{query.isError ? m.error_generic() : null}</Alert>
-					{query.hasNextPage && (
-						<Button
-							type="button"
-							size="sm"
-							disabled={query.isFetchingNextPage}
-							onClick={() => void query.fetchNextPage()}
-						>
-							{m.load_more()}
-						</Button>
-					)}
-				</SelectPanel>
-			</SelectRoot>
+					{!query.isPending && !query.isError && images.length === 0 ? (
+						<p className="text-sm text-fg-muted">{m.studio_image_empty()}</p>
+					) : null}
+					<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+						{images.map((image) => (
+							<li key={image.id}>
+								<ImageChoice
+									site={site}
+									id={image.id}
+									selected={image.id === value}
+									onSelect={() => select(image.id)}
+								/>
+							</li>
+						))}
+					</ul>
+					<div ref={sentinelRef} aria-hidden="true" />
+					{hasNextPage ? (
+						<div className="mt-4 flex justify-center">
+							<Button
+								type="button"
+								size="sm"
+								variant="secondary"
+								disabled={isFetchingNextPage}
+								onClick={() => void fetchNextPage()}
+							>
+								{isFetchingNextPage ? m.loading() : m.load_more()}
+							</Button>
+						</div>
+					) : null}
+				</DialogPanel>
+			</DialogRoot>
 			<FileInput
 				label={m.studio_upload_image_here()}
 				accept="image/jpeg,image/png"

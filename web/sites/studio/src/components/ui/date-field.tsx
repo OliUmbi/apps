@@ -13,6 +13,11 @@ import { Calendar } from "./calendar";
 import { FieldInput, FieldLabel, FieldMessage, FieldRoot } from "./field";
 import { PopoverPanel, PopoverRoot, PopoverTrigger } from "./popover";
 
+// Content can be old (published stories) and scheduled ahead (events,
+// promotions), so the jump targets span more than the picker's default year.
+const firstMonth = new Date(1900, 0, 1);
+const lastMonth = new Date(new Date().getFullYear() + 10, 11, 31);
+
 export function DateField({
 	name,
 	label,
@@ -77,6 +82,14 @@ export function DateField({
 								onSelect={selectDate}
 								locale={de}
 								showOutsideDays
+								// Six rows in every month keep the popover height fixed.
+								fixedWeeks
+								// Month and year dropdowns replace stepping through
+								// months one at a time.
+								captionLayout="dropdown"
+								navLayout="around"
+								startMonth={firstMonth}
+								endMonth={lastMonth}
 							/>
 						</PopoverPanel>
 					</PopoverRoot>

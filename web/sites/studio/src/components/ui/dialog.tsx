@@ -1,10 +1,17 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import type { ReactNode } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { m } from "@oliumbi/i18n/messages";
+import { X } from "lucide-react";
+import type { ComponentProps, ReactNode, Ref } from "react";
+import { controlClass } from "./field";
 
 /*
- * Modal confirmation. The alert keeps its height so a failure message does not
- * push the actions down between two clicks.
+ * Two modal shapes share this leaf: the alert for destructive confirmations and
+ * the general dialog for content that needs room (an image picker, for
+ * example). Both centre a panel over a dimmed canvas and return focus to their
+ * trigger on close.
  */
+
 export function ConfirmDialog({
 	open,
 	onOpenChange,
@@ -38,5 +45,72 @@ export function ConfirmDialog({
 				</AlertDialog.Popup>
 			</AlertDialog.Portal>
 		</AlertDialog.Root>
+	);
+}
+
+export function DialogRoot({
+	children,
+	...props
+}: ComponentProps<typeof Dialog.Root>) {
+	return <Dialog.Root {...props}>{children}</Dialog.Root>;
+}
+
+export function DialogTrigger({
+	children,
+	...props
+}: ComponentProps<typeof Dialog.Trigger>) {
+	return (
+		<Dialog.Trigger
+			className={`${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`}
+			{...props}
+		>
+			{children}
+		</Dialog.Trigger>
+	);
+}
+
+/*
+ * The panel owns the fixed header and the scroll area, so a long grid cannot
+ * push the title or the close control out of reach. `bodyRef` lets a caller
+ * observe the scroll position (infinite asset loading).
+ */
+export function DialogPanel({
+	title,
+	description,
+	children,
+	bodyRef,
+}: {
+	title: ReactNode;
+	description?: ReactNode;
+	children: ReactNode;
+	bodyRef?: Ref<HTMLDivElement>;
+}) {
+	return (
+		<Dialog.Portal>
+			<Dialog.Backdrop className="fixed inset-0 z-40 bg-canvas/80" />
+			<Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[min(92vw,64rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-line bg-layer-2 shadow-overlay">
+				<header className="flex items-start justify-between gap-4 border-b border-line-subtle p-5">
+					<div className="min-w-0">
+						<Dialog.Title className="text-lg font-semibold tracking-tight text-fg">
+							{title}
+						</Dialog.Title>
+						{description ? (
+							<Dialog.Description className="mt-1 text-sm leading-relaxed text-fg-muted">
+								{description}
+							</Dialog.Description>
+						) : null}
+					</div>
+					<Dialog.Close
+						aria-label={m.close()}
+						className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-fg-muted transition-colors hover:bg-layer-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive"
+					>
+						<X size={18} aria-hidden="true" />
+					</Dialog.Close>
+				</header>
+				<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">
+					{children}
+				</div>
+			</Dialog.Popup>
+		</Dialog.Portal>
 	);
 }

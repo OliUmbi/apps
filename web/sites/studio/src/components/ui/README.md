@@ -40,7 +40,8 @@ it looks. The leaves are flat on purpose: there is no nesting to learn.
 | `form.tsx`           | `Form`, `FormFields` and `FormActions`.                                                                |
 | `form-footer.tsx`    | The divider row that closes a form and holds its buttons.                                              |
 | `record-fields.tsx`  | Read-only detail: `RecordFields`, `RecordField`.                                                       |
-| `dialog.tsx`         | `ConfirmDialog` for destructive actions.                                                               |
+| `dialog.tsx`         | `ConfirmDialog` for destructive actions; `DialogRoot`/`DialogPanel` for roomy modal content.           |
+| `image-choice.tsx`   | One thumbnail in a picker grid, with its selected state.                                               |
 | `badge.tsx`          | Small status marker. `className` carries layout placement.                                             |
 | `list.tsx`           | List chrome: `ListShell`, interactive `ListRow`, `StaticListRow`, `ListMeta`, `Avatar`.                |
 | `attempt-row.tsx`    | Delivery timeline row: mono index, outcome line, error `pre`.                                          |
