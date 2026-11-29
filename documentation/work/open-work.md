@@ -430,13 +430,14 @@ Deployment shape: ghcr images pinned by tag, systemd units from
 [architecture](../architecture/README.md),
 [infrastructure/README.md](../../infrastructure/README.md).
 
-- [x] Cutover from `legacy/`: final `pg_dump` (Postgres 17) restored into
-  Postgres 18, routing flipped and dyndns enabled. (2026-11-28) Migrations end
-  at V012 (V007 intentionally unused, V008 Jublawoma, V009 Uncle-T, V010
-  Zelglihof, V011 analytics and V012 the newsletter unsubscribe column; the
-  monitoring role is in V001); the baseline freezes at the first accepted
-  import. Content import and the `api.*`/`admin.*` retirement stay open above.
-  Follow [migration](migration.md#cutover-playbook).
+- [ ] [owner] Cutover from `legacy/`: routing flipped to the new host and
+  dyndns enabled on 2026-11-28, but the database started empty - the final
+  `pg_dump` (Postgres 17), media import and reconciliation are the open content
+  import above. Migrations end at V012 (V007 intentionally unused, V008
+  Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics and V012 the
+  newsletter unsubscribe column; the monitoring role is in V001); the baseline
+  freezes at the first accepted import. The `api.*`/`admin.*` retirement stays
+  open above. Follow [migration](migration.md#cutover-playbook).
 - [x] Check whether 5432/8080/8000 on the current server are reachable from the
   internet (legacy exposure). (checked 2026-11-11 - not reachable; the new stack
   also has no host firewall by design, so keep verifying that only 80/443 and
