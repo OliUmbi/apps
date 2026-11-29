@@ -5,6 +5,7 @@
   "exports": {
     "./alert": "./src/alert.tsx",
     "./paginated-list": "./src/paginated-list.tsx",
+    "./pagination-state": "./src/pagination-state.ts",
     "./responsive-image": "./src/responsive-image.tsx",
     "./simple-markdown": "./src/simple-markdown.tsx",
     "./submission-types": "./src/submission-types.ts",

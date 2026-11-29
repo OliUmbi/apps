@@ -5,17 +5,14 @@ import { ArrowRight } from "lucide-react";
 export function ServiceFormats() {
 	const formats = [
 		{
-			number: "01",
 			title: m.unclet_home_private_dinner_title(),
 			body: m.unclet_home_private_dinner_body(),
 		},
 		{
-			number: "02",
 			title: m.unclet_home_celebrations_title(),
 			body: m.unclet_home_celebrations_body(),
 		},
 		{
-			number: "03",
 			title: m.unclet_home_business_events_title(),
 			body: m.unclet_home_business_events_body(),
 		},
@@ -37,13 +34,10 @@ export function ServiceFormats() {
 				<div className="mt-16 grid border-t border-night/15 md:grid-cols-3">
 					{formats.map((format) => (
 						<article
-							key={format.number}
+							key={format.title}
 							className="border-b border-night/15 py-8 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0"
 						>
-							<span className="font-mono text-xs text-brass">
-								{format.number}
-							</span>
-							<h3 className="mt-10 font-serif text-3xl">{format.title}</h3>
+							<h3 className="font-serif text-3xl">{format.title}</h3>
 							<p className="mt-4 leading-relaxed text-night/60">
 								{format.body}
 							</p>
