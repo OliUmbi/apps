@@ -109,18 +109,18 @@ function specialCrops(): Crop[] {
 			name: m.zelglihof_crops_beans_name(),
 			body: m.zelglihof_crops_beans_body(),
 			season: m.zelglihof_season_summer(),
-			images: [
-				{
-					name: "bohnen",
-					alt: m.zelglihof_crops_beans_alt(),
-				},
-			],
+			tone: "bg-sage text-ink",
 		},
 		{
 			name: m.zelglihof_crops_peas_name(),
 			body: m.zelglihof_crops_peas_body(),
 			season: m.zelglihof_season_early_summer(),
-			tone: "bg-sage text-ink",
+			images: [
+				{
+					name: "erbsen",
+					alt: m.zelglihof_crops_peas_alt(),
+				},
+			],
 		},
 		{
 			name: m.zelglihof_crops_pumpkin_name(),

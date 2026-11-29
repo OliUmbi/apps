@@ -4,7 +4,7 @@
 export const imageVersion = "2026-11-18";
 
 export const imageDimensions = {
-	bohnen: { width: 2000, height: 1500 },
+	erbsen: { width: 2000, height: 1500 },
 	"broccoli-bewaesserung": { width: 1249, height: 945 },
 	"broccoli-ernte-feld": { width: 1536, height: 2048 },
 	"broccoli-ernte-kiste": { width: 1600, height: 1200 },
