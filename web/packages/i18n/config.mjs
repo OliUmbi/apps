@@ -54,7 +54,7 @@ export const paraglideOptions = {
 			localized: [["de-CH", "/referenzen/:slug"]],
 		},
 		{ pattern: "/inquiry", localized: [["de-CH", "/anfrage"]] },
-		{ pattern: "/review", localized: [["de-CH", "/bewertung"]] },
+		{ pattern: "/review", localized: [["de-CH", "/bewerten"]] },
 		{ pattern: "/privacy", localized: [["de-CH", "/datenschutz"]] },
 		{ pattern: "/legal", localized: [["de-CH", "/impressum"]] },
 		{ pattern: "/terms", localized: [["de-CH", "/agb"]] },

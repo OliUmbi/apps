@@ -29,7 +29,7 @@ const paths: [canonical: string, german: string][] = [
 	["/services", "/angebot"],
 	["/showcases", "/referenzen"],
 	["/inquiry", "/anfrage"],
-	["/review", "/bewertung"],
+	["/review", "/bewerten"],
 	["/privacy", "/datenschutz"],
 	["/legal", "/impressum"],
 	["/terms", "/agb"],
