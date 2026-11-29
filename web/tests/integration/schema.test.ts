@@ -433,6 +433,10 @@ test("a site role can upsert its counter and Studio can read it", {
 	const sites = ["jublawoma", "unclet", "zelglihof", "oliumbi"] as const;
 	await rolledBack(admin, async (transaction) => {
 		for (const site of sites) {
+			// A dev server or an earlier spec can leave a row for another day;
+			// the select below reads one row per site, so start from a clean slate
+			// inside the rolled-back transaction.
+			await transaction.delete(viewDaily).where(eq(viewDaily.site, site));
 			const analytics = createAnalytics(joinedDatabase(transaction), site, [
 				"/page",
 			]);
