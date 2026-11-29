@@ -71,6 +71,12 @@ Chef and catering business. Marketing plus qualified inquiries.
   Luzern, Basel, …) for search.
 - Booking requests with a clear workflow state (open → in progress → done /
   rejected), reviews with moderation (open → public / rejected) and consent.
+  Reviews are written on the direct-link `/bewerten` page, which stays out of
+  the navigation and sitemap; the home section previews two cards and expands
+  on demand.
+- Showcases list newest event first (`published_on`, then `created_at`); the
+  detail gallery keeps the cover plus supporting images without printing alt
+  text as captions.
 - The showcases and a profile link stand in for an Instagram feed; Google
   reviews are a link to the Business Profile (D36). No third-party feed script.
 - Design: clean and professional, luxury dinners to company burger parties,

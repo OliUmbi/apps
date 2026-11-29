@@ -24,8 +24,22 @@ pnpm --filter unclet build
 pnpm --filter unclet start
 ```
 
-Smoke check: the home page, one showcase and the inquiry form load; a test
-inquiry stores one row and queues the two emails in Mailpit.
+Smoke check: the home page, one showcase, the inquiry form and `/bewerten`
+load; a test inquiry stores one row and queues the two emails in Mailpit.
+
+## Reviews and showcases
+
+`/review` is published at `/bewerten` (the legacy path) and is deliberately a
+direct-link page: no header entry and no sitemap entry. The home page seeds
+review page 0, previews two cards, and expands through
+`src/components/public-reviews.tsx`; expanding loads the remaining pages and
+collapsing returns to the two-card preview without discarding the query cache.
+
+Showcase lists are ordered by event date (`published_on`, newest first, then
+`created_at` and `id`). The detail gallery keeps the cover image and supporting
+images; supporting images do not print alt text as captions, and the `alt`
+attribute stays for assistive technology. Showcase cards carry the `EVENT`
+label without a decorative list index.
 
 ## Static images and fonts
 

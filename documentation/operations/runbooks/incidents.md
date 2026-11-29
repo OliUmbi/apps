@@ -89,7 +89,8 @@ minutes.
 
 1. Read caddy logs; distinguish an ACME/DNS failure from a serving problem.
 2. Verify the Infomaniak token and the DNS records (`dyndns` logs). The timer is
-   disabled before cutover; enable it only in the cutover run.
+   enabled; a `site.yml` run without `-e dyndns_enabled=true` disables it, which
+   is the usual cause of stale records.
 3. Never delete `/var/lib/apps/caddy-data` on a running host.
 4. If the state is lost on a rebuilt host, re-issue through DNS-01
    ([edge](edge.md#certificate-re-issuance)).

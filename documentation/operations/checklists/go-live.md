@@ -21,9 +21,10 @@ in place and keep the commit.
   container users; `alertmanager.yml` is `root:65534 0640`.
   Check: Prometheus and Alertmanager start and load their config.
   Evidence:
-- [ ] **DR-07** Every `studio.*` and `admin.*` name exists in Infomaniak and
-  resolves. Pre-cutover the dyndns timer stays stopped.
-  Evidence:
+- [x] **DR-07** Every `studio.*` and `admin.*` name exists in Infomaniak and
+  resolves. The dyndns timer is enabled since the cutover; `admin.*` stays until
+  the legacy names are retired. (verified 2026-11-29)
+  Evidence: Cloudflare DNS returns `AD: true`; all required names resolve.
 - [ ] **DR-13** The first CI `images` job is green (all ten images build).
   Evidence:
 - [ ] **DR-16** WireGuard-bound units declare `Wants=`/`After=` on

@@ -80,8 +80,9 @@ vault, WireGuard, verification, SSH lockdown) is the
 contract:
 
 - `image_tag` is required; `latest` is rejected.
-- Live dyndns stays disabled until cutover; pass `-e dyndns_enabled=true` only in
-  the cutover run.
+- The dyndns timer is enabled in production. Every `site.yml` run must pass
+  `-e dyndns_enabled=true`, otherwise the role disables it again; `deploy.yml`
+  leaves the timer untouched.
 - After the stack is healthy, run `playbooks/first-admin.yml --ask-vault-pass`
   once. Credentials come from `vault_first_admin_*`, never from a migration.
 

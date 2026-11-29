@@ -28,11 +28,11 @@ it looks. The leaves are flat on purpose: there is no nesting to learn.
 | `text.tsx`           | The type scale: `Title`, `Kicker`, `Body`.                                                             |
 | `field.tsx`          | Label, control and message slot. `controlClass` is the shared control shape.                           |
 | `text-field.tsx`     | Single and multi-line text entry.                                                                      |
-| `date-field.tsx`     | Date and optional time entry: popover trigger plus the `calendar.tsx` picker.                          |
+| `date-field.tsx`     | Date/time entry: six-week calendar with month/year jumps.                                              |
 | `checkbox.tsx`       | The only checkbox. `disabled` and `description` slots.                                                 |
 | `select.tsx`         | Dropdown with selection.                                                                               |
 | `popover.tsx`        | Anchored panel; `calendar.tsx` is the picker that sits in it.                                          |
-| `file-input.tsx`     | File picker.                                                                                           |
+| `file-input.tsx`     | File picker; a full-width `field` row or a large `tile` beside a picker action.                        |
 | `button.tsx`         | `Button` and `IconButton`.                                                                             |
 | `filter-chip.tsx`    | Filter toggle: `selected` plus `tone` (`danger` marks the failure filter).                             |
 | `alert.tsx`          | Feedback that reserves its space, so nothing shifts. Studio-local by design — see below.               |

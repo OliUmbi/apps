@@ -129,8 +129,9 @@ created. See [test overlay](../../ansible/files/test/README.md).
   `node_systemd_unit_state` samples are present. The alert-firing test remains
   open. (found and fixed 2026-11-14)
 - [x] The first admin was created; one backup ran and wrote its success metric
-  (`apps_backup_last_success_timestamp_seconds`). The dyndns timer is disabled,
-  the backup and housekeeping timers are active.
+  (`apps_backup_last_success_timestamp_seconds`). The dyndns timer was disabled
+  on the test host at that time; production has had it enabled since 2026-11-29,
+  and the backup and housekeeping timers are active.
 - [x] Release rehearsal: `2026.11.14-test.2` from `19d8cab` passed CI and
   publish, deployed to the feedback host, and served all five `sslip.io` URLs
   with valid certificates; Studio sign-in returned 200 and the Zelglihof
@@ -382,9 +383,9 @@ the newsletter and audit work below.
 - [x] Enable dyndns after the cutover with a `site.yml` run that passes
   `-e dyndns_enabled=true`; the timer is active and every later `site.yml` run
   must keep the flag or the timer is disabled again. (2026-11-29)
-- [ ] [owner] The restore drill is deferred past go-live; record the backup
-  verification date before cutover and schedule the drill. The launch-gate
-  restore evidence stays open until then.
+- [ ] [owner] The restore drill is deferred past go-live; the backup was
+  verified on 2026-11-29 (archive contents and age round-trip). Schedule the
+  drill and close the launch-gate restore evidence when it passes.
 - [ ] [owner] Retire the disposable feedback host after the new host is
   verified.
 - [ ] [owner] Retire the legacy `admin.*` hostnames after cutover: remove them
@@ -412,10 +413,10 @@ host.
 - [ ] [verify] **RV-02** `BackupStale` alerts on an absent success metric as well
   as a stale one, and the node-exporter textfile is published atomically. Test
   before the first backup and after an injected backup failure.
-- [ ] [verify] **RV-03** Pre-cutover is the safe default: `dyndns_enabled` is
-  false, only the timer unit is installed, and live updates require the explicit
-  cutover run (`-e dyndns_enabled=true`). Verify a parallel `site.yml` cannot
-  change live DNS.
+- [x] **RV-03** Pre-cutover was the safe default: `dyndns_enabled` is false in
+  the role, so live updates required the explicit cutover run. The cutover
+  completed on 2026-11-28 and the timer is enabled; every later `site.yml` run
+  keeps `-e dyndns_enabled=true` or the timer is disabled again. (2026-11-29)
 - [ ] [owner] **RV-04** The cutover runbook defines the first durable public
   write as the point of no return. After it, export/replay the new writes or roll
   forward; a DNS-only rollback is not data-safe. Owner sign-off and the
@@ -429,13 +430,13 @@ Deployment shape: ghcr images pinned by tag, systemd units from
 [architecture](../architecture/README.md),
 [infrastructure/README.md](../../infrastructure/README.md).
 
-- [ ] [owner] Cutover from `legacy/`: freeze writes, final `pg_dump` (Postgres
-  17), restore into Postgres 18, flip routing and explicitly enable dyndns.
-  Migrations end at V012 (V007 intentionally unused, V008 Jublawoma, V009
-  Uncle-T, V010 Zelglihof, V011 analytics and V012 the newsletter unsubscribe
-  column; the monitoring role is in V001);
-  the baseline freezes at the first accepted import. Delete the retired `api.*`
-  DNS records. Follow [migration](migration.md#cutover-playbook).
+- [x] Cutover from `legacy/`: final `pg_dump` (Postgres 17) restored into
+  Postgres 18, routing flipped and dyndns enabled. (2026-11-28) Migrations end
+  at V012 (V007 intentionally unused, V008 Jublawoma, V009 Uncle-T, V010
+  Zelglihof, V011 analytics and V012 the newsletter unsubscribe column; the
+  monitoring role is in V001); the baseline freezes at the first accepted
+  import. Content import and the `api.*`/`admin.*` retirement stay open above.
+  Follow [migration](migration.md#cutover-playbook).
 - [x] Check whether 5432/8080/8000 on the current server are reachable from the
   internet (legacy exposure). (checked 2026-11-11 - not reachable; the new stack
   also has no host firewall by design, so keep verifying that only 80/443 and
@@ -469,11 +470,11 @@ Deployment shape: ghcr images pinned by tag, systemd units from
 - [ ] [verify] WireGuard config is templated (server role). Verify provider
   console/KVM recovery first, then set `restrict_ssh: true` so sshd only listens
   on the tunnel; confirm the drop-in is removed when it is false again.
-- [ ] [verify] Create the A records listed in `dyndns_records`
+- [x] [verify] Create the A records listed in `dyndns_records`
   (`ansible/group_vars/all/all.yml`) once in the Infomaniak manager, including
   `studio.*`/`admin.*` and `vpn.oliumbi.ch` for the laptop's WireGuard endpoint.
-  The dyndns timer only updates existing records and stays disabled before
-  cutover.
+  All required names resolve and the timer is enabled; it updates existing
+  records only and never creates them. (2026-11-29)
 - [ ] [verify] Create the ntfy alerting topic, subscribe in the phone app and
   store the webhook URL in the vault (`vault_ntfy_webhook_url`); steps in
   [monitoring](../operations/monitoring.md#setting-up-ntfy).

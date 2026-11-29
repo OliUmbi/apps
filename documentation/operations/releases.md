@@ -9,6 +9,7 @@ tag actually running afterwards.
 
 | Date (UTC) | Tag deployed | Source commit | Migration | Verified by | Result | Rollback target | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | `2026.11.29.6` | `0d54b29` | `V012` | Oliver | pass | `2026.11.29.5` | Review expansion no longer retries a failed page fetch; the analytics counter spec now isolates itself from persisted daily rows. Live: 2 cards, expand to 13, collapse to 2. All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.5` | `c7f4758` | `V012` | Oliver | pass | `2026.11.29.4` | Home reviews collapse to two cards with an accessible expand/collapse toggle; expanding loads every page (13 live reviews) and "Weniger anzeigen" returns to two. Landing service cards no longer print the decorative 01-03 numbers. All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.4` | `57dfac8` | `V012` | Oliver | pass | `2026.11.29.3` | Showcase cards show only the EVENT label; the decorative `01 / EVENT` index is gone. All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.3` | `91b7f1b` | `V012` | Oliver | pass | `2026.11.29.1` | Showcase gallery: alt text no longer printed as a caption, cover and thumbnails separated by 16px. Public showcases ordered by `published_on` desc with `created_at`/`id` tie-breakers; the live page order matches the database. `/bewerten` still 200; all app containers on the tag. |
