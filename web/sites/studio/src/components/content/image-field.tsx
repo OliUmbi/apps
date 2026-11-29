@@ -6,7 +6,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, ImageIcon } from "lucide-react";
+import { ImageIcon, Images, Upload } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { listAssets, uploadAsset } from "../../server/assets.functions";
 import { Alert } from "../ui/alert";
@@ -105,68 +105,66 @@ export function ImageField({
 		<FieldRoot name="imageId">
 			<FieldLabel htmlFor={triggerId}>{label}</FieldLabel>
 			<DialogRoot open={open} onOpenChange={setOpen}>
-				<DialogTrigger id={triggerId} variant="card">
+				<div className="grid gap-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
 					<ImageThumbnail site={site} id={value} placeholder size="lg" />
-					<span className="grid min-w-0 flex-1 gap-0.5">
-						<span className="text-sm font-medium text-fg">
-							{value ? m.studio_image_change() : m.studio_image_choose()}
-						</span>
-						<span
-							className={
-								value
-									? "truncate font-mono text-[0.7rem] text-fg-subtle"
-									: "text-xs text-fg-subtle"
+					<div className="grid gap-3 sm:grid-cols-2">
+						<DialogTrigger id={triggerId} variant="tile">
+							<span className="flex items-center gap-2 text-sm font-medium text-fg">
+								<Images
+									size={15}
+									className="text-fg-subtle"
+									aria-hidden="true"
+								/>
+								{value ? m.studio_image_change() : m.studio_image_choose()}
+							</span>
+							<span className="text-xs text-fg-subtle">
+								{m.studio_image_select_hint()}
+							</span>
+						</DialogTrigger>
+						<FileInput
+							variant="tile"
+							icon={
+								<Upload
+									size={15}
+									className="text-fg-subtle"
+									aria-hidden="true"
+								/>
 							}
-							title={value ?? undefined}
-						>
-							{value ?? m.studio_image_none_selected()}
-						</span>
-					</span>
-					<ChevronDown
-						size={16}
-						className="shrink-0 text-fg-subtle transition-transform group-data-popup-open:rotate-180"
-						aria-hidden="true"
-					/>
-				</DialogTrigger>
+							label={m.studio_upload_image_here()}
+							hint={m.studio_image_upload_hint()}
+							accept="image/jpeg,image/png"
+							disabled={creation.isPending}
+							onSelect={(file) => creation.mutate(file)}
+						/>
+					</div>
+				</div>
 				<DialogPanel
 					title={m.studio_image_choose()}
 					description={m.studio_image_choose_description()}
 					bodyRef={bodyRef}
 					footer={
-						<div className="flex flex-wrap items-center justify-between gap-2">
-							<FileInput
-								variant="compact"
-								label={m.studio_upload_image_here()}
-								accept="image/jpeg,image/png"
-								disabled={creation.isPending}
-								onSelect={(file) => creation.mutate(file)}
-							/>
-							<div className="flex items-center gap-2">
-								{nullable ? (
-									<Button
-										type="button"
-										size="sm"
-										variant="secondary"
-										onClick={() => select(null)}
-									>
-										{m.studio_no_selection()}
-									</Button>
-								) : null}
+						<div className="flex items-center justify-end gap-2">
+							{nullable ? (
 								<Button
 									type="button"
 									size="sm"
-									variant="ghost"
-									onClick={() => setOpen(false)}
+									variant="secondary"
+									onClick={() => select(null)}
 								>
-									{m.close()}
+									{m.studio_no_selection()}
 								</Button>
-							</div>
+							) : null}
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onClick={() => setOpen(false)}
+							>
+								{m.close()}
+							</Button>
 						</div>
 					}
 				>
-					{creation.isError ? (
-						<Alert tone="error">{m.error_generic()}</Alert>
-					) : null}
 					{query.isPending ? (
 						<p
 							role="status"
@@ -216,6 +214,9 @@ export function ImageField({
 					) : null}
 				</DialogPanel>
 			</DialogRoot>
+			{creation.isError ? (
+				<Alert tone="error">{m.error_generic()}</Alert>
+			) : null}
 			<FieldMessage hint={m.studio_image_upload_public_hint()} />
 		</FieldRoot>
 	);

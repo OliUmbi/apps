@@ -42,9 +42,10 @@ function CalendarDropdown({ options, ...selectProps }: DropdownProps) {
 			<select
 				{...selectProps}
 				className={[
-					"h-8 appearance-none rounded-control border border-line-control bg-field text-sm font-semibold text-fg",
-					"pl-2 pr-7 transition-colors hover:border-fg-subtle focus:border-interactive",
-					"focus:outline-2 focus:outline-offset-2 focus:outline-interactive",
+					"h-8 appearance-none rounded-control border border-transparent bg-transparent text-sm font-semibold text-fg",
+					"pl-2 pr-7 transition-colors hover:border-line-control hover:bg-field",
+					"focus:border-interactive focus:bg-field focus:outline-none",
+					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive",
 					isYear ? "w-20 text-center" : "w-28",
 				].join(" ")}
 			>

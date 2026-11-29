@@ -1,27 +1,36 @@
+import type { ReactNode } from "react";
+
 /*
  * File picker. The real input is hidden but still focusable, and the label
- * carries the focus ring so keyboard users see where they are. `compact` is the
- * inline action used next to a dialog's other buttons.
+ * carries the focus ring so keyboard users see where they are.
+ *
+ * `field` is the full-width row used by upload forms; `tile` is the large peer
+ * of a picker action.
  */
 
 export function FileInput({
 	label,
+	hint,
+	icon,
 	accept,
 	disabled,
 	onSelect,
 	variant = "field",
 }: {
 	label: string;
+	hint?: string;
+	icon?: ReactNode;
 	accept?: string;
 	disabled?: boolean;
 	onSelect: (file: File) => void;
-	variant?: "field" | "compact";
+	variant?: "field" | "tile";
 }) {
 	const className =
-		variant === "compact"
+		variant === "tile"
 			? [
-					"inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-control px-3 text-xs font-medium text-fg-muted",
-					"border border-line-control bg-layer-1 transition-colors hover:border-fg-subtle hover:text-fg",
+					"grid min-h-20 cursor-pointer content-center gap-0.5 rounded-panel px-4 py-3 text-left",
+					"border border-dashed border-line-control bg-layer-1 transition-colors",
+					"hover:border-fg-subtle hover:bg-layer-2",
 					"focus-within:border-interactive focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-interactive",
 					disabled ? "cursor-not-allowed opacity-50" : "",
 				].join(" ")
@@ -35,7 +44,17 @@ export function FileInput({
 
 	return (
 		<label className={className}>
-			<span>{label}</span>
+			{variant === "tile" ? (
+				<>
+					<span className="flex items-center gap-2 text-sm font-medium text-fg">
+						{icon}
+						{label}
+					</span>
+					{hint ? <span className="text-xs text-fg-subtle">{hint}</span> : null}
+				</>
+			) : (
+				<span>{label}</span>
+			)}
 			<input
 				type="file"
 				accept={accept}

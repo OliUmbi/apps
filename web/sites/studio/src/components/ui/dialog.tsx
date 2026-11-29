@@ -57,8 +57,8 @@ export function DialogRoot({
 
 const triggerVariants = {
 	control: `${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`,
-	card: [
-		"group flex w-full items-center gap-4 rounded-panel border border-line-control bg-layer-1 p-3 text-left",
+	tile: [
+		"group grid min-h-20 content-center gap-0.5 rounded-panel border border-line-control bg-layer-1 px-4 py-3 text-left",
 		"transition-colors hover:border-fg-subtle hover:bg-layer-2 data-popup-open:border-interactive",
 		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive",
 	].join(" "),
