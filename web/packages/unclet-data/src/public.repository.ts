@@ -75,7 +75,13 @@ export function createPublicRepository(db: DatabaseExecutor) {
 					})
 					.from(showcase)
 					.where(published)
-					.orderBy(desc(showcase.createdAt), showcase.id)
+					// The public list is chronological by the event/insight date,
+					// not by when the row was entered.
+					.orderBy(
+						desc(showcase.publishedOn),
+						desc(showcase.createdAt),
+						showcase.id,
+					)
 					.$dynamic(),
 				pageSchema.parse({ page }),
 			);
