@@ -50,8 +50,8 @@ function ShowcasesPage() {
 					>
 						{(items) => (
 							<>
-								{items.map((item, index) => (
-									<ShowcaseCard key={item.id} showcase={item} index={index} />
+								{items.map((item) => (
+									<ShowcaseCard key={item.id} showcase={item} />
 								))}
 							</>
 						)}

@@ -4,13 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { ShowcaseSummary } from "../model/content";
 import { AssetImage } from "./asset-image";
 
-export function ShowcaseCard({
-	showcase,
-	index,
-}: {
-	showcase: ShowcaseSummary;
-	index: number;
-}) {
+export function ShowcaseCard({ showcase }: { showcase: ShowcaseSummary }) {
 	return (
 		<Link
 			to="/showcases/$slug"
@@ -28,7 +22,7 @@ export function ShowcaseCard({
 			<div className="flex flex-col justify-between border-b border-bone/15 py-7 md:py-2 md:pb-8">
 				<div>
 					<p className="font-mono text-xs tracking-[0.16em] text-brass uppercase">
-						{String(index + 1).padStart(2, "0")} / {m.unclet_showcase_event()}
+						{m.unclet_showcase_event()}
 					</p>
 					<h2 className="mt-6 font-serif text-4xl leading-tight md:text-6xl">
 						{showcase.title}
