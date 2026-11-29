@@ -651,6 +651,14 @@ Remaining product features are deliberately deferred until after launch; see
   Studio, so the files remain static and are replaced by a deploy.
 - [ ] After launch by the go-live plan: clarify image publication and retention
   when linked content outlives an image.
+- [ ] After launch: let the Zelglihof owner edit the Kulturen page images and
+  the Über uns farm details in Studio. The crops (name, body, season, photo,
+  alt text, order) are hardcoded in
+  `web/sites/zelglihof/src/components/crops/crop-mosaic.tsx` with image keys in
+  `web/sites/zelglihof/src/model/images.ts`; the farm copy lives in the message
+  catalog. Needs Studio content collections for crops and about sections, asset
+  selection with alt text, ordering/season fields and public fallbacks so the
+  page still renders when a field is empty.
 - [ ] Replace the static Oliumbi placeholder with real content when it exists;
   the placeholder site and apex route are built.
 - [x] Translate the remaining hard-coded labels and content in Studio and the
