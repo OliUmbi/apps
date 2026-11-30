@@ -503,6 +503,8 @@ was copied across separately. The image tag alone does not describe what runs.
   sync `ansible/` and `infrastructure/` before a deploy that changes them, and
   inspect the rendered unit afterwards.
 - **Source:** 2026-11-15, found while fixing the Postgres health probe.
+  Recurred 2026-11-30: the first deploy of the alert-rule fix loaded the old
+  `Service5xxRate` rule until `apps-sync` and a second run.
 
 ## Accepted limitations (not debt)
 

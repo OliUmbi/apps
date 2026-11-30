@@ -16,7 +16,12 @@ CI and image publishing are in [CI/CD](../../development/ci-cd.md).
 4. **A recent backup exists and is pulled** when the release is risky. See
    [backup](backup.md).
 5. **You know the current tag.** It is the rollback target.
-6. **Edge changes have their inputs:** a new domain needs its DNS record and
+6. **The control tree matches the tag.** From the WSL control host, run
+   `apps-sync` before the playbook. A stale `~/apps` renders old units,
+   environment files and monitoring rules even when the image tag is new
+   (TD-25); the 2026-11-30 deploy kept the old `Service5xxRate` rule until the
+   tree was synced and the playbook rerun.
+7. **Edge changes have their inputs:** a new domain needs its DNS record and
    `dyndns_records` entry first; the Caddyfile is baked into the caddy image.
 
 ## Deploy

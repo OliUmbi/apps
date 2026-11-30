@@ -9,6 +9,7 @@ tag actually running afterwards.
 
 | Date (UTC) | Tag deployed | Source commit | Migration | Verified by | Result | Rollback target | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-30 | `2026.11.30` | `aac45c8` | `V012` | Oliver | pass with notes | `2026.11.29.7` | Messaging no longer probes SMTP from readiness; `Service5xxRate` excludes `/actuator/health*`. Over 24h there were no non-health 5xx, only 66 health 503s from the mail/DNS probe. The first deploy used the stale control tree and kept the old rule until `apps-sync` and a second run (TD-25). |
 | 2026-11-29 | `2026.11.29.7` | `2879e3c` | `V012` | Oliver | pass | `2026.11.29.6` | Uncle-T service steps no longer print numbers. Zelglihof feed copy now says all animal feed comes from the farm's fields; the pea photo moved off the Bohnen tile to Erbsen and the asset is renamed `erbsen` (`bohnen.jpg` now 404). All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.6` | `0d54b29` | `V012` | Oliver | pass | `2026.11.29.5` | Review expansion no longer retries a failed page fetch; the analytics counter spec now isolates itself from persisted daily rows. Live: 2 cards, expand to 13, collapse to 2. All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.5` | `c7f4758` | `V012` | Oliver | pass | `2026.11.29.4` | Home reviews collapse to two cards with an accessible expand/collapse toggle; expanding loads every page (13 live reviews) and "Weniger anzeigen" returns to two. Landing service cards no longer print the decorative 01-03 numbers. All app containers on the tag. |
