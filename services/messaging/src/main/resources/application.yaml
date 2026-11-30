@@ -33,6 +33,12 @@ spring:
       "mail.smtp.timeout": 5000
       "mail.smtp.writetimeout": 5000
 management:
+  # The mail indicator opens an SMTP connection on every probe. A transient
+  # provider or DNS failure must not make the service unready; delivery failures
+  # still raise MessageFailed and the queue alerts.
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
