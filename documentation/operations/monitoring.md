@@ -63,7 +63,7 @@ a procedure.
 | `ScrapeTargetDown` | Caddy or postgres_exporter stopped exposing metrics | check that unit and its journal; capacity alerts are blind without it |
 | `TlsProbeFailing` | the TLS handshake or route fails | Caddy logs, DNS and the certificate state |
 | `Edge5xxRate` | more than 1% of edge responses are 5xx | correlate with `Service5xxRate` and site logs |
-| `Service5xxRate` | a service returns more than 1% 5xx | `logs.yml`, then [incidents](runbooks/incidents.md) |
+| `Service5xxRate` | a service returns more than 1% 5xx (actuator health excluded) | `logs.yml`, then [incidents](runbooks/incidents.md) |
 | `DbPoolSaturated` | a service pool is above 90% | look for a slow query or a stuck request |
 | `PostgresConnectionsHigh` | above 80% of `max_connections` | check pools and long transactions |
 | `MessageFailed` | a message reached FAILED | inspect the attempt history in Studio; see [incidents](runbooks/incidents.md#missing-message) |
@@ -81,6 +81,12 @@ a procedure.
 `BackupStale` has an `absent()` branch, so a fresh host with no first backup is
 covered as well as a stale one (RV-02). The backup script publishes its textfile
 atomically and only after every stage succeeds.
+
+`Service5xxRate` ignores `/actuator/health*`: probes are not user traffic, and a
+flaky dependency check must not dominate the ratio on a low-traffic portfolio.
+The messaging mail health indicator is off because it opened an SMTP connection
+on every probe; a transient provider or DNS failure must not mark the service
+unready. Failed deliveries still raise `MessageFailed` and the queue alerts.
 
 Alerts and recoveries go to an **ntfy** topic as a push notification. The
 webhook URL lives in the vault as `vault_ntfy_webhook_url` and is rendered into
