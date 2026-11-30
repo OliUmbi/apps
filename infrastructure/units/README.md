@@ -112,6 +112,12 @@ interval). Status shows in `podman ps`; prometheus probes the same endpoints
 over the network via blackbox, and `UnitFailing`/`UnitRestartLoop` alerts watch
 the systemd side.
 
+A failing health check only changes the reported status. The units use
+`Restart=always`, which reacts to the main process exiting, and set neither
+`HealthOnFailure` nor `Notify=healthy`, so an unhealthy container is not
+restarted. The 2026-11-30 mail/DNS probe failures ran for hours without a
+restart; only deploys restarted messaging.
+
 Podman writes a journald event for every health probe (`container
 health_status`), which filled the journal on the test host; the server role
 switches the event logger to a file drop-in (`events_logger = "file"`).
