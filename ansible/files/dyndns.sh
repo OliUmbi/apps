@@ -16,11 +16,25 @@ set -eu
 
 API=https://api.infomaniak.com
 
-api() {
-  curl -fsS --max-time 20 -H "Authorization: Bearer ${INFOMANIAK_API_TOKEN}" "$@"
+# Infomaniak occasionally returns a transient 5xx. Retry a few times so one
+# upstream blip does not fail the timer unit (and raise UnitFailing) for the
+# rest of the interval.
+retry() {
+  attempt=0
+  while :; do
+    if "$@"; then return 0; fi
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 3 ]; then return 1; fi
+    echo "dyndns: retrying after failure (attempt ${attempt}/3)" >&2
+    sleep $((attempt * 2))
+  done
 }
 
-IP=$(curl -fsS --max-time 15 https://api.ipify.org) || {
+api() {
+  retry curl -fsS --max-time 20 -H "Authorization: Bearer ${INFOMANIAK_API_TOKEN}" "$@"
+}
+
+IP=$(retry curl -fsS --max-time 15 https://api.ipify.org) || {
   echo "dyndns: cannot determine public ip" >&2
   exit 1
 }
