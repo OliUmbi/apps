@@ -299,6 +299,14 @@ and set the recovery and cutover boundaries.
   markdown. Studio exposes the dialect through one `MarkdownField` with a
   toolbar and preview. Details in
   [simple markdown](simple-markdown.md).
+- **D38 — studio.oliumbi and oliumbi.ch adopt design.oliumbi.** Studio keeps
+  Base UI primitives and maps the dark semantic tokens (roots + OKLCH formulas)
+  into Tailwind v4 `@theme inline` in `styles.css`, with neutral active
+  navigation, the Signal primary action, one Signal-built atmosphere field and
+  the generated `studio.oliumbi` mark; it is deliberately dark-only for now.
+  `oliumbi.ch` is rebuilt as the root site with both modes, Geist / Geist Mono /
+  Newsreader and the `oliumbi` mark. Full rationale and the open questions live
+  in design.oliumbi ADR 0017.
 
 ### O-006 threat model (accepted 2026-11)
 

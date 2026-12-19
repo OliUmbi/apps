@@ -20,19 +20,19 @@ export function AssetCard({
 	onDelete: () => void;
 }) {
 	return (
-		<article className="flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-panel border border-line-subtle bg-layer-1 p-5">
+		<article className="flex flex-wrap items-center justify-between gap-5 border-t border-line py-5">
 			<div>
 				{kind === "images" && (
 					<img
 						src={`/api/assets/${asset.id}?site=${site}`}
 						alt={asset.id}
 						loading="lazy"
-						className="mb-3 h-32 w-48 rounded-control border border-line-subtle object-cover"
+						className="mb-3 h-32 w-48 rounded-sm border border-line object-cover"
 					/>
 				)}
 				{"filename" in asset ? (
 					<a
-						className="underline"
+						className="text-fg underline decoration-line-control underline-offset-4 hover:decoration-fg"
 						href={`/api/assets/${asset.id}?site=${site}&kind=documents`}
 						target="_blank"
 						rel="noopener"

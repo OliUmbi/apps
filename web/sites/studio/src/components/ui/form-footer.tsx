@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
  */
 export function FormFooter({ children }: { children: ReactNode }) {
 	return (
-		<div className="flex justify-end gap-2 border-t border-line-subtle pt-5">
+		<div className="flex justify-end gap-2 border-t border-line pt-5">
 			{children}
 		</div>
 	);

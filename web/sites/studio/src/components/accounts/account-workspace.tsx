@@ -45,7 +45,7 @@ export function AccountWorkspace({
 				/>
 			) : (
 				<div className="grid gap-6 w-full">
-					<Button variant="ghost" onClick={onClose}>
+					<Button variant="ghost" className="w-fit" onClick={onClose}>
 						<ArrowLeft size={16} aria-hidden="true" />{" "}
 						{m.studio_back_to_accounts()}
 					</Button>

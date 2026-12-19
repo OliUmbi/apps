@@ -5,6 +5,8 @@ import type { StudioSectionId } from "../model/navigation";
 import type { StudioSite } from "../model/sites";
 import { PublicSiteLink } from "./content/public-site-link";
 import { TrafficOverview } from "./traffic-view";
+import { AtmospherePanel } from "./ui/atmosphere-panel";
+import { Body } from "./ui/text";
 
 export function SiteOverview({
 	site,
@@ -15,39 +17,48 @@ export function SiteOverview({
 }) {
 	return (
 		<div className="grid gap-8">
-			<header className="overview-hero gradient-tide noise">
-				<div className="relative z-10">
-					<p className="overview-domain">{site.domain}</p>
-					<h1>{m.studio_overview_title({ site: site.name })}</h1>
-					<p>{m.studio_overview_description()}</p>
-					<PublicSiteLink site={site.id} className="mt-5" />
+			<AtmospherePanel layout="cover">
+				<div className="flex w-full flex-col justify-between gap-10">
+					<div className="flex items-start justify-between gap-4">
+						<p className="ink-chip">{site.domain}</p>
+						<p className="ink-chip" aria-hidden="true">
+							{site.short}
+						</p>
+					</div>
+					<h1 className="max-w-[14ch] text-3xl font-semibold leading-[0.95] tracking-display md:text-4xl">
+						{m.studio_overview_title({ site: site.name })}
+					</h1>
 				</div>
-				<span className="overview-site-code" aria-hidden="true">
-					{site.short}
-				</span>
-			</header>
-			<div className="overview-directory">
+			</AtmospherePanel>
+			<div className="flex flex-wrap items-end justify-between gap-4">
+				<Body>{m.studio_overview_description()}</Body>
+				<PublicSiteLink site={site.id} />
+			</div>
+			<div className="grid border-t border-line">
 				{site.sections
 					.filter((item) => item.id !== "overview")
 					.map((item, index) => (
 						<Button
 							key={item.id}
-							className="overview-card"
+							className="group grid min-h-24 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-4 border-b border-line px-2 py-5 text-left hover:bg-fg hover:text-bg"
 							onClick={() => onSelectSection(item.id)}
 						>
-							<span className="overview-index">
+							<span className="pt-1 font-mono text-xs tabular-nums tracking-label text-fg-muted group-hover:text-bg">
 								{String(index + 1).padStart(2, "0")}
 							</span>
+							<span className="grid gap-1.5">
+								<span className="text-xl font-semibold tracking-title md:text-2xl">
+									{item.label()}
+								</span>
+								<span className="max-w-measure text-sm leading-6 text-fg-muted group-hover:text-bg">
+									{item.description()}
+								</span>
+							</span>
 							<ArrowRight
-								className="overview-card-arrow"
+								className="mt-1.5 shrink-0 text-fg-muted transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-bg"
 								size={18}
-								strokeWidth={1.5}
 								aria-hidden="true"
 							/>
-							<span className="overview-card-title">{item.label()}</span>
-							<span className="overview-card-description">
-								{item.description()}
-							</span>
 						</Button>
 					))}
 			</div>

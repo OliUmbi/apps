@@ -20,7 +20,7 @@ export function PopoverTrigger({
 }: ComponentProps<typeof Popover.Trigger>) {
 	return (
 		<Popover.Trigger
-			className={`${controlClass} flex items-center gap-2 text-left data-popup-open:border-interactive`}
+			className={`${controlClass} flex items-center gap-2 text-left data-popup-open:border-accent`}
 			{...props}
 		>
 			{children}
@@ -31,8 +31,8 @@ export function PopoverTrigger({
 export function PopoverPanel({ children }: { children: ReactNode }) {
 	return (
 		<Popover.Portal>
-			<Popover.Positioner className="z-50" sideOffset={8}>
-				<Popover.Popup className="overflow-hidden rounded-control border border-line bg-layer-3 shadow-overlay">
+			<Popover.Positioner className="z-[var(--z-modal)]" sideOffset={8}>
+				<Popover.Popup className="overlay-reveal overflow-hidden rounded-md border border-line-strong bg-surface-raised">
 					{children}
 				</Popover.Popup>
 			</Popover.Positioner>

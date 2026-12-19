@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { Body, Kicker, Title } from "./text";
 
 /*
- * A titled group of fields. Replaces the `settings-panel` CSS block; the header
- * and body are one object so panels stay consistent wherever they appear.
- * `className` exists so a panel can take layout placement (a grid column, a
- * stretch) from its view without the view touching its appearance.
+ * A titled group of fields, built on the base layer: a strong top rule, a
+ * hairline under the header and space carry the group — no surrounding card.
+ * `className` exists so a section can take layout placement (a grid column, a
+ * span) from its view without the view touching its appearance.
  */
 export function Panel({
 	kicker,
@@ -27,29 +27,28 @@ export function Panel({
 }) {
 	return (
 		<section
-			className={[
-				"rounded-panel border border-line-subtle bg-layer-1",
-				className ?? "",
-			].join(" ")}
+			className={["border-t-2 border-line-strong pt-5", className ?? ""].join(
+				" ",
+			)}
 		>
-			<header className="flex items-start gap-3 border-b border-line-subtle px-6 py-5">
+			<header className="flex items-start gap-3 border-b border-line pb-4">
 				{Icon ? (
 					<Icon
 						size={18}
-						className="mt-0.5 text-fg-subtle"
+						className="mt-0.5 shrink-0 text-fg-muted"
 						aria-hidden="true"
 					/>
 				) : null}
-				<div className="grid gap-1">
+				<div className="grid gap-1.5">
 					{kicker ? <Kicker>{kicker}</Kicker> : null}
 					<Title as="h2" size="sm">
 						{title}
 					</Title>
 					{description ? <Body>{description}</Body> : null}
 				</div>
-				{aside ? <div className="ml-auto">{aside}</div> : null}
+				{aside ? <div className="ml-auto shrink-0">{aside}</div> : null}
 			</header>
-			<div className="px-6 py-5">{children}</div>
+			<div className="pt-5">{children}</div>
 		</section>
 	);
 }

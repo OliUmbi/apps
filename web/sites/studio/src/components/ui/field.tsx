@@ -2,8 +2,10 @@ import { Field } from "@base-ui/react/field";
 import type { ComponentProps, ReactNode } from "react";
 
 /*
- * The shape of every editable row: label, control, then a message slot that is
- * always the same height so validation never shifts what is below it.
+ * The shape of every editable row: label above, control, then a message slot
+ * that is always the same height so validation never shifts what is below it.
+ * Labels are mono, uppercase and tracked; boundaries use the opaque
+ * --line-control token so they clear 3:1 on every surface.
  *
  * `controlClass` is exported because a select trigger is a different component
  * from a text control but must look identical; sharing the string is what keeps
@@ -11,7 +13,7 @@ import type { ComponentProps, ReactNode } from "react";
  */
 
 export const controlClass =
-	"min-h-10 w-full rounded-control border border-line-control bg-field px-3 py-2 text-[0.8125rem] font-normal tracking-normal text-fg placeholder:text-fg-subtle transition-colors focus:border-interactive focus:outline-2 focus:outline-offset-2 focus:outline-interactive disabled:cursor-not-allowed disabled:opacity-50";
+	"min-h-11 w-full rounded-sm border border-line-control bg-bg px-3 py-2 text-sm font-normal tracking-normal text-fg placeholder:text-fg-subtle transition-colors hover:border-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-focus aria-invalid:border-danger data-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-40";
 
 export function FieldRoot({
 	children,
@@ -19,7 +21,7 @@ export function FieldRoot({
 }: ComponentProps<typeof Field.Root>) {
 	return (
 		<Field.Root
-			className="grid content-start items-start gap-1.5 text-sm"
+			className="grid content-start items-start gap-2 text-sm"
 			{...props}
 		>
 			{children}
@@ -33,7 +35,7 @@ export function FieldLabel({
 }: ComponentProps<typeof Field.Label>) {
 	return (
 		<Field.Label
-			className="text-xs font-medium normal-case tracking-normal text-fg-muted"
+			className="font-mono text-xs font-medium uppercase tracking-label text-fg-muted"
 			{...props}
 		>
 			{children}
@@ -74,8 +76,8 @@ export function FieldInput({ className, ...props }: ComponentProps<"input">) {
 export function FieldMessage({ hint }: { hint?: ReactNode }) {
 	return (
 		<div className="min-h-4">
-			<Field.Error className="text-xs text-danger" />
-			{hint ? <p className="text-xs text-fg-subtle">{hint}</p> : null}
+			<Field.Error className="flex items-start gap-1.5 text-xs text-danger" />
+			{hint ? <p className="text-xs text-fg-muted">{hint}</p> : null}
 		</div>
 	);
 }

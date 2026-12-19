@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Kicker } from "./text";
 
-/* A single-line breadcrumb preserves vertical space for the actual workspace. */
+/* A single-line context bar preserves vertical space for the actual workspace. */
 export function TopBar({
 	leading,
 	label,
@@ -12,14 +12,18 @@ export function TopBar({
 	title: ReactNode;
 }) {
 	return (
-		<header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line-subtle bg-canvas/95 px-4 backdrop-blur md:px-8">
+		<header className="sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-line bg-bg px-4 md:px-8">
 			{leading}
-			<div className="flex min-w-0 items-baseline gap-2">
-				<Kicker>{label}</Kicker>
-				<span className="text-fg-disabled" aria-hidden="true">
+			<div className="flex min-w-0 items-baseline gap-2.5">
+				<span className="min-w-0 shrink truncate">
+					<Kicker>{label}</Kicker>
+				</span>
+				<span className="shrink-0 text-fg-subtle" aria-hidden="true">
 					/
 				</span>
-				<span className="truncate text-sm font-medium text-fg">{title}</span>
+				<span className="min-w-0 truncate text-sm font-medium text-fg">
+					{title}
+				</span>
 			</div>
 		</header>
 	);

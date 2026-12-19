@@ -112,12 +112,12 @@ export function ImageField({
 							<span className="flex items-center gap-2 text-sm font-medium text-fg">
 								<Images
 									size={15}
-									className="text-fg-subtle"
+									className="text-fg-muted"
 									aria-hidden="true"
 								/>
 								{value ? m.studio_image_change() : m.studio_image_choose()}
 							</span>
-							<span className="text-xs text-fg-subtle">
+							<span className="text-xs text-fg-muted">
 								{m.studio_image_select_hint()}
 							</span>
 						</DialogTrigger>
@@ -126,7 +126,7 @@ export function ImageField({
 							icon={
 								<Upload
 									size={15}
-									className="text-fg-subtle"
+									className="text-fg-muted"
 									aria-hidden="true"
 								/>
 							}
@@ -180,7 +180,7 @@ export function ImageField({
 						<div className="grid place-items-center gap-2 py-16 text-center">
 							<ImageIcon
 								size={22}
-								className="text-fg-subtle"
+								className="text-fg-muted"
 								aria-hidden="true"
 							/>
 							<p className="text-sm text-fg-muted">{m.studio_image_empty()}</p>

@@ -28,18 +28,18 @@ export function FileInput({
 	const className =
 		variant === "tile"
 			? [
-					"grid min-h-20 cursor-pointer content-center gap-0.5 rounded-panel px-4 py-3 text-left",
-					"border border-dashed border-line-control bg-layer-1 transition-colors",
-					"hover:border-fg-subtle hover:bg-layer-2",
-					"focus-within:border-interactive focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-interactive",
-					disabled ? "cursor-not-allowed opacity-50" : "",
+					"grid min-h-20 cursor-pointer content-center gap-0.5 rounded-md px-4 py-3 text-left",
+					"border border-dashed border-line-control bg-transparent transition-colors",
+					"hover:border-fg-muted hover:bg-surface",
+					"focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
+					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ")
 			: [
-					"flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-control",
-					"border border-dashed border-line-control bg-layer-1 px-3 text-sm text-fg-subtle",
-					"transition-colors hover:border-fg-subtle hover:text-fg-muted",
-					"focus-within:border-interactive focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-interactive",
-					disabled ? "cursor-not-allowed opacity-50" : "",
+					"flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm",
+					"border border-dashed border-line-control bg-transparent px-3 text-sm text-fg-muted",
+					"transition-colors hover:border-fg-muted hover:text-fg",
+					"focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
+					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ");
 
 	return (
@@ -50,7 +50,7 @@ export function FileInput({
 						{icon}
 						{label}
 					</span>
-					{hint ? <span className="text-xs text-fg-subtle">{hint}</span> : null}
+					{hint ? <span className="text-xs text-fg-muted">{hint}</span> : null}
 				</>
 			) : (
 				<span>{label}</span>

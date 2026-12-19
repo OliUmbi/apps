@@ -10,8 +10,8 @@ Serve the four public sites - `jublawoma.ch`, `uncle-t.ch`,
 `zelglihof-maegenwil.ch` and `oliumbi.ch` - as independent TanStack Start
 applications. Each site owns its routes, visual language, build and release; the
 three data-backed sites also own their content tables and forms. No site imports
-another site's implementation or tables. Oliumbi is currently a static English
-placeholder: its first slice has no content tables or data package, and it writes
+another site's implementation or tables. Oliumbi is the static English root
+page in `design.oliumbi`: it has no content tables or data package and writes
 only the shared anonymous page counter.
 
 ## Inside
@@ -20,7 +20,7 @@ only the shared anonymous page counter.
 web/
   sites/
     jublawoma/  unclet/  zelglihof/   one deployable per site
-    oliumbi/                          static placeholder; no data package
+    oliumbi/                          root site; no data package
     studio/                           separate subsystem
   packages/
     contracts/                 shared validation, site ids, links, page contracts
@@ -85,7 +85,7 @@ vocabulary and constraints.
   contract, not an afterthought.
 - German customer sites; English source routes are canonical, without German
   route wrapper files. Only Swiss German is currently configured. Oliumbi is
-  English-only and keeps its placeholder wording directly in the route.
+  English-only and keeps its wording directly in the route.
 
 ## Generated code
 
@@ -133,5 +133,6 @@ a one-hour default. See [edge](edge.md).
 - Some hard-coded labels and content remain to be translated, and German URL
   translation is unverified. See [open work](../../work/open-work.md).
 - Staging environments and end-to-end suites are deliberately deferred.
-- The Oliumbi placeholder links to GitHub and the three existing sites; the full
-  personal site is later work, not a hidden part of this slice.
+- Oliumbi is the root page in `design.oliumbi` with links to the family sites,
+  Studio, design.oliumbi and GitHub; the full personal site is later work, not a
+  hidden part of this slice.

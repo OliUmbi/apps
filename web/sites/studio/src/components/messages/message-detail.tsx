@@ -25,7 +25,7 @@ export function MessageDetail({
 	});
 	return (
 		<div className="grid gap-6 w-full">
-			<Button variant="ghost" onClick={onClose}>
+			<Button variant="ghost" className="w-fit" onClick={onClose}>
 				<ArrowLeft size={15} aria-hidden="true" />
 				{m.studio_messages()}
 			</Button>

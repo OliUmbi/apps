@@ -3,11 +3,11 @@ import { m } from "@oliumbi/i18n/messages";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { Alert } from "./ui/alert";
-import { Brand } from "./ui/brand";
+import { AtmospherePanel } from "./ui/atmosphere-panel";
+import { StudioBrand } from "./ui/brand";
 import { Button } from "./ui/button";
-import { GradientPanel } from "./ui/gradient-panel";
 import { Split } from "./ui/split";
-import { Title } from "./ui/text";
+import { Body, Title } from "./ui/text";
 import { TextField } from "./ui/text-field";
 
 export function LoginView() {
@@ -27,20 +27,26 @@ export function LoginView() {
 	return (
 		<Split
 			scenery={
-				<GradientPanel preset="tide">
-					<p className="relative z-10 text-5xl font-semibold tracking-[-0.06em] text-white md:text-6xl">
-						Studio.
-					</p>
-				</GradientPanel>
+				<AtmospherePanel layout="scenery">
+					<div className="relative flex w-full items-end justify-between gap-6">
+						<p className="ink-chip">studio.oliumbi</p>
+						<p className="text-4xl font-semibold leading-[0.92] tracking-display md:text-5xl">
+							Studio.
+						</p>
+					</div>
+				</AtmospherePanel>
 			}
 		>
-			<div className="flex w-full max-w-md flex-col gap-10 px-6 py-10 md:px-12">
-				<Brand name={m.studio_brand()} />
-				<Title as="h1" size="lg">
-					{m.studio_login_title()}
-				</Title>
+			<div className="flex w-full max-w-md flex-col gap-8 px-6 py-10 md:px-12">
+				<StudioBrand />
+				<div className="grid gap-2">
+					<Title as="h1" size="lg">
+						{m.studio_login_title()}
+					</Title>
+					<Body>{m.studio_login_description()}</Body>
+				</div>
 				<Form
-					className="flex w-full flex-col gap-7"
+					className="flex w-full flex-col gap-6"
 					onSubmit={(event) => {
 						event.preventDefault();
 						if (mutation.isPending) return;
@@ -72,11 +78,12 @@ export function LoginView() {
 							variant="primary"
 							type="submit"
 							disabled={mutation.isPending}
+							className="w-full"
 						>
-							{mutation.isPending ? m.loading() : m.studio_login()}
+							{mutation.isPending ? m.studio_login_pending() : m.studio_login()}
 						</Button>
 						<Alert tone="error">
-							{mutation.isError ? m.error_generic() : null}
+							{mutation.isError ? m.studio_login_error() : null}
 						</Alert>
 					</div>
 				</Form>

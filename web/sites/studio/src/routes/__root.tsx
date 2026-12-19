@@ -17,7 +17,9 @@ export const Route = createRootRoute({
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
 			{ title: m.studio_site_title() },
 			{ name: "robots", content: "noindex, nofollow" },
+			{ name: "theme-color", content: "#0c0b0a" },
 		],
+		links: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
 	}),
 	component: Outlet,
 	shellComponent: RootDocument,
@@ -26,11 +28,11 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
 	return (
-		<html lang={getLocale()} className="min-h-full">
+		<html lang={getLocale()} data-theme="dark" className="min-h-full">
 			<head>
 				<HeadContent />
 			</head>
-			<body className="min-h-full h-dvh">
+			<body className="h-dvh min-h-full">
 				{children}
 				<Scripts />
 			</body>

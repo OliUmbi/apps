@@ -31,7 +31,7 @@ export function ImageThumbnail({
 	if (!id) {
 		return placeholder ? (
 			<span
-				className={`grid ${box} place-items-center rounded-control border border-dashed border-line-control bg-layer-2 text-fg-subtle`}
+				className={`grid ${box} place-items-center rounded-sm border border-dashed border-line-control bg-surface text-fg-muted`}
 			>
 				<ImageIcon size={size === "lg" ? 22 : 16} aria-hidden="true" />
 			</span>
@@ -42,7 +42,7 @@ export function ImageThumbnail({
 			src={`/api/assets/${encodeURIComponent(id)}?site=${encodeURIComponent(site)}&size=xs`}
 			alt=""
 			loading="lazy"
-			className={`block ${box} rounded-control object-cover`}
+			className={`block ${box} rounded-sm border border-line object-cover`}
 		/>
 	);
 }

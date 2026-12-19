@@ -12,7 +12,7 @@ changes belong in [open work](../work/open-work.md). The shared vocabulary is in
 | `zelglihof-maegenwil.ch` | farm, products, services | Primary (first vertical slice) |
 | `jublawoma.ch` | association information and member engagement | Primary |
 | `uncle-t.ch` | catering marketing and inquiries | Primary (first legacy migration) |
-| `oliumbi.ch` | personal presence and experiments; static placeholder now | Secondary |
+| `oliumbi.ch` | personal presence and experiments; root page in `design.oliumbi` | Secondary |
 
 ## Shared capability map
 
@@ -33,9 +33,9 @@ changes belong in [open work](../work/open-work.md). The shared vocabulary is in
 A discovery tool, not a universal data model: a farm order intent is not the
 same domain as a catering booking. This map is the owner-approved **target**
 capability set; the current implementation is described per site below. Today
-Oliumbi is a static placeholder with no contact form or media library that
-counts page views anonymously, and Jublawoma's join flow uses mail/PDF while
-donation commitments send no email.
+Oliumbi is the static root page in `design.oliumbi` with no contact form or
+media library that counts page views anonymously, and Jublawoma's join flow uses
+mail/PDF while donation commitments send no email.
 
 ## Zelglihof
 
@@ -102,12 +102,14 @@ Association site for members, parents and group leaders.
 
 ## Oliumbi
 
-The first slice is a static English placeholder: it shows the Oliumbi name, one
-line of introduction and links to GitHub and the three existing sites. It has no
+The root page adopts `design.oliumbi` (design ADR 0017): an English one-page
+composition with a contained Signal-built atmosphere cover, an editorial intro,
+a numbered destination index (Jublawoma, Uncle T, Zelglihof Mägenwil, Studio,
+design.oliumbi, GitHub), dark and light modes, and the `oliumbi` mark. It has no
 content tables, no data package, no i18n package and no Java service; its only
-runtime dependency is the shared anonymous page counter. It builds
-as its own deployable image on `oliumbi.ch` (port 8004), not a Studio redirect;
-launch behavior still needs verification on the real host.
+runtime dependency is the shared anonymous page counter. It builds as its own
+deployable image on `oliumbi.ch` (port 8004), not a Studio redirect; launch
+behavior still needs verification on the real host.
 
 The full personal site comes later: portfolio/CV, projects, writing, contact and
 the required legal pages. Experiments (personal tools) live behind a login and
@@ -117,7 +119,10 @@ verified consent.
 ## Studio (shared administration)
 
 One application for all sites, reached at `studio.oliumbi.ch` (every other
-`studio.*`/`admin.*` name redirects there so sessions survive). Scope:
+`studio.*`/`admin.*` name redirects there so sessions survive). It adopts
+`design.oliumbi` as `studio.oliumbi` (design ADR 0017): dark semantic tokens in
+Tailwind v4, Base UI primitives, the Studio mark and one Signal-built atmosphere
+field on sign-in and the site cover; dark-only for now. Scope:
 
 - sign-in, expiry, recovery, session revocation;
 - site switcher limited to authorized sites;

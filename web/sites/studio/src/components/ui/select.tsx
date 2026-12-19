@@ -23,7 +23,7 @@ export function SelectTrigger({
 }: ComponentProps<typeof Select.Trigger>) {
 	return (
 		<Select.Trigger
-			className={`${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`}
+			className={`${controlClass} flex items-center gap-3 text-left data-popup-open:border-accent`}
 			{...props}
 		>
 			{children}
@@ -38,8 +38,8 @@ export function SelectValue(props: ComponentProps<typeof Select.Value>) {
 export function SelectPanel({ children }: { children: ReactNode }) {
 	return (
 		<Select.Portal>
-			<Select.Positioner className="z-50" sideOffset={6}>
-				<Select.Popup className="max-h-80 min-w-60 overflow-y-auto rounded-control border border-line bg-layer-3 p-1 text-fg shadow-overlay">
+			<Select.Positioner className="z-[var(--z-modal)]" sideOffset={6}>
+				<Select.Popup className="overlay-reveal max-h-80 min-w-60 overflow-y-auto rounded-md border border-line-strong bg-surface-raised p-1 text-fg">
 					{children}
 				</Select.Popup>
 			</Select.Positioner>
@@ -62,7 +62,7 @@ export function SelectItem({
 }) {
 	return (
 		<Select.Item
-			className="flex cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-sm text-fg data-highlighted:bg-layer-2"
+			className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-sm text-fg data-highlighted:bg-fg data-highlighted:text-bg"
 			{...props}
 		>
 			{prefix}

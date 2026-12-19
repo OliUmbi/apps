@@ -1,13 +1,10 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
 /*
- * List chrome shared by the account, message and attempt lists. Rows sit in a
- * hairline-gap stack: the shell's fill shows through the 1px gaps, so the
- * separators cost the rows no borders.
- *
- * Row heights are floors, not fixes - a row carries two lines of text and a
- * fixed height squashes it - and only colours change on hover or state, so
- * nothing in the stack ever moves.
+ * List chrome shared by the account, message and attempt lists. Rows sit on
+ * the base canvas in a hairline-separated stack: a top/bottom frame around
+ * square rows, not a card. Row heights are floors, not fixes, and only colours
+ * change on hover or state, so nothing in the stack ever moves.
  */
 
 export function ListShell({
@@ -18,7 +15,7 @@ export function ListShell({
 	children: ReactNode;
 }) {
 	return (
-		<Tag className="grid gap-px overflow-hidden rounded-panel border border-line-subtle bg-line-subtle">
+		<Tag className="grid gap-px overflow-hidden border-y border-line bg-line">
 			{children}
 		</Tag>
 	);
@@ -26,8 +23,8 @@ export function ListShell({
 
 const rowClasses = {
 	trailing:
-		"grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 bg-layer-1 px-4 py-4 text-left transition-colors hover:bg-layer-2 max-md:grid-cols-[auto_minmax(0,1fr)]",
-	bare: "grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-layer-1 px-4 py-4 text-left transition-colors hover:bg-layer-2",
+		"grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 bg-bg px-4 py-4 text-left transition-colors enabled:hover:bg-surface max-md:grid-cols-[auto_minmax(0,1fr)]",
+	bare: "grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-bg px-4 py-4 text-left transition-colors enabled:hover:bg-surface",
 } as const;
 
 function RowContent({
@@ -65,7 +62,7 @@ export function ListRow({
 	return (
 		<button
 			type="button"
-			className={`min-h-9 ${trailing ? rowClasses.trailing : rowClasses.bare}`}
+			className={`min-h-11 ${trailing ? rowClasses.trailing : rowClasses.bare}`}
 			{...props}
 		>
 			<RowContent leading={leading} trailing={trailing}>
@@ -82,7 +79,7 @@ export function StaticListRow(props: {
 }) {
 	return (
 		<div
-			className={`min-h-9 ${props.trailing ? rowClasses.trailing : rowClasses.bare}`}
+			className={`min-h-11 ${props.trailing ? rowClasses.trailing : rowClasses.bare}`}
 		>
 			<RowContent {...props} />
 		</div>
@@ -101,16 +98,18 @@ export function ListMeta({
 	detail?: ReactNode;
 }) {
 	return (
-		<div className="grid justify-items-end gap-1 text-xs text-fg-muted">
+		<div className="grid justify-items-end gap-1 font-mono text-2xs uppercase tracking-label text-fg-muted">
 			{children}
-			{detail ? <span className="text-fg-subtle">{detail}</span> : null}
+			{detail ? (
+				<span className="normal-case tracking-normal">{detail}</span>
+			) : null}
 		</div>
 	);
 }
 
 export function Avatar({ children }: { children: ReactNode }) {
 	return (
-		<div className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-layer-2 text-sm font-semibold text-fg-muted">
+		<div className="grid size-10 shrink-0 place-items-center rounded-sm border border-line-control bg-surface text-sm font-semibold text-fg-muted">
 			{children}
 		</div>
 	);

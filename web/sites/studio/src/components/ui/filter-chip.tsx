@@ -2,13 +2,14 @@ import { Button } from "@base-ui/react/button";
 import type { ComponentProps, ReactNode } from "react";
 
 const tones = {
-	neutral: "text-fg-muted",
+	neutral: "",
 	danger: "text-danger",
 } as const;
 
 const states = {
-	idle: "border-line bg-layer-1 hover:border-line-control",
-	selected: "border-interactive bg-interactive/10 text-fg",
+	idle: "border-line-control bg-transparent enabled:hover:border-fg-muted",
+	selectedNeutral: "border-fg bg-fg text-bg",
+	selectedDanger: "border-danger bg-danger-subtle text-danger",
 } as const;
 
 export function FilterChip({
@@ -21,14 +22,16 @@ export function FilterChip({
 	selected?: boolean;
 	children: ReactNode;
 }) {
+	const selectedState =
+		tone === "danger" ? states.selectedDanger : states.selectedNeutral;
 	return (
 		<Button
 			{...props}
 			aria-pressed={selected}
 			className={[
-				"inline-flex min-h-9 items-center rounded-control border px-3 py-2 text-left font-mono text-[0.68rem] font-semibold uppercase tracking-[0.08em] transition-colors",
+				"inline-flex min-h-11 items-center rounded-sm border px-4 py-2 text-left font-mono text-2xs font-medium uppercase tracking-label transition-colors",
 				tones[tone],
-				selected ? states.selected : states.idle,
+				selected ? selectedState : states.idle,
 			].join(" ")}
 		>
 			{children}

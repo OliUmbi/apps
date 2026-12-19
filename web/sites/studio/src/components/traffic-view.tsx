@@ -7,7 +7,7 @@ import { Alert } from "./ui/alert";
 import { Panel } from "./ui/panel";
 import { Body, Title } from "./ui/text";
 
-const cellClass = "border-t border-line-subtle px-4 py-3";
+const cellClass = "border-t border-line px-4 py-3";
 
 export function TrafficOverview({ site }: { site: SiteId }) {
 	const list = useServerFn(listTraffic);
@@ -18,7 +18,7 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 	const summary = query.data;
 	return (
 		<section
-			className="grid gap-5 border-t border-line pt-8"
+			className="grid gap-5 border-t-2 border-line-strong pt-8"
 			aria-labelledby="traffic-heading"
 		>
 			<div className="grid gap-2">
@@ -34,24 +34,24 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 			)}
 			{summary && summary.total > 0 && (
 				<>
-					<p className="text-sm font-medium text-fg">
+					<p className="font-mono text-sm font-medium text-fg">
 						{m.studio_traffic_total({ total: summary.total })}
 					</p>
 					<div className="grid items-start gap-5 xl:grid-cols-2">
 						<Panel title={m.studio_traffic_top()}>
 							<div className="overflow-x-auto">
 								<table className="w-full text-left text-sm">
-									<thead className="font-mono text-xs text-fg-faint">
+									<thead className="font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
 										<tr>
 											<th
 												scope="col"
-												className="px-4 pb-3 text-left font-normal"
+												className="px-4 pb-3 text-left font-medium"
 											>
 												{m.studio_traffic_route()}
 											</th>
 											<th
 												scope="col"
-												className="px-4 pb-3 text-right font-normal"
+												className="px-4 pb-3 text-right font-medium"
 											>
 												{m.studio_traffic_views()}
 											</th>
@@ -66,7 +66,9 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 												>
 													{row.route}
 												</th>
-												<td className={`${cellClass} text-right tabular-nums`}>
+												<td
+													className={`${cellClass} text-right font-mono tabular-nums`}
+												>
 													{row.views}
 												</td>
 											</tr>
@@ -89,7 +91,9 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 											<th scope="row" className={`${cellClass} font-normal`}>
 												{row.day}
 											</th>
-											<td className={`${cellClass} text-right tabular-nums`}>
+											<td
+												className={`${cellClass} text-right font-mono tabular-nums`}
+											>
 												{row.views}
 											</td>
 										</tr>

@@ -4,9 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { Kicker } from "./text";
 
 /*
- * Sidebar navigation. Rows are 36px and carry a 2px leading marker that is
+ * Sidebar navigation. Rows are 44px and carry a 2px leading marker that is
  * always present, transparent when idle, so switching state never shifts the
- * label.
+ * label. The active row uses neutral inversion emphasis, leaving Signal for
+ * the primary action on the page.
  */
 
 export function Nav({
@@ -17,7 +18,7 @@ export function Nav({
 	children: ReactNode;
 }) {
 	return (
-		<nav aria-label={label} className="grid gap-1 overflow-y-auto p-3">
+		<nav aria-label={label} className="grid gap-1 p-2">
 			{children}
 		</nav>
 	);
@@ -54,14 +55,14 @@ export function NavItem({
 		<Button
 			aria-current={active ? "page" : undefined}
 			className={[
-				"flex h-10 w-full items-center gap-3 rounded-control border-l-2 px-3 text-left text-sm font-medium transition-colors",
+				"flex min-h-11 w-full items-center gap-3 rounded-sm border-l-2 px-3 text-left text-sm font-medium transition-colors",
 				active
-					? "border-interactive bg-interactive/10 font-semibold text-fg"
-					: "border-transparent text-fg-muted hover:bg-layer-2 hover:text-fg",
+					? "border-fg bg-surface font-semibold text-fg"
+					: "border-transparent text-fg-muted enabled:hover:bg-bg-subtle enabled:hover:text-fg",
 			].join(" ")}
 			{...props}
 		>
-			{Icon ? <Icon size={15} strokeWidth={1.7} aria-hidden="true" /> : null}
+			{Icon ? <Icon size={16} aria-hidden="true" /> : null}
 			<span className="truncate">{children}</span>
 		</Button>
 	);

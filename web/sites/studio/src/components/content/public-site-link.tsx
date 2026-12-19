@@ -42,7 +42,7 @@ export function PublicSiteLink({
 			target="_blank"
 			rel="noreferrer"
 			className={[
-				"inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-line-control bg-layer-1 px-4 text-sm font-medium text-fg transition-colors hover:border-fg-subtle hover:bg-layer-2",
+				"inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-line-control bg-transparent px-5 text-sm font-medium text-fg transition-colors enabled:hover:border-fg enabled:hover:bg-fg enabled:hover:text-bg",
 				className ?? "",
 			].join(" ")}
 		>

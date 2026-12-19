@@ -52,8 +52,8 @@ questions are in [decisions](../reference/decisions.md).
 - [ ] [verify] Run the environment integration pass: publishing, forms,
   reservations, login, email, and one service outage. Retry a public submission
   and confirm it returns the original outcome with no duplicate row, stock
-  movement or email. Hide unfinished features. Oliumbi is a static placeholder
-  on `:8004`; it is no longer a launch blocker.
+  movement or email. Hide unfinished features. Oliumbi is the static root
+  page in `design.oliumbi` on `:8004`; it is no longer a launch blocker.
 
 ## Build and deployment review (2026-11)
 
@@ -212,8 +212,9 @@ copy.
   shares the Zelglihof address correction.
 - [owner] Decide whether "Aktuelles" should add a future-events block; the
   current page shows updates only.
-- [design] The Studio login autofocus produces a bright blue double focus ring.
-  Decide whether to keep the accent or soften the autofocus state.
+- [x] [design] The Studio login autofocus focus ring. (resolved 2026-12 with the
+  `design.oliumbi` adoption: Studio is `studio.oliumbi`, the focus outline uses
+  `--focus` and the field border `--accent`; no blue ring.)
 
 ## Zelglihof owner feedback round (2026-11-18)
 
@@ -500,7 +501,7 @@ Deployment shape: ghcr images pinned by tag, systemd units from
   (implemented in PH-6 - one route-id beacon per navigation into
   `analytics.view_daily`, a per-site Studio panel, no cookies or identifiers;
   decision D25.) All four public sites are tracked; each tracked page carries
-  the disclosure inline, including Oliumbi's placeholder.
+  the disclosure inline, including Oliumbi's root page.
 - [ ] Explore error tracking so failures surface without a user report:
   frontend JS errors and Java `errorId`s currently end in journald with no
   aggregation. Weigh a self-hosted option (GlitchTip or similar) against
@@ -659,8 +660,9 @@ Remaining product features are deliberately deferred until after launch; see
   catalog. Needs Studio content collections for crops and about sections, asset
   selection with alt text, ordering/season fields and public fallbacks so the
   page still renders when a field is empty.
-- [ ] Replace the static Oliumbi placeholder with real content when it exists;
-  the placeholder site and apex route are built.
+- [ ] Extend the Oliumbi root page with real personal content (portfolio/CV,
+  projects, writing, contact and legal pages) when it exists; the root page in
+  `design.oliumbi` and apex route are built.
 - [x] Translate the remaining hard-coded labels and content in Studio and the
   public sites. (resolved 2026-11-13: editor validation messages, `gelöscht`
   edge labels, audit action/entity/summary labels, message status labels and the

@@ -1,10 +1,12 @@
 import { m } from "@oliumbi/i18n/messages";
-import { MenuIcon, UserRound } from "lucide-react";
+import { LogOut, MenuIcon, UserRound } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { StudioNavigation, StudioWorkspace } from "../model/navigation";
 
+import { StudioBrand } from "./ui/brand";
 import { Button, IconButton } from "./ui/button";
 import { Drawer, DrawerClose } from "./ui/drawer";
+import { NavItem } from "./ui/nav";
 import { Sidebar, SidebarFooter, SidebarHeader } from "./ui/sidebar";
 import { TopBar } from "./ui/top-bar";
 import { WorkspaceNavigation } from "./workspace-navigation";
@@ -30,15 +32,14 @@ export function AppShell({
 }) {
 	const [open, setOpen] = useState(false);
 	const main = useRef<HTMLElement>(null);
-	const initialView = useRef(true);
 	const context = workspaceContext(workspace);
 	const viewKey = `${workspace.site.id}:${workspace.area}:${workspace.section}`;
+	const lastViewKey = useRef(viewKey);
 	useEffect(() => {
-		if (initialView.current) {
-			initialView.current = false;
-			return;
-		}
-		main.current?.focus();
+		if (lastViewKey.current === viewKey) return;
+		lastViewKey.current = viewKey;
+		window.scrollTo({ top: 0 });
+		main.current?.focus({ preventScroll: true });
 	}, [viewKey]);
 
 	const navigation = (
@@ -49,26 +50,25 @@ export function AppShell({
 				onNavigate={() => setOpen(false)}
 			/>
 			<SidebarFooter>
-				<div className="flex items-center gap-1">
-					<Button
-						variant="ghost"
-						aria-current={workspace.area === "profile" ? "page" : undefined}
-						className={`flex-1 justify-start ${workspace.area === "profile" ? "bg-interactive/10 text-fg" : ""}`}
+				<div className="grid gap-1">
+					<NavItem
+						icon={UserRound}
+						active={workspace.area === "profile"}
 						onClick={() => {
 							actions.openProfile();
 							setOpen(false);
 						}}
 					>
-						<UserRound size={16} aria-hidden="true" />
-						<span className="truncate">{actor.displayName}</span>
-					</Button>
+						{actor.displayName}
+					</NavItem>
 					<Button
 						variant="ghost"
-						size="sm"
+						className="w-full justify-start"
 						onClick={onLogout}
 						disabled={logoutPending}
 					>
-						{m.studio_sign_out()}
+						<LogOut size={16} aria-hidden="true" />
+						{logoutPending ? m.loading() : m.studio_sign_out()}
 					</Button>
 				</div>
 			</SidebarFooter>
@@ -78,15 +78,25 @@ export function AppShell({
 	return (
 		<div className="flex min-h-dvh">
 			<a
-				className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-layer-2 focus:px-4 focus:py-2 focus:text-fg"
+				className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip-link)] focus:rounded-sm focus:bg-fg focus:px-4 focus:py-3 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:tracking-label focus:text-bg"
 				href="#main"
 			>
 				{m.skip_to_content()}
 			</a>
-			<Sidebar>{navigation}</Sidebar>
+			<Sidebar>
+				<SidebarHeader>
+					<StudioBrand
+						compact
+						onClick={() => actions.selectSite(workspace.site.id)}
+					/>
+				</SidebarHeader>
+				{navigation}
+			</Sidebar>
 
 			<Drawer open={open} onOpenChange={setOpen} title={m.navigation()}>
-				<SidebarHeader action={<DrawerClose label={m.close()} />} />
+				<SidebarHeader action={<DrawerClose label={m.close()} />}>
+					<StudioBrand compact />
+				</SidebarHeader>
 				{navigation}
 			</Drawer>
 
@@ -108,7 +118,7 @@ export function AppShell({
 					ref={main}
 					id="main"
 					tabIndex={-1}
-					className="mx-auto w-full max-w-[90rem] px-4 py-6 md:px-8 md:py-8"
+					className="mx-auto w-full max-w-[90rem] scroll-mt-16 px-4 py-8 md:px-8 md:py-10"
 				>
 					{children}
 				</main>

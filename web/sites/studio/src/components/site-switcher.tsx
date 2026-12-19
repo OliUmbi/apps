@@ -18,7 +18,7 @@ export function SiteSwitcher({
 				<Brand monogram={site.short} name={site.name} detail={site.domain} />
 				<ChevronsUpDown
 					size={15}
-					className="ml-auto shrink-0"
+					className="ml-auto shrink-0 text-fg-muted"
 					aria-hidden="true"
 				/>
 			</MenuTrigger>

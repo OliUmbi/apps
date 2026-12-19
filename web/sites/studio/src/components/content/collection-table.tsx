@@ -9,9 +9,8 @@ export interface ContentColumn<Row> {
 }
 
 const headClass =
-	"h-9 bg-layer-1 px-4 text-left text-xs font-semibold uppercase tracking-wider text-fg-faint";
-const cellClass =
-	"border-t border-line-subtle px-4 py-3 text-fg-muted align-middle";
+	"h-11 px-4 text-left font-mono text-2xs font-medium uppercase tracking-label text-fg-muted";
+const cellClass = "border-t border-line px-4 py-3 text-fg-muted align-middle";
 
 export function CollectionTable<Row>({
 	rows,
@@ -25,10 +24,10 @@ export function CollectionTable<Row>({
 	onOpen: (record: Row) => void;
 }) {
 	return (
-		<div className="overflow-x-auto rounded-panel border border-line-subtle">
+		<div className="overflow-x-auto border-y border-line">
 			<table className="w-full min-w-3xl border-collapse text-left text-sm">
 				<thead>
-					<tr>
+					<tr className="border-b border-line-strong">
 						{columns.map((column) => (
 							<th key={column.id} scope="col" className={headClass}>
 								{column.heading}
@@ -43,7 +42,7 @@ export function CollectionTable<Row>({
 					{rows.map((record) => (
 						<tr
 							key={rowKey(record)}
-							className="border-t border-line-subtle hover:bg-layer-1"
+							className="border-t border-line hover:bg-surface"
 						>
 							{columns.map((column) => (
 								<td

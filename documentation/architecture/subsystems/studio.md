@@ -42,6 +42,14 @@ web/sites/studio/src/
 - **Visual styling** lives only in `components/ui/`. A view may use layout
   utilities, never color, border, radius, shadow or typography. State changes
   reserve their space so nothing moves.
+- **Design language:** Studio is `studio.oliumbi`, adopting `design.oliumbi`
+  (design ADR 0017). `styles.css` defines the three roots and dark OKLCH
+  semantic tokens and maps them into Tailwind v4 through `@theme inline`; Base
+  UI stays the interaction primitive layer. The product is deliberately
+  dark-only for now (`data-theme="dark"`, no switch or light branches). Signal
+  is the single primary action per view; the login and site-overview cover use
+  the one Signal-built atmosphere field; navigation active states are neutral.
+  Every visual detail stays in `components/ui/` (see its README).
 
 ## Authentication and authorization
 

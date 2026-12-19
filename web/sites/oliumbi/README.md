@@ -1,13 +1,29 @@
 # oliumbi
 
-A temporary, static English placeholder for oliumbi.ch. It shows the Oliumbi
-name, one line of introduction and links to GitHub and the three existing
-sites. There are no content tables, no Java service and no i18n package here:
-the wording lives directly in the route. Its only database use is the shared
-anonymous page counter, disclosed on the page.
+The root site at `oliumbi.ch`, built as a one-page expression of
+`design.oliumbi`. It is a static English page with no content tables, no Java
+service and no i18n package: the wording lives directly in the route. Its only
+database use is the shared anonymous page counter, disclosed in the footer.
 
-The site uses the shared TanStack Start, Vite and Tailwind setup and listens on
-port 8004.
+## Design
+
+- `src/styles.css` carries the three color roots and every semantic token as an
+  OKLCH formula, dark by default with an opt-in `[data-theme="light"]` block.
+  The theme switch in the top bar persists the choice in `localStorage`; a tiny
+  pre-paint script in `__root.tsx` applies it before first paint.
+- Type: self-hosted Geist (interface), Geist Mono (labels and domains) and
+  Newsreader (editorial statement and footer line) in `public/fonts/`,
+  versioned query strings and `font-display: swap`. Only Geist is preloaded.
+- One contained Signal-built atmosphere cover holds the chip and the `oliumbi`
+  display title; the rest of the page stays monochrome on calm surfaces. A
+  numbered destination index uses instant full-row inversion on hover.
+- The mark is the generated `oliumbi` notation (`arc 3-4,1-2 !tr` · `sqr 1,1` ·
+  `arc 1-2,3-4 !bl`) as an adaptive inline SVG; `public/favicon.svg` is its
+  standalone light-canvas export. The wordmark is the one-word Newsreader 500
+  `oliumbi` with Geist Mono labels and no `.oliumbi` suffix.
+- Not-found and error screens reuse the same page chrome and controls.
+
+The site listens on port 8004.
 
 ## Run it
 
@@ -34,5 +50,6 @@ The dev compose rig can build and run it as the `oliumbi` service on
 docker compose -f infrastructure/compose.dev.yaml --env-file .env up -d --build oliumbi
 ```
 
-This site is a stand-in until oliumbi.ch gets its real content. Replacing it
-does not require any schema or service changes.
+This page is the root identity and index of the family; the full personal site
+(portfolio/CV, projects, writing, contact and legal pages) is later work and
+does not require schema or service changes.

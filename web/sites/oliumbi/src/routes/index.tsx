@@ -4,45 +4,141 @@ export const Route = createFileRoute("/")({
 	component: HomePage,
 });
 
-const links = [
-	{ label: "GitHub", href: "https://github.com/OliUmbi" },
-	{ label: "Jublawoma", href: "https://jublawoma.ch" },
-	{ label: "Uncle T", href: "https://uncle-t.ch" },
-	{ label: "Zelglihof Mägenwil", href: "https://zelglihof-maegenwil.ch" },
+const destinations = [
+	{ title: "Jublawoma", domain: "jublawoma.ch", href: "https://jublawoma.ch" },
+	{ title: "Uncle T", domain: "uncle-t.ch", href: "https://uncle-t.ch" },
+	{
+		title: "Zelglihof Mägenwil",
+		domain: "zelglihof-maegenwil.ch",
+		href: "https://zelglihof-maegenwil.ch",
+	},
+	{
+		title: "Studio",
+		domain: "studio.oliumbi.ch",
+		href: "https://studio.oliumbi.ch",
+	},
+	{
+		title: "design.oliumbi",
+		domain: "github.com/OliUmbi/design",
+		href: "https://github.com/OliUmbi/design",
+	},
+	{
+		title: "GitHub",
+		domain: "github.com/OliUmbi",
+		href: "https://github.com/OliUmbi",
+	},
 ];
+
+const facts = [
+	{ label: "Type", value: "Geist, Geist Mono and Newsreader" },
+	{ label: "Color", value: "Ink, paper and one Signal" },
+	{ label: "Grid", value: "Twelve columns, a quiet 4px rhythm" },
+];
+
+function ArrowUpRight() {
+	return (
+		<svg
+			className="index-arrow"
+			viewBox="0 0 24 24"
+			width="20"
+			height="20"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path d="M7 7h10v10" />
+			<path d="M7 17 17 7" />
+		</svg>
+	);
+}
 
 function HomePage() {
 	return (
-		<div className="w-full max-w-xl">
-			<h1 className="font-display text-5xl leading-[0.95] tracking-[-0.03em] text-ink sm:text-6xl">
-				Oliumbi
-			</h1>
-			<p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-				Personal site and experiments.
-			</p>
-			<nav aria-label="Elsewhere" className="mt-10 sm:mt-12">
-				<ul className="flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6">
-					{links.map((link) => (
-						<li key={link.href}>
-							<a
-								className="inline-flex items-baseline gap-1 text-sm font-semibold text-ink underline decoration-accent/50 decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-								href={link.href}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{link.label}
-								<span aria-hidden="true" className="text-muted">
-									↗
-								</span>
-							</a>
-						</li>
+		<div className="frame">
+			<section className="hero atmosphere" aria-labelledby="hero-title">
+				<div className="atmosphere-grid" aria-hidden="true" />
+				<div className="hero-inner">
+					<div className="hero-chips">
+						<span className="ink-chip">oliumbi.ch</span>
+					</div>
+					<h1 id="hero-title" className="hero-title">
+						oliumbi
+					</h1>
+				</div>
+			</section>
+
+			<section className="section" aria-labelledby="root-title">
+				<header className="section-head">
+					<p className="section-kicker">
+						<span className="signal-mark" aria-hidden="true" />
+						<span className="label">01 / Root</span>
+					</p>
+				</header>
+				<div className="intro-grid">
+					<h2 id="root-title" className="intro-statement">
+						Personal site and experiments, built on a quiet grid and{" "}
+						<em>one Signal</em>.
+					</h2>
+					<div className="intro-copy">
+						<p>
+							oliumbi is the root of a small family of sites — Jublawoma, Uncle
+							T, Zelglihof Mägenwil and Studio — and of the design language they
+							share.
+						</p>
+						<p>
+							The rest is still being written. Everything here starts from three
+							roots: ink, paper and one Signal.
+						</p>
+					</div>
+				</div>
+				<div className="facts">
+					{facts.map((fact) => (
+						<div key={fact.label} className="fact">
+							<p className="label">{fact.label}</p>
+							<p className="fact-value">{fact.value}</p>
+						</div>
 					))}
-				</ul>
-			</nav>
-			<p className="mt-8 max-w-md text-xs leading-relaxed text-muted">
-				Page views are counted anonymously on this server, without cookies,
-				identifiers or third-party analytics.
-			</p>
+				</div>
+			</section>
+
+			<section className="section" aria-labelledby="index-title">
+				<header className="section-head">
+					<p className="section-kicker">
+						<span className="signal-mark" aria-hidden="true" />
+						<span className="label">02 / Index</span>
+					</p>
+					<h2 id="index-title" className="label">
+						Elsewhere
+					</h2>
+				</header>
+				<nav className="index" aria-labelledby="index-title">
+					{destinations.map((item, index) => (
+						<a
+							key={item.href}
+							className="index-row"
+							href={item.href}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span className="index-num">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<span className="index-body">
+								<span className="index-title">{item.title}</span>
+								<span className="index-meta">
+									{item.domain}
+									<span className="visually-hidden"> (opens in a new tab)</span>
+								</span>
+							</span>
+							<ArrowUpRight />
+						</a>
+					))}
+				</nav>
+			</section>
 		</div>
 	);
 }

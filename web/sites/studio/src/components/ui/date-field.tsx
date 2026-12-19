@@ -62,13 +62,13 @@ export function DateField({
 	return (
 		<FieldRoot name={name}>
 			<div className="flex items-start gap-4 max-md:flex-col">
-				<div className="grid flex-1 gap-1.5">
+				<div className="grid flex-1 gap-2">
 					<FieldLabel htmlFor={controlId}>{label}</FieldLabel>
 					<PopoverRoot>
 						<PopoverTrigger id={controlId}>
 							<CalendarDays
-								size={17}
-								className="shrink-0 text-fg-subtle"
+								size={16}
+								className="shrink-0 text-fg-muted"
 								aria-hidden="true"
 							/>
 							<span className="truncate">{displayLabel}</span>
@@ -95,7 +95,7 @@ export function DateField({
 					</PopoverRoot>
 				</div>
 				{includeTime && (
-					<div className="grid flex-none gap-1.5">
+					<div className="grid flex-none gap-2">
 						<FieldLabel htmlFor={timeId}>{m.studio_time()}</FieldLabel>
 						<FieldInput
 							id={timeId}

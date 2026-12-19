@@ -8,8 +8,8 @@ import { controlClass } from "./field";
 /*
  * Two modal shapes share this leaf: the alert for destructive confirmations and
  * the general dialog for content that needs room (an image picker, for
- * example). Both centre a panel over a dimmed canvas and return focus to their
- * trigger on close.
+ * example). Both lift onto --surface-raised over the scrim with a strong
+ * hairline — no shadow — and return focus to their trigger on close.
  */
 
 export function ConfirmDialog({
@@ -30,9 +30,9 @@ export function ConfirmDialog({
 	return (
 		<AlertDialog.Root open={open} onOpenChange={onOpenChange}>
 			<AlertDialog.Portal>
-				<AlertDialog.Backdrop className="fixed inset-0 z-40 bg-canvas/80" />
-				<AlertDialog.Popup className="fixed left-1/2 top-1/2 z-50 w-[90vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-panel border border-line bg-layer-2 p-6 shadow-overlay">
-					<AlertDialog.Title className="text-lg font-semibold tracking-tight text-fg">
+				<AlertDialog.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-scrim" />
+				<AlertDialog.Popup className="overlay-reveal fixed left-1/2 top-1/2 z-[var(--z-modal)] w-[90vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-md border border-line-strong bg-surface-raised p-6">
+					<AlertDialog.Title className="text-xl font-semibold tracking-heading text-fg">
 						{title}
 					</AlertDialog.Title>
 					{description ? (
@@ -56,11 +56,11 @@ export function DialogRoot({
 }
 
 const triggerVariants = {
-	control: `${controlClass} flex items-center gap-3 text-left data-popup-open:border-interactive`,
+	control: `${controlClass} flex items-center gap-3 text-left data-popup-open:border-accent`,
 	tile: [
-		"group grid min-h-20 content-center gap-0.5 rounded-panel border border-line-control bg-layer-1 px-4 py-3 text-left",
-		"transition-colors hover:border-fg-subtle hover:bg-layer-2 data-popup-open:border-interactive",
-		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive",
+		"group grid min-h-20 content-center gap-0.5 rounded-md border border-line-control bg-transparent px-4 py-3 text-left",
+		"transition-colors enabled:hover:border-fg-muted enabled:hover:bg-surface data-popup-open:border-accent",
+		"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
 	].join(" "),
 } as const;
 
@@ -102,11 +102,11 @@ export function DialogPanel({
 }) {
 	return (
 		<Dialog.Portal>
-			<Dialog.Backdrop className="fixed inset-0 z-40 bg-canvas/80" />
-			<Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(94vw,72rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-panel border border-line bg-layer-2 shadow-overlay">
-				<header className="flex items-start justify-between gap-4 border-b border-line-subtle p-5">
+			<Dialog.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-scrim" />
+			<Dialog.Popup className="overlay-reveal fixed left-1/2 top-1/2 z-[var(--z-modal)] flex max-h-[88vh] w-[min(94vw,72rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-md border border-line-strong bg-surface-raised">
+				<header className="flex items-start justify-between gap-4 border-b border-line p-5">
 					<div className="min-w-0">
-						<Dialog.Title className="text-lg font-semibold tracking-tight text-fg">
+						<Dialog.Title className="text-xl font-semibold tracking-heading text-fg">
 							{title}
 						</Dialog.Title>
 						{description ? (
@@ -117,7 +117,7 @@ export function DialogPanel({
 					</div>
 					<Dialog.Close
 						aria-label={m.close()}
-						className="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-fg-muted transition-colors hover:bg-layer-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-interactive"
+						className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 					>
 						<X size={18} aria-hidden="true" />
 					</Dialog.Close>
@@ -126,7 +126,7 @@ export function DialogPanel({
 					{children}
 				</div>
 				{footer ? (
-					<div className="border-t border-line-subtle p-4">{footer}</div>
+					<div className="border-t border-line p-4">{footer}</div>
 				) : null}
 			</Dialog.Popup>
 		</Dialog.Portal>

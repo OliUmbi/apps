@@ -23,16 +23,16 @@ Each site owns its routes, page components, styling and public server functions.
 | `i18n` | Paraglide configuration, generated runtime and message catalog; the `generate.mjs` entry owns generation (`pnpm generate`) |
 | `environment` | Shared Vite environment loading for local development and builds |
 
-`oliumbi` has no content data package: it is a static English placeholder whose
-wording lives directly in its route. Its only runtime dependency is the shared
-anonymous analytics counter; it has no content tables and no Java service
-dependency.
+`oliumbi` has no content data package: it is the static English root page in
+`design.oliumbi` whose wording lives directly in its route. Its only runtime
+dependency is the shared anonymous analytics counter; it has no content tables
+and no Java service dependency.
 
 Repositories perform database operations only. Domain services validate inputs, own transactions, and coordinate repositories and queue messages. Email composition and data types live separately. A reservation stores its product snapshot, adjusts stock and queues notifications atomically. Donation commitments lock the requested item and check remaining quantity. Campaign sending locks the campaign, reads confirmed subscribers in batches and queues each email individually.
 
 The generic database package contains no site table names. Studio selects a repository through each site's exported factory. Every application configures a fixed database role independently of its connection URL; a URL specifying another user is rejected. Studio's role does not read identity, assets or messaging tables directly.
 
-Visual components stay under each site's `src/components`. Studio owns its editor, record details, tables, selectors and dialogs. Base UI supplies interactive primitives, Tailwind supplies styling, and TanStack Query handles paginated reads and mutations. Adding a site feature does not require changing another site's UI.
+Visual components stay under each site's `src/components`. Studio owns its editor, record details, tables, selectors and dialogs and adopts `design.oliumbi` as **studio.oliumbi** (dark semantic tokens in `styles.css`, Tailwind v4 `@theme inline`, Base UI primitives, leaves in `components/ui/`); see [sites/studio/README.md](sites/studio/README.md#design). `oliumbi.ch` is the root site in the same design language with both modes. Base UI supplies interactive primitives, Tailwind supplies styling, and TanStack Query handles paginated reads and mutations. Adding a site feature does not require changing another site's UI.
 
 ## Source layout
 
@@ -60,7 +60,7 @@ Data packages use `<feature>.<role>.ts`, such as `donation.repository.ts` and `r
 - Jublawoma: upcoming events, stories and galleries, members, active promotions, donation needs and commitments. Studio manages their source records and reads commitment snapshots.
 - Uncle-T: published showcases and galleries, visible reviews, inquiry submission and inquiry management.
 - Zelglihof: published articles and galleries, products and variants, stock-aware reservations, contact inquiries, newsletter confirmation/unsubscription, subscriber corrections and campaign sending. Products and variants retire by archive, not delete; reservations cancel with stock restoration; only draft campaigns can be deleted, and a queued campaign is irreversible.
-- Oliumbi: a static English placeholder route linking to GitHub and the three existing sites. The full personal site is later work.
+- Oliumbi: the root page in `design.oliumbi` — atmosphere cover, editorial intro, destination index to the family sites and GitHub, and dark/light modes. The full personal site is later work.
 - Studio: schema-specific CRUD, full record details, nested child editors, image selection, image/document uploads and visibility, account management and permissions, and delivery history.
 
 `oliumbi` has no content tables, no data package and no content database role;

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 /*
- * The centred card used when a screen has no content to show: not found, a
+ * The standalone panel used when a screen has no content to show: not found, a
  * failed load. Keeps the identity mark at the top so even an error screen looks
- * like part of the product.
+ * like part of studio.oliumbi. Standalone panel: surface-raised, strong line,
+ * 8px radius, no shadow.
  */
 export function MessageScreen({
 	brand,
@@ -15,17 +16,17 @@ export function MessageScreen({
 	children: ReactNode;
 }) {
 	return (
-		<main className="flex min-h-dvh items-center justify-center p-4">
-			<div className="w-full max-w-sm overflow-hidden rounded-panel border border-line bg-layer-2 shadow-overlay">
-				<div className="flex items-center gap-2.5 border-b border-line-subtle px-5 py-4">
+		<main className="flex min-h-dvh items-center justify-center p-6">
+			<div className="w-full max-w-md overflow-hidden rounded-md border border-line-strong bg-surface-raised">
+				<div className="flex items-center gap-2.5 border-b border-line px-6 py-5">
 					{brand}
 				</div>
 				{code ? (
-					<div className="flex items-center gap-2.5 border-b border-line-subtle px-5 py-4 font-mono text-xs uppercase tracking-[0.08em] text-fg-subtle">
+					<div className="flex items-center gap-2.5 border-b border-line px-6 py-4 font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
 						{code}
 					</div>
 				) : null}
-				<div className="grid gap-4 px-5 py-6">{children}</div>
+				<div className="grid gap-4 px-6 py-6">{children}</div>
 			</div>
 		</main>
 	);

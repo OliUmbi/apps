@@ -88,7 +88,7 @@ export function MarkdownField({
 				<div
 					role="toolbar"
 					aria-label={m.studio_markdown_toolbar()}
-					className="flex flex-wrap items-center gap-0.5 rounded-t-control border border-line-control bg-layer-1 p-1"
+					className="flex flex-wrap items-center gap-0.5 rounded-t-sm border border-line-control bg-surface p-1"
 					onMouseDown={(event) => event.preventDefault()}
 				>
 					<IconButton
@@ -156,26 +156,24 @@ export function MarkdownField({
 					value={value}
 					required={required}
 					onChange={(event) => onChange(event.target.value)}
-					className="rounded-t-none border-t-0 font-mono text-[0.8125rem] leading-6"
+					className="rounded-t-none border-t-0 font-mono leading-6"
 				/>
 			</div>
 			{preview && (
-				<div className="rounded-control border border-line-subtle bg-field p-4">
+				<div className="rounded-sm border border-line bg-bg-subtle p-4">
 					{value.trim() ? (
 						<SimpleMarkdown value={value} className="studio-markdown" />
 					) : (
-						<p className="text-xs text-fg-subtle">
-							{m.studio_markdown_empty()}
-						</p>
+						<p className="text-xs text-fg-muted">{m.studio_markdown_empty()}</p>
 					)}
 				</div>
 			)}
 			<FieldMessage hint={hint ?? m.studio_markdown_hint()} />
-			<details className="text-xs text-fg-subtle">
+			<details className="text-xs text-fg-muted">
 				<summary className="cursor-pointer select-none">
 					{m.studio_markdown_help()}
 				</summary>
-				<pre className="mt-2 whitespace-pre-wrap rounded-control border border-line-subtle bg-field p-3 font-mono text-[0.75rem] leading-5">
+				<pre className="mt-2 whitespace-pre-wrap rounded-sm border border-line bg-bg-subtle p-3 font-mono text-xs leading-5">
 					{m.studio_markdown_help_examples()}
 				</pre>
 				<p className="mt-2">{m.studio_markdown_help_note()}</p>

@@ -31,7 +31,7 @@ export function WorkspaceNavigation({
 
 	return (
 		<>
-			<div className="border-b border-line-subtle">
+			<div className="border-b border-line">
 				<SiteSwitcher
 					sites={allowedSites}
 					site={site}

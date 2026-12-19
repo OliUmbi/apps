@@ -135,12 +135,12 @@ export function ContentForm<Row, Input>({
 						{m.cancel()}
 					</Button>
 					{sideActions ? (
-						<div className="grid gap-2 border-t border-line-subtle pt-3">
+						<div className="grid gap-2 border-t border-line pt-3">
 							{sideActions}
 						</div>
 					) : null}
 					{dangerActions ? (
-						<div className="grid gap-2 border-t border-danger/30 pt-3">
+						<div className="grid gap-2 border-t border-danger pt-3">
 							{dangerActions}
 						</div>
 					) : null}

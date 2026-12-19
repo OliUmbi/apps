@@ -22,8 +22,8 @@ export function Drawer({
 	return (
 		<Dialog.Root open={open} onOpenChange={onOpenChange}>
 			<Dialog.Portal>
-				<Dialog.Backdrop className="fixed inset-0 z-40 bg-canvas/80" />
-				<Dialog.Popup className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto border-r border-line bg-layer-1">
+				<Dialog.Backdrop className="fixed inset-0 z-[var(--z-overlay)] bg-scrim" />
+				<Dialog.Popup className="overlay-reveal fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-72 flex-col overflow-y-auto border-r border-line-strong bg-bg">
 					<Dialog.Title className="sr-only">{title}</Dialog.Title>
 					{children}
 				</Dialog.Popup>
@@ -37,7 +37,7 @@ export function DrawerClose({ label }: { label: string }) {
 		<Dialog.Close
 			render={
 				<IconButton label={label}>
-					{<X size={17} aria-hidden="true" />}
+					<X size={17} aria-hidden="true" />
 				</IconButton>
 			}
 		/>

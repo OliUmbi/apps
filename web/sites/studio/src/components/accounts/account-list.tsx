@@ -27,7 +27,7 @@ export function AccountList({
 				description={m.studio_accounts_description()}
 				actions={
 					<Button variant="primary" onClick={onCreate}>
-						<Plus size={16} /> {m.create()}
+						<Plus size={16} aria-hidden="true" /> {m.create()}
 					</Button>
 				}
 			/>
@@ -41,12 +41,16 @@ export function AccountList({
 						leading={<Avatar>{account.name.slice(0, 1).toUpperCase()}</Avatar>}
 						trailing={
 							<>
-								<Badge tone={account.enabled ? "neutral" : "danger"}>
+								<Badge tone="neutral">
 									{account.enabled
 										? m.studio_account_enabled()
 										: m.studio_account_disabled()}
 								</Badge>
-								<ArrowUpRight size={18} aria-hidden="true" />
+								<ArrowUpRight
+									size={18}
+									aria-hidden="true"
+									className="text-fg-muted"
+								/>
 							</>
 						}
 						onClick={() => onOpen(account.id)}

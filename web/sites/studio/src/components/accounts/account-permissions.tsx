@@ -35,10 +35,7 @@ export function AccountPermissions({ accountId }: { accountId: string }) {
 		>
 			<ListShell>
 				{permissionSchema.options.map((value) => (
-					<div
-						key={value}
-						className="flex items-center gap-3 bg-layer-1 px-3 py-3"
-					>
+					<div key={value} className="flex items-center gap-3 bg-bg px-3 py-1">
 						<Checkbox
 							label={permissionLabel(value)}
 							description={value}

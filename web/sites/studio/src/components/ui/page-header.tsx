@@ -13,8 +13,8 @@ export function PageHeader({
 	actions?: ReactNode;
 }) {
 	return (
-		<header className="flex min-h-24 flex-wrap items-end justify-between gap-6 border-b border-line-subtle pb-6">
-			<div className="grid gap-2">
+		<header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+			<div className="grid max-w-measure gap-2">
 				{kicker ? <Kicker>{kicker}</Kicker> : null}
 				<Title as="h1" size="lg">
 					{title}
