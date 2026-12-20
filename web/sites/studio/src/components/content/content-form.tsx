@@ -7,6 +7,7 @@ import { studioValidationMessage } from "../../model/validation";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Form, FormActions, FormFields } from "../ui/form";
+import { Meta } from "../ui/text";
 import { DiscardChangesDialog } from "./discard-changes-dialog";
 
 export interface EditorFieldsProps<Input> {
@@ -135,30 +136,43 @@ export function ContentForm<Row, Input>({
 					})}
 				</FormFields>
 				<FormActions>
-					<Button
-						type="submit"
-						variant="primary"
-						disabled={busy}
-						className="w-full"
-					>
-						{record === null
-							? pending
-								? m.studio_creating()
-								: m.create()
-							: pending
-								? m.saving()
-								: m.save()}
-					</Button>
-					<Button
-						type="button"
-						disabled={busy}
-						onClick={requestClose}
-						className="w-full"
-					>
-						{m.cancel()}
-					</Button>
+					<div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
+						<Button
+							type="submit"
+							variant="primary"
+							disabled={busy}
+							className="w-full"
+						>
+							{record === null
+								? pending
+									? m.studio_creating()
+									: m.create()
+								: pending
+									? m.saving()
+									: m.save()}
+						</Button>
+						<Button
+							type="button"
+							disabled={busy}
+							onClick={requestClose}
+							className="w-full"
+						>
+							{m.cancel()}
+						</Button>
+					</div>
+					{sideActions ? (
+						<div className="grid gap-2 border-t border-line pt-4">
+							<Meta>{m.studio_actions()}</Meta>
+							{sideActions}
+						</div>
+					) : null}
+					{dangerActions ? (
+						<div className="grid gap-2 border-t border-danger pt-4">
+							{dangerActions}
+						</div>
+					) : null}
 					{/* Reserved for the longest feedback state (conflict + reload button):
-					    the primary action above never moves when a message appears. */}
+					    the actions above never move when a message appears. */}
 					<div className="min-h-[8.5rem]">
 						<Alert tone={tone}>
 							{message}
@@ -174,16 +188,6 @@ export function ContentForm<Row, Input>({
 							) : null}
 						</Alert>
 					</div>
-					{sideActions ? (
-						<div className="grid gap-2 border-t border-line pt-4">
-							{sideActions}
-						</div>
-					) : null}
-					{dangerActions ? (
-						<div className="grid gap-2 border-t border-danger pt-4">
-							{dangerActions}
-						</div>
-					) : null}
 				</FormActions>
 			</Form>
 			<DiscardChangesDialog

@@ -67,7 +67,8 @@ export function CollectionTable<Row>({
 						{rows.map((record) => (
 							<tr
 								key={rowKey(record)}
-								className="border-t border-line hover:bg-surface"
+								className="cursor-pointer border-t border-line hover:bg-surface"
+								onClick={() => onOpen(record)}
 							>
 								{columns.map((column) => {
 									const content = column.render(record);
@@ -86,7 +87,10 @@ export function CollectionTable<Row>({
 										variant="link"
 										size="sm"
 										aria-label={`${m.studio_open_record()}: ${labelOf(record)}`}
-										onClick={() => onOpen(record)}
+										onClick={(event) => {
+											event.stopPropagation();
+											onOpen(record);
+										}}
 									>
 										{m.studio_open_record()}
 										<ArrowRight size={16} aria-hidden="true" />
@@ -110,9 +114,11 @@ export function CollectionTable<Row>({
 					const primary = cells[primaryIndex];
 					const rest = cells.filter((_, index) => index !== primaryIndex);
 					return (
+						// biome-ignore lint/a11y/useKeyWithClickEvents: The row is a pointer convenience; its "Öffnen" button is the keyboard-focusable control with the same action.
 						<article
 							key={rowKey(record)}
-							className="grid gap-4 border-b border-line py-4 last:border-b-0"
+							className="grid cursor-pointer gap-4 border-b border-line py-4 last:border-b-0"
+							onClick={() => onOpen(record)}
 						>
 							<div className="flex items-start justify-between gap-4">
 								<Title as="h3" size="sm">
@@ -122,7 +128,10 @@ export function CollectionTable<Row>({
 									variant="link"
 									size="sm"
 									aria-label={`${m.studio_open_record()}: ${labelOf(record)}`}
-									onClick={() => onOpen(record)}
+									onClick={(event) => {
+										event.stopPropagation();
+										onOpen(record);
+									}}
 								>
 									{m.studio_open_record()}
 									<ArrowRight size={16} aria-hidden="true" />

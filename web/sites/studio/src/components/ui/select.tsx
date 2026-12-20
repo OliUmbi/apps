@@ -2,7 +2,6 @@ import { Select } from "@base-ui/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { controlClass } from "./field";
 import {
-	overlayCollisionPadding,
 	overlayItemClass,
 	overlayOffset,
 	overlayPopupClass,
@@ -49,10 +48,12 @@ export function SelectPanel({ children }: { children: ReactNode }) {
 			<Select.Positioner
 				className={overlayPositionerClass}
 				sideOffset={overlayOffset}
-				collisionPadding={overlayCollisionPadding}
+				align="start"
+				alignItemWithTrigger={false}
+				collisionPadding={0}
 			>
 				<Select.Popup
-					className={`${overlayPopupClass} max-h-80 w-[var(--anchor-width)] min-w-60 overflow-y-auto p-1`}
+					className={`${overlayPopupClass} max-h-80 w-[var(--anchor-width)] min-w-0 overflow-y-auto p-1`}
 				>
 					{children}
 				</Select.Popup>
@@ -77,7 +78,9 @@ export function SelectItem({
 	return (
 		<Select.Item className={overlayItemClass} {...props}>
 			{prefix}
-			<Select.ItemText>{label}</Select.ItemText>
+			<span className="min-w-0 flex-1 truncate">
+				<Select.ItemText>{label}</Select.ItemText>
+			</span>
 		</Select.Item>
 	);
 }

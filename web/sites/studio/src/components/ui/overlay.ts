@@ -6,7 +6,7 @@
  */
 
 export const overlayPopupClass =
-	"overlay-reveal rounded-md border border-line-strong bg-surface-raised text-fg";
+	"overlay-reveal rounded-md border border-line-strong bg-surface-overlay text-fg";
 
 export const overlayPositionerClass = "z-[var(--z-modal)]";
 

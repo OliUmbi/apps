@@ -11,8 +11,9 @@ export interface TopBarCrumb {
  * Its inner row uses the same max width and horizontal gutter as `main`, so
  * the breadcrumb and the page header always share the left grid line. The
  * trail is interactive: ancestors navigate to their destination, the current
- * item is marked with aria-current. The root crumb hides below sm when there
- * are more crumbs, keeping parent and current readable on phones. */
+ * item is marked with aria-current. On phones only the current item shows;
+ * ancestors and separators appear from sm up so the title never truncates
+ * into an unreadable stub next to the trailing account controls. */
 export function TopBar({
 	leading,
 	crumbs,
@@ -22,6 +23,7 @@ export function TopBar({
 	crumbs: TopBarCrumb[];
 	trailing?: ReactNode;
 }) {
+	const collapseOnMobile = crumbs.length > 1;
 	return (
 		<header className="sticky top-0 z-[var(--z-sticky)] border-b border-line bg-bg">
 			<div className="mx-auto flex h-16 w-full max-w-[90rem] items-center gap-3 px-4 md:px-8">
@@ -31,8 +33,6 @@ export function TopBar({
 					className="flex min-w-0 items-center gap-1.5"
 				>
 					{crumbs.map((crumb, index) => {
-						const hideRootOnMobile = index === 0 && crumbs.length > 1;
-						const hideSeparatorOnMobile = index === 1 && crumbs.length > 1;
 						const label = <span className="truncate">{crumb.label}</span>;
 						return (
 							<Fragment key={`${crumb.label}:${index}`}>
@@ -41,7 +41,7 @@ export function TopBar({
 										aria-hidden="true"
 										className={[
 											"shrink-0 text-fg-subtle",
-											hideSeparatorOnMobile ? "hidden sm:inline" : "",
+											collapseOnMobile ? "hidden sm:inline" : "",
 										].join(" ")}
 									>
 										/
@@ -59,11 +59,10 @@ export function TopBar({
 										type="button"
 										onClick={crumb.onClick}
 										className={[
-											"min-w-0 max-w-[12rem] rounded-sm px-1 text-sm text-fg-muted transition-colors hover:text-fg",
-											hideRootOnMobile
+											"min-h-11 min-w-0 max-w-[12rem] items-center rounded-sm px-1 text-sm text-fg-muted transition-colors hover:text-fg",
+											collapseOnMobile
 												? "hidden sm:inline-flex"
 												: "inline-flex",
-											"min-h-11 items-center",
 										].join(" ")}
 									>
 										{label}
@@ -72,7 +71,7 @@ export function TopBar({
 									<span
 										className={[
 											"min-w-0 truncate text-sm text-fg-muted",
-											hideRootOnMobile ? "hidden sm:inline" : "",
+											collapseOnMobile ? "hidden sm:inline" : "",
 										].join(" ")}
 									>
 										{crumb.label}

@@ -38,6 +38,7 @@
 	--bg-subtle: oklch(from var(--ink) calc(l + 0.024) c h);
 	--surface: oklch(from var(--ink) calc(l + 0.046) c h);
 	--surface-raised: oklch(from var(--ink) calc(l + 0.1) c h);
+	--surface-overlay: oklch(from var(--ink) calc(l + 0.065) c h);
 
 	--fg: var(--paper);
 	--fg-muted: oklch(from var(--paper) calc(l - 0.264) c h);
@@ -142,6 +143,7 @@
 	--color-bg-subtle: var(--bg-subtle);
 	--color-surface: var(--surface);
 	--color-surface-raised: var(--surface-raised);
+	--color-surface-overlay: var(--surface-overlay);
 	--color-fg: var(--fg);
 	--color-fg-muted: var(--fg-muted);
 	--color-fg-subtle: var(--fg-subtle);

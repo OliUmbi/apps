@@ -34,29 +34,28 @@ it looks. The leaves are flat on purpose: there is no nesting to learn.
 | `text.tsx`              | The type scale: `Title`, `Kicker`, `Meta` (dense mono metadata), `Body`.                                                                                                                                                                 |
 | `field.tsx`             | Label, control and message slot. `controlClass` is the shared control shape.                                                                                                                                                             |
 | `text-field.tsx`        | Single and multi-line text entry.                                                                                                                                                                                                        |
-| `date-field.tsx`        | Date/time entry: six-week calendar with month/year jumps.                                                                                                                                                                                |
+| `date-field.tsx`        | One date / date + time control: trigger shows the value; the compact popover holds the 36px calendar grid plus an integrated time row (`Uhrzeit`, `Fertig`) and nullable clear action.                                                   |
 | `checkbox.tsx`          | Checkbox leaf kept for multi-select lists; current binary settings/roles use `SwitchField`.                                                                                                                                              |
 | `switch.tsx`            | Binary setting switch (`SwitchField`): compact 36×20 track / 14px thumb inside a 44×44 target; `compact` puts the channel label beside the switch.                                                                                       |
 | `number-field.tsx`      | Base UI NumberField with 44px steppers and null for unlimited values.                                                                                                                                                                    |
 | `toolbar.tsx`           | Base UI Toolbar + tooltip icon commands (Markdown editor).                                                                                                                                                                               |
 | `tooltip.tsx`           | Shared Tooltip provider and surface for icon-only controls.                                                                                                                                                                              |
 | `disclosure.tsx`        | Quiet Base UI Collapsible for secondary help text.                                                                                                                                                                                       |
-| `select.tsx`            | Dropdown with selection.                                                                                                                                                                                                                 |
-| `popover.tsx`           | Anchored panel; `calendar.tsx` is the picker that sits in it.                                                                                                                                                                            |
-| `file-input.tsx`        | File picker; a full-width `field` row or a large `tile` beside a picker action.                                                                                                                                                          |
+| `select.tsx`            | Dropdown with selection; popup matches trigger width, opens below the trigger (`alignItemWithTrigger={false}`) and aligns to its left edge.                                                                                              |
+| `popover.tsx`           | Anchored panel with 16px padding; `calendar.tsx` is the dense 36px date grid that sits inside it.                                                                                                                                        |
+| `upload-field.tsx`      | The only upload surface: click, keyboard and drag-and-drop; fixed 4:3 image preview frame or compact file row, file name + size, replace hint and separate remove control.                                                               |
 | `button.tsx`            | `Button` and `IconButton`: Signal primary, Default secondary, Ghost, Link, Danger.                                                                                                                                                       |
 | `filter-chip.tsx`       | Filter toggle: `selected` plus `tone` (`danger` marks the failure filter).                                                                                                                                                               |
 | `alert.tsx`             | Status callout with reserved 60px slot: 2px rule, subtle tint, glyph, mono label and sentence.                                                                                                                                           |
 | `panel.tsx`             | Base-layer section: strong top rule, hairline header (title/description flush left, icon at the trailing edge), body 20px below; `subgrid` aligns paired panels row for row.                                                             |
-| `form.tsx`              | `Form`, `FormFields` and `FormActions`.                                                                                                                                                                                                  |
+| `form.tsx`              | Record editor grid: field column + 17rem sticky action rail separated by a hairline and 32px gutter on `xl`; stacks under fields below `xl`.                                                                                             |
 | `form-footer.tsx`       | The divider row that closes a form and holds its buttons.                                                                                                                                                                                |
 | `record-fields.tsx`     | Read-only detail: `RecordFields`, `RecordField`.                                                                                                                                                                                         |
-| `overlay.ts`            | Shared overlay geometry: one raised surface, 6px trigger offset, 8px collision padding, modal sizes `sm`–`xl`.                                                                                                                           |
+| `overlay.ts`            | Shared overlay geometry: `--surface-overlay` surface, 6px trigger offset, modal sizes `sm`–`xl`; anchored popups match trigger width and edge.                                                                                           |
 | `dialog.tsx`            | One modal system: `ConfirmDialog` (AlertDialog, `sm`) and `DialogRoot`/`DialogPanel` (sizes `md`/`lg`/`xl`) with identical `px-6 py-5` header/body and `px-6 py-4` footer edges.                                                         |
 | `image-choice.tsx`      | One thumbnail in a picker grid with its alt text (or missing marker) and selected state.                                                                                                                                                 |
 | `asset-frame.tsx`       | Aspect-locked image frame for the media library tiles.                                                                                                                                                                                   |
 | `action-tile.tsx`       | Dashed secondary tile action beside a picker trigger (for example upload).                                                                                                                                                               |
-| `media-preview.tsx`     | Local upload preview image.                                                                                                                                                                                                              |
 | `inline-feedback.tsx`   | Reserved status/error line with square/circle glyph only when text exists: `line` 20px, `block` 32px (two lines), `tall` 48px (three lines).                                                                                             |
 | `badge.tsx`             | Quiet mono metadata marker; a status hue appears only with its geometric glyph.                                                                                                                                                          |
 | `list.tsx`              | Base-layer list chrome: `ListShell`, `ListRow`, `StaticListRow`, `ListMeta`, `Avatar`. Rows align to the page edge; `layout="columns"` fixes the leading cell to 10rem; small screens put leading + meta in a top row and content below. |
@@ -65,13 +64,13 @@ it looks. The leaves are flat on purpose: there is no nesting to learn.
 | `nav.tsx`               | Navigation: `Nav`, `NavSection`, `NavItem` with neutral active marker.                                                                                                                                                                   |
 | `sidebar.tsx`           | `Sidebar`, `SidebarHeader`.                                                                                                                                                                                                              |
 | `drawer.tsx`            | Off-canvas navigation for small screens.                                                                                                                                                                                                 |
-| `top-bar.tsx`           | Workspace context bar: interactive breadcrumb trail (clickable ancestors, current record) plus trailing actions (notification bell, account menu).                                                                                       |
-| `account-menu.tsx`      | Top-bar account trigger and menu: Mein Profil and Abmelden (pending state); replaces the former rail footer.                                                                                                                             |
+| `top-bar.tsx`           | Workspace context bar: interactive breadcrumb trail (full trail from sm up, current item only on phones) plus trailing actions (bell, account button, sign-out icon).                                                                    |
+| `account-controls.tsx`  | Top-bar direct account controls: account button (monogram + name, opens profile) and sign-out icon button (tooltip, pending label).                                                                                                      |
 | `breadcrumb.tsx`        | `RecordBreadcrumbContext` + `useRecordBreadcrumb`: lets `RecordHeader` contribute the current record label to the top-bar trail.                                                                                                         |
 | `notification-bell.tsx` | Top-bar inbox trigger with neutral unread count badge.                                                                                                                                                                                   |
 | `notification-row.tsx`  | Inbox row: unread square marker, title/body, site and timestamp trailing meta.                                                                                                                                                           |
-| `record-header.tsx`     | Record workspace header: destination-named back control, kicker, record title and aside; contributes the record label to the breadcrumb unless `breadcrumb={false}`.                                                                     |
-| `menu.tsx`              | The only dropdown menu: `row` trigger for the rail site switcher, `compact` trigger for the account menu; `align="end"` for right-edge popups; separator.                                                                                |
+| `record-header.tsx`     | Record workspace header: kicker row with destination-named back control on its trailing edge, record title and aside below; contributes the record label to the breadcrumb unless `breadcrumb={false}`.                                  |
+| `menu.tsx`              | The only dropdown menu (site switcher): row trigger, popup matches trigger width at x=0 with a 6px offset and no horizontal drift.                                                                                                       |
 | `brand.tsx`             | `StudioMark`, `StudioBrand` (studio.oliumbi lockup) and the site-switcher `Brand`.                                                                                                                                                       |
 | `page-header.tsx`       | `PageStack` (24px page rhythm) and the top of every screen: kicker, screen name, supporting copy, actions.                                                                                                                               |
 | `split.tsx`             | Page-level split: scenery panel + form panel.                                                                                                                                                                                            |
@@ -93,7 +92,9 @@ single one-off — a view can carry a layout utility instead.
 - Controls have at least a 44px target (`min-h-11` / `size-11`); menu and select
   rows 44px; navigation rows 44px. Icon buttons are always 44px. The switch's
   visible track is 36×20 with a 14px thumb inside its 44×44 target; the focus
-  ring hugs the track.
+  ring hugs the track. Dense picker grids inside a picker overlay (calendar day
+  cells, picker header controls, time input) use 36px cells; picker triggers
+  stay 44px.
 - Radius is a tactile signal: `rounded-sm` (4px) for controls, `rounded-md`
   (8px) for standalone panels and every floating overlay (dialogs, menus,
   selects, popovers, tooltips); structural rows, callouts and lattice cells
@@ -103,16 +104,20 @@ single one-off — a view can carry a layout utility instead.
   align to the page edge with a 16px column gutter. Views use `PageStack` for
   the 24px rhythm, `Panel` (optionally `subgrid`) for sections, and `ui/table.tsx`
   for every table.
-- Overlays use `ui/overlay.ts`: same surface, 6px trigger offset, 8px collision
-  padding, 44px items. Modals share the `px-6` horizontal grid across header,
-  body and footer; use the `sm`/`md`/`lg`/`xl` sizes instead of ad-hoc widths.
+- Overlays use `ui/overlay.ts`: `--surface-overlay` (darker than raised cards
+  in dark mode), 6px trigger offset, 44px items. Anchored menus/selects match
+  their trigger width (`--anchor-width`) and edge with no horizontal drift;
+  selects open below the trigger. Modals share the `px-6` horizontal grid
+  across header, body and footer; use the `sm`/`md`/`lg`/`xl` sizes instead of
+  ad-hoc widths. Upload surfaces use `UploadField`.
 - State changes never move anything. Reserve space by measuring the longest
   state: active markers (`border-l-2 border-transparent`), field error slots
   (`min-h-5`, below the hint), `InlineFeedback` (`line` 20px, `block` 32px,
   `tall` 48px), the Alert slot (`min-h-15`, 60px) and caller slots where a
-  message wraps or carries actions (login 7rem, content form rail 8.5rem).
-  Reserved space is invisible while empty; search fields carry no validation
-  and opt out of the message slot with `reserveMessage={false}`.
+  message wraps or carries actions (login 7rem, content form rail 8.5rem at
+  the bottom of the action rail). Reserved space is invisible while empty;
+  search fields carry no validation and opt out of the message slot with
+  `reserveMessage={false}`.
 
 ## Shared `@oliumbi/ui`
 

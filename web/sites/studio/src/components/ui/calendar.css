@@ -1,28 +1,34 @@
 .studio-calendar {
+	width: calc(var(--rdp-day-width) * 7);
 	color: var(--fg);
 }
 
+.studio-calendar .rdp-month {
+	width: calc(var(--rdp-day-width) * 7);
+}
+
 .studio-calendar .rdp-month_caption {
-	height: 44px;
+	height: var(--rdp-nav-height);
 	margin-bottom: 8px;
-	padding-inline: 4px;
+	padding-inline: 0;
 	font-size: var(--text-sm);
 	font-weight: 600;
 	letter-spacing: var(--tracking-tight);
 }
 
+.studio-calendar .rdp-dropdowns {
+	gap: 4px;
+}
+
 .studio-calendar .rdp-month_grid {
-	border-top: 1px solid var(--line);
-	border-left: 1px solid var(--line);
-}
-
-.studio-calendar .rdp-day,
-.studio-calendar .rdp-weekday {
-	border-right: 1px solid var(--line);
-	border-bottom: 1px solid var(--line);
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
 }
 
 .studio-calendar .rdp-weekday {
+	height: 28px;
+	padding: 0 0 6px;
 	color: var(--fg-muted);
 	font-family: var(--font-mono);
 	font-size: var(--text-2xs);
@@ -31,16 +37,28 @@
 	text-transform: uppercase;
 }
 
+.studio-calendar .rdp-day {
+	padding: 0;
+}
+
 .studio-calendar .rdp-day_button {
+	margin: 0 auto;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
 	font-size: var(--text-sm);
 	font-variant-numeric: tabular-nums;
 	transition:
 		background-color var(--duration-fast) var(--ease-out),
-		border-color var(--duration-fast) var(--ease-out);
+		border-color var(--duration-fast) var(--ease-out),
+		color var(--duration-fast) var(--ease-out);
 }
 
 .studio-calendar .rdp-day_button:hover:not(:disabled) {
-	background: var(--surface);
+	background: var(--bg-subtle);
+}
+
+.studio-calendar .rdp-outside {
+	opacity: var(--rdp-outside-opacity);
 }
 
 .studio-calendar .rdp-selected {
@@ -81,10 +99,4 @@
 
 .studio-calendar .rdp-chevron {
 	fill: currentcolor;
-}
-
-/* The month grid is seven fixed day columns; pin the month to that width so a
- * long month name or a dropdown cannot widen the popover. */
-.studio-calendar .rdp-month {
-	width: calc(var(--rdp-day-width) * 7);
 }

@@ -75,7 +75,7 @@ export function CampaignsView() {
 				},
 			]}
 			renderSideActions={(record) => (
-				<div className="grid gap-3">
+				<div className="grid gap-2">
 					{record.status === "draft" ? <CampaignSend id={record.id} /> : null}
 					<CampaignTest id={record.id} />
 				</div>

@@ -4,23 +4,22 @@ import type { SiteId } from "@oliumbi/contracts";
 import { m } from "@oliumbi/i18n/messages";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Upload } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { uploadAsset } from "../../server/assets.functions";
 import { Button } from "../ui/button";
 import { DialogPanel, DialogRoot } from "../ui/dialog";
-import { FieldRoot } from "../ui/field";
-import { FileInput } from "../ui/file-input";
 import { InlineFeedback } from "../ui/inline-feedback";
-import { MediaPreview } from "../ui/media-preview";
 import { SwitchField } from "../ui/switch";
 import { TextField } from "../ui/text-field";
+import { UploadField } from "../ui/upload-field";
 
 /*
- * One-step image upload: pick the file, see a preview, write the canonical alt
- * text and optionally choose visibility. The alt text travels in the same
- * request, so an uploaded image never lands in the library without its
- * description unless the editor deliberately leaves it empty.
+ * One-step image upload: drop or choose a file in the fixed preview frame,
+ * write the canonical alt text beside it and choose visibility. The alt text
+ * travels in the same request, so an uploaded image never lands in the library
+ * without the chance to describe it. The frame keeps its aspect before and
+ * after selection, so the dialog never jumps.
  */
 export function ImageUploadDialog({
 	open,
@@ -89,6 +88,13 @@ export function ImageUploadDialog({
 		}
 	}, [open, defaultVisible, resetMutation]);
 
+	const hasFields = collectAlt || allowVisibility;
+	const feedback = (
+		<InlineFeedback tone="danger" reserve="tall">
+			{mutation.isError ? m.studio_image_upload_error() : null}
+		</InlineFeedback>
+	);
+
 	return (
 		<DialogRoot
 			open={open}
@@ -98,7 +104,7 @@ export function ImageUploadDialog({
 			}}
 		>
 			<DialogPanel
-				size="md"
+				size="lg"
 				title={m.studio_image_upload_dialog_title()}
 				description={m.studio_image_upload_dialog_description()}
 				footer={
@@ -133,49 +139,57 @@ export function ImageUploadDialog({
 						mutation.mutate({ file, alt, visible });
 					}}
 				>
-					<FieldRoot name="file">
-						<FileInput
-							label={m.studio_image_file_label()}
-							hint={
-								file
-									? m.studio_image_file_selected({ name: file.name })
-									: m.studio_image_file_hint()
-							}
-							icon={<Upload size={16} aria-hidden="true" />}
+					<div
+						className={[
+							"grid gap-6",
+							hasFields
+								? "md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-start"
+								: "",
+						].join(" ")}
+					>
+						<UploadField
+							frame="image"
 							accept="image/jpeg,image/png"
+							file={file}
+							preview={preview}
+							prompt={m.studio_image_upload_prompt()}
+							hint={m.studio_image_file_hint()}
+							icon={<ImageIcon size={24} aria-hidden="true" />}
 							disabled={mutation.isPending}
 							onSelect={(next) => {
 								setFile(next);
 								mutation.reset();
 							}}
 						/>
-					</FieldRoot>
-					{preview ? <MediaPreview src={preview} /> : null}
-					{collectAlt ? (
-						<TextField
-							name="alt"
-							label={m.studio_image_alt_label()}
-							hint={m.studio_image_alt_hint()}
-							value={alt}
-							maxLength={300}
-							disabled={mutation.isPending}
-							render={<textarea rows={3} />}
-							onChange={(event) => setAlt(event.target.value)}
-						/>
-					) : null}
-					{allowVisibility ? (
-						<SwitchField
-							name="visible"
-							label={m.studio_image_visible_label()}
-							description={m.studio_image_visible_description()}
-							checked={visible}
-							onChange={setVisible}
-							disabled={mutation.isPending}
-						/>
-					) : null}
-					<InlineFeedback tone="danger" reserve="tall">
-						{mutation.isError ? m.studio_image_upload_error() : null}
-					</InlineFeedback>
+						{hasFields ? (
+							<div className="grid gap-5">
+								{collectAlt ? (
+									<TextField
+										name="alt"
+										label={m.studio_image_alt_label()}
+										hint={m.studio_image_alt_hint()}
+										value={alt}
+										maxLength={300}
+										disabled={mutation.isPending}
+										render={<textarea rows={3} />}
+										onChange={(event) => setAlt(event.target.value)}
+									/>
+								) : null}
+								{allowVisibility ? (
+									<SwitchField
+										name="visible"
+										label={m.studio_image_visible_label()}
+										description={m.studio_image_visible_description()}
+										checked={visible}
+										onChange={setVisible}
+										disabled={mutation.isPending}
+									/>
+								) : null}
+								{feedback}
+							</div>
+						) : null}
+					</div>
+					{hasFields ? null : feedback}
 				</Form>
 			</DialogPanel>
 		</DialogRoot>

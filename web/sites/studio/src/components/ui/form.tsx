@@ -3,19 +3,20 @@ import { Form as BaseForm } from "@base-ui/react/form";
 import type { ComponentProps, ReactNode } from "react";
 
 /*
- * The detail and edit screen layout: fields down one column, actions in a rail
- * beside them.
+ * The record create/edit layout: a two-column grid on wide screens — the
+ * field column and a 17rem action rail separated by a hairline and a 32px
+ * gutter. Both columns start on the same top line; the rail is sticky so the
+ * primary action and context actions stay adjacent to the fields while the
+ * record scrolls. Below xl the rail stacks under the fields with a top rule.
  *
  * Fields are deliberately one per row. A two column grid makes the reading
  * order zig-zag across rows and pairs fields by position rather than meaning.
- * The rail is sticky so the actions stay reachable at the bottom of a long
- * record, and on a narrow screen it stacks underneath instead.
  */
 
 export function Form({ children, ...props }: ComponentProps<typeof BaseForm>) {
 	return (
 		<BaseForm
-			className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8"
+			className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start"
 			{...props}
 		>
 			{children}
@@ -33,7 +34,7 @@ export function FormFields({
 	return (
 		<Fieldset.Root
 			disabled={disabled}
-			className="grid w-full min-w-0 max-w-3xl content-start gap-5"
+			className="grid w-full min-w-0 max-w-3xl content-start gap-5 xl:max-w-none"
 		>
 			{children}
 		</Fieldset.Root>
@@ -42,7 +43,7 @@ export function FormFields({
 
 export function FormActions({ children }: { children: ReactNode }) {
 	return (
-		<aside className="grid w-full shrink-0 content-start gap-3 lg:sticky lg:top-24 lg:w-64">
+		<aside className="grid w-full max-w-3xl content-start gap-4 border-t border-line pt-6 xl:sticky xl:top-24 xl:max-w-none xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
 			{children}
 		</aside>
 	);

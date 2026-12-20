@@ -2,7 +2,6 @@ import { Menu } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
-	overlayCollisionPadding,
 	overlayItemClass,
 	overlayOffset,
 	overlayPopupClass,
@@ -22,21 +21,16 @@ export function MenuRoot({ children }: { children: ReactNode }) {
 
 const triggerVariants = {
 	row: "flex min-h-16 w-full items-center gap-2 border border-transparent px-4 py-2 text-left transition-colors hover:bg-surface data-popup-open:bg-surface",
-	compact:
-		"inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-left text-sm text-fg transition-colors hover:bg-bg-subtle data-popup-open:bg-bg-subtle",
 } as const;
 
 export function MenuTrigger({
-	variant = "row",
 	className,
 	children,
 	...props
-}: ComponentProps<typeof Menu.Trigger> & {
-	variant?: keyof typeof triggerVariants;
-}) {
+}: ComponentProps<typeof Menu.Trigger>) {
 	return (
 		<Menu.Trigger
-			className={[triggerVariants[variant], className ?? ""].join(" ")}
+			className={[triggerVariants.row, className ?? ""].join(" ")}
 			{...props}
 		>
 			{children}
@@ -44,23 +38,17 @@ export function MenuTrigger({
 	);
 }
 
-export function MenuPanel({
-	align = "start",
-	children,
-}: {
-	align?: "start" | "end";
-	children: ReactNode;
-}) {
+export function MenuPanel({ children }: { children: ReactNode }) {
 	return (
 		<Menu.Portal>
 			<Menu.Positioner
 				className={overlayPositionerClass}
 				sideOffset={overlayOffset}
-				align={align}
-				collisionPadding={overlayCollisionPadding}
+				align="start"
+				collisionPadding={0}
 			>
 				<Menu.Popup
-					className={`${overlayPopupClass} max-h-80 w-64 overflow-y-auto p-1`}
+					className={`${overlayPopupClass} max-h-80 w-[var(--anchor-width)] min-w-0 overflow-y-auto p-1`}
 				>
 					{children}
 				</Menu.Popup>
@@ -82,10 +70,6 @@ export function MenuItem({
 			{children}
 		</Menu.Item>
 	);
-}
-
-export function MenuSeparator() {
-	return <Menu.Separator className="my-1 h-px bg-line" />;
 }
 
 export function MenuRadioGroup({

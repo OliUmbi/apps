@@ -43,7 +43,7 @@ export function PopoverPanel({ children }: { children: ReactNode }) {
 				sideOffset={overlayOffset}
 				collisionPadding={overlayCollisionPadding}
 			>
-				<Popover.Popup className={`${overlayPopupClass} p-3`}>
+				<Popover.Popup className={`${overlayPopupClass} p-4`}>
 					{children}
 				</Popover.Popup>
 			</Popover.Positioner>

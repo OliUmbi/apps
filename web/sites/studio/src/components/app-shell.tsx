@@ -2,7 +2,7 @@ import { m } from "@oliumbi/i18n/messages";
 import { MenuIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { StudioNavigation, StudioWorkspace } from "../model/navigation";
-import { AccountMenu } from "./account-menu";
+import { AccountButton, SignOutButton } from "./account-controls";
 import { RecordBreadcrumbContext } from "./breadcrumb";
 import { AccountNotificationBell } from "./notification-bell";
 import { StudioBrand } from "./ui/brand";
@@ -103,12 +103,11 @@ export function AppShell({
 									active={workspace.area === "notifications"}
 									onClick={() => actions.openNotifications()}
 								/>
-								<AccountMenu
+								<AccountButton
 									displayName={actor.displayName}
-									onProfile={() => actions.openProfile()}
-									onLogout={onLogout}
-									logoutPending={logoutPending}
+									onClick={() => actions.openProfile()}
 								/>
+								<SignOutButton onLogout={onLogout} pending={logoutPending} />
 							</>
 						}
 					/>

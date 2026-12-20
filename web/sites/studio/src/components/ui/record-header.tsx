@@ -5,11 +5,12 @@ import { Button } from "./button";
 import { Body, Kicker, Title } from "./text";
 
 /*
- * The header of a record workspace (create, detail, read-only detail). It
- * contributes the record label to the top-bar breadcrumb (unless `breadcrumb`
- * is false, as in nested related collections) and provides a destination-named
- * back control aligned to the page edge. Actions stay in the form rail; this
- * header only orients and provides the exit.
+ * The header of a record workspace (create, detail, read-only detail). The
+ * kicker row carries the destination-named back control on its trailing edge,
+ * so the title starts immediately below without an extra row pushing it down.
+ * The header contributes the record label to the top-bar breadcrumb (unless
+ * `breadcrumb` is false, as in nested related collections). Actions stay in
+ * the form rail; this header only orients and provides the exit.
  */
 export function RecordHeader({
 	backLabel,
@@ -30,21 +31,23 @@ export function RecordHeader({
 }) {
 	useRecordBreadcrumb(title, breadcrumb);
 	return (
-		<header className="grid gap-1 border-b border-line pb-5">
-			{onBack && backLabel ? (
-				<Button
-					variant="ghost"
-					size="sm"
-					className="-ml-3 w-fit"
-					onClick={onBack}
-				>
-					<ArrowLeft size={16} aria-hidden="true" />
-					{backLabel}
-				</Button>
-			) : null}
+		<header className="grid gap-2 border-b border-line pb-5">
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				<Kicker>{kicker}</Kicker>
+				{onBack && backLabel ? (
+					<Button
+						variant="ghost"
+						size="sm"
+						className="-mr-3 w-fit"
+						onClick={onBack}
+					>
+						<ArrowLeft size={16} aria-hidden="true" />
+						{backLabel}
+					</Button>
+				) : null}
+			</div>
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div className="grid min-w-0 max-w-measure gap-2">
-					<Kicker>{kicker}</Kicker>
 					<Title as="h1" size="lg">
 						<span className="break-words">{title}</span>
 					</Title>

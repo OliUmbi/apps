@@ -8,11 +8,10 @@ import { useEffect, useId, useState } from "react";
 import { uploadAsset } from "../../server/assets.functions";
 import { Button } from "../ui/button";
 import { DialogPanel, DialogRoot } from "../ui/dialog";
-import { FieldRoot } from "../ui/field";
-import { FileInput } from "../ui/file-input";
 import { InlineFeedback } from "../ui/inline-feedback";
 import { SwitchField } from "../ui/switch";
 import { TextField } from "../ui/text-field";
+import { UploadField } from "../ui/upload-field";
 
 export function DocumentUploadDialog({
 	open,
@@ -108,23 +107,19 @@ export function DocumentUploadDialog({
 						mutation.mutate({ file, slug, visible });
 					}}
 				>
-					<FieldRoot name="file">
-						<FileInput
-							label={m.studio_document_file_label()}
-							hint={
-								file
-									? m.studio_image_file_selected({ name: file.name })
-									: m.studio_document_file_hint()
-							}
-							icon={<FileText size={16} aria-hidden="true" />}
-							accept="application/pdf"
-							disabled={mutation.isPending}
-							onSelect={(next) => {
-								setFile(next);
-								mutation.reset();
-							}}
-						/>
-					</FieldRoot>
+					<UploadField
+						frame="file"
+						accept="application/pdf"
+						file={file}
+						prompt={m.studio_document_upload_prompt()}
+						hint={m.studio_document_file_hint()}
+						icon={<FileText size={18} aria-hidden="true" />}
+						disabled={mutation.isPending}
+						onSelect={(next) => {
+							setFile(next);
+							mutation.reset();
+						}}
+					/>
 					<TextField
 						name="slug"
 						label={m.studio_assets_document_slug()}

@@ -10,7 +10,7 @@ import {
 } from "../../model/date-input";
 import { studioTimeZone } from "../../model/dates";
 import { Calendar } from "./calendar";
-import { FieldInput, FieldLabel, FieldMessage, FieldRoot } from "./field";
+import { FieldLabel, FieldMessage, FieldRoot } from "./field";
 import { PopoverPanel, PopoverRoot, PopoverTrigger } from "./popover";
 
 // Content can be old (published stories) and scheduled ahead (events,
@@ -18,6 +18,12 @@ import { PopoverPanel, PopoverRoot, PopoverTrigger } from "./popover";
 const firstMonth = new Date(1900, 0, 1);
 const lastMonth = new Date(new Date().getFullYear() + 10, 11, 31);
 
+/*
+ * One date (or date + time) control. The trigger shows the chosen value; the
+ * compact popover holds the dense calendar grid plus, when `includeTime` is
+ * set, a time row inside the same overlay instead of a second field beside
+ * the date. Nullable dates offer a clear action in the footer.
+ */
 export function DateField({
 	name,
 	label,
@@ -35,6 +41,7 @@ export function DateField({
 }) {
 	const controlId = useId();
 	const timeId = useId();
+	const [open, setOpen] = useState(false);
 	const selected = parseDateInput(value, includeTime);
 	const [timeDraft, setTimeDraft] = useState(() =>
 		selected ? format(selected, "HH:mm") : "09:00",
@@ -47,70 +54,105 @@ export function DateField({
 
 	const selectDate = (next: Date | undefined) => {
 		if (!next) {
-			if (nullable) onChange(null);
+			if (nullable) {
+				onChange(null);
+				setOpen(false);
+			}
 			return;
 		}
-		onChange(changeDateInputDay(next, includeTime, selected));
+		const dayValue = changeDateInputDay(next, includeTime, selected);
+		onChange(
+			includeTime
+				? changeDateInputTime(timeDraft, parseDateInput(dayValue, true))
+				: dayValue,
+		);
+		if (!includeTime) setOpen(false);
 	};
 
 	const selectTime = (time: string) => {
 		setTimeDraft(time);
 		if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
-		onChange(changeDateInputTime(time, selected));
+		if (selected) onChange(changeDateInputTime(time, selected));
 	};
 
 	return (
 		<FieldRoot name={name}>
-			<div className="flex items-start gap-4 max-md:flex-col">
-				<div className="grid flex-1 gap-2">
-					<FieldLabel htmlFor={controlId}>{label}</FieldLabel>
-					<PopoverRoot>
-						<PopoverTrigger id={controlId}>
-							<CalendarDays
-								size={16}
-								className="shrink-0 text-fg-muted"
-								aria-hidden="true"
-							/>
-							<span className="truncate">{displayLabel}</span>
-						</PopoverTrigger>
-						<PopoverPanel>
-							<Calendar
-								mode="single"
-								timeZone={studioTimeZone}
-								selected={selected}
-								defaultMonth={selected}
-								onSelect={selectDate}
-								locale={de}
-								showOutsideDays
-								// Six rows in every month keep the popover height fixed.
-								fixedWeeks
-								// Month and year dropdowns replace stepping through
-								// months one at a time.
-								captionLayout="dropdown"
-								navLayout="around"
-								startMonth={firstMonth}
-								endMonth={lastMonth}
-							/>
-						</PopoverPanel>
-					</PopoverRoot>
-				</div>
-				{includeTime && (
-					<div className="grid flex-none gap-2">
-						<FieldLabel htmlFor={timeId}>{m.studio_time()}</FieldLabel>
-						<FieldInput
-							id={timeId}
-							type="text"
-							inputMode="numeric"
-							pattern="(?:[01]\\d|2[0-3]):[0-5]\\d"
-							maxLength={5}
-							placeholder="09:00"
-							className="w-28 text-center font-mono tabular-nums"
-							value={timeDraft}
-							onChange={(event) => selectTime(event.target.value)}
-						/>
-					</div>
-				)}
-			</div>
+			<FieldLabel htmlFor={controlId}>{label}</FieldLabel>
+			<PopoverRoot open={open} onOpenChange={setOpen}>
+				<PopoverTrigger id={controlId}>
+					<CalendarDays
+						size={16}
+						className="shrink-0 text-fg-muted"
+						aria-hidden="true"
+					/>
+					<span className="truncate">{displayLabel}</span>
+				</PopoverTrigger>
+				<PopoverPanel>
+					<Calendar
+						mode="single"
+						timeZone={studioTimeZone}
+						selected={selected}
+						defaultMonth={selected}
+						onSelect={selectDate}
+						locale={de}
+						showOutsideDays
+						// Six rows in every month keep the popover height fixed.
+						fixedWeeks
+						// Month and year dropdowns replace stepping through
+						// months one at a time.
+						captionLayout="dropdown"
+						navLayout="around"
+						startMonth={firstMonth}
+						endMonth={lastMonth}
+					/>
+					{includeTime || (nullable && selected) ? (
+						<div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+							{includeTime ? (
+								<label htmlFor={timeId} className="flex items-center gap-2">
+									<span className="font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
+										{m.studio_time()}
+									</span>
+									<input
+										id={timeId}
+										type="text"
+										inputMode="numeric"
+										maxLength={5}
+										placeholder="09:00"
+										value={timeDraft}
+										onChange={(event) => selectTime(event.target.value)}
+										className="h-9 w-20 rounded-sm border border-line-control bg-bg px-2 text-center font-mono text-sm tabular-nums text-fg placeholder:text-fg-subtle transition-colors hover:border-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+									/>
+								</label>
+							) : (
+								<span />
+							)}
+							<span className="flex items-center gap-1">
+								{nullable && selected ? (
+									<button
+										type="button"
+										onClick={() => {
+											onChange(null);
+											setOpen(false);
+										}}
+										className="h-9 rounded-sm px-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg"
+									>
+										{m.studio_date_clear()}
+									</button>
+								) : null}
+								{includeTime ? (
+									<button
+										type="button"
+										onClick={() => setOpen(false)}
+										className="h-9 rounded-sm px-2 text-xs font-medium text-fg transition-colors hover:bg-bg-subtle"
+									>
+										{m.studio_date_done()}
+									</button>
+								) : null}
+							</span>
+						</div>
+					) : null}
+				</PopoverPanel>
+			</PopoverRoot>
 			<FieldMessage />
 		</FieldRoot>
 	);
