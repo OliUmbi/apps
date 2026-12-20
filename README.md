@@ -66,3 +66,7 @@ pnpm build
 cd ..
 services\mvnw.cmd -f services/pom.xml test
 ```
+
+## License
+
+The code in this repository is released under the MIT License — see [LICENSE](LICENSE). Third-party dependencies and bundled fonts keep their own licenses.
