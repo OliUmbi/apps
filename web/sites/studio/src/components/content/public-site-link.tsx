@@ -2,6 +2,7 @@ import { m } from "@oliumbi/i18n/messages";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSite, type SiteId } from "../../model/sites";
+import { buttonClassName } from "../ui/button";
 
 /*
  * The public site has a different host than Studio. Production domains are
@@ -41,13 +42,14 @@ export function PublicSiteLink({
 			href={`${origin}${path}`}
 			target="_blank"
 			rel="noreferrer"
-			className={[
-				"inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-line-control bg-transparent px-5 text-sm font-medium text-fg transition-colors enabled:hover:border-fg enabled:hover:bg-fg enabled:hover:text-bg",
-				className ?? "",
-			].join(" ")}
+			className={buttonClassName({
+				variant: "secondary",
+				size: "md",
+				className: className ?? "",
+			})}
 		>
 			{label ?? m.studio_open_website()}
-			<ArrowUpRight size={15} aria-hidden="true" />
+			<ArrowUpRight size={16} aria-hidden="true" />
 		</a>
 	);
 }

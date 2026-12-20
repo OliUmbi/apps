@@ -13,7 +13,7 @@ import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { EmptyState } from "./ui/empty-state";
 import { LoadingState } from "./ui/loading";
-import { PageHeader } from "./ui/page-header";
+import { PageHeader, PageStack } from "./ui/page-header";
 
 export function MessagesView() {
 	const { search, navigate } = useStudioSearch();
@@ -42,7 +42,7 @@ export function MessagesView() {
 
 	const messages = query.data?.pages.flatMap((page) => page.items) ?? [];
 	return (
-		<div className="grid gap-6">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_messages_kicker()}
 				title={m.studio_messages()}
@@ -75,6 +75,6 @@ export function MessagesView() {
 					{query.isFetchingNextPage ? m.loading() : m.load_more()}
 				</Button>
 			) : null}
-		</div>
+		</PageStack>
 	);
 }

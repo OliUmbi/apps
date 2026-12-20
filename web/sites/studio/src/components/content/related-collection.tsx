@@ -23,6 +23,7 @@ export function RelatedCollection<Row, Input = never>(
 			search={search}
 			onSearchChange={setSearch}
 			searchable={props.searchable ?? false}
+			createVariant="secondary"
 			navigation={{
 				selection,
 				showList: () => setSelection({ mode: "list" }),
@@ -34,12 +35,13 @@ export function RelatedCollection<Row, Input = never>(
 						record: props.loadRecord ? undefined : record,
 					}),
 			}}
-			className="border-t border-line pt-8"
+			className="border-t-2 border-line-strong pt-5"
 			renderHeader={(title, actions, state) => {
 				if (state.creating || state.record) {
 					return (
 						<RecordHeader
-							backLabel={m.studio_back_to_collection()}
+							breadcrumb={false}
+							backLabel={m.studio_back_to_target({ target: title })}
 							onBack={
 								state.editable
 									? undefined

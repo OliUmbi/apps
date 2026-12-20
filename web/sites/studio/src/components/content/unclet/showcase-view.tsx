@@ -91,7 +91,7 @@ export function ShowcasesView() {
 				},
 			]}
 			renderRelated={(record) => (
-				<div className="grid gap-4">
+				<div className="grid gap-6">
 					<ShowcaseImagesRelated
 						key={`showcase_image:${record.id}`}
 						showcaseId={record.id}

@@ -45,9 +45,10 @@ export function adminDatabase(): DatabasePool {
 		role: databaseRole,
 		applicationName: "integration-tests",
 		connectionString: () => process.env.STUDIO_TEST_ADMIN_URL,
-		// Test files run in parallel; one connection serves a rolled-back fixture
-		// (the joined pool reuses its transaction), so a small pool keeps the
-		// whole suite well below PostgreSQL's connection limit.
+		// Integration files run serially (`--test-concurrency=1` in pnpm test):
+		// committed fixtures share accounts, subscribers and the queue across
+		// files, so parallel files would see each other's transient recipients.
+		// A small pool keeps the whole suite well below PostgreSQL's limit.
 		maxConnections: 2,
 	});
 }

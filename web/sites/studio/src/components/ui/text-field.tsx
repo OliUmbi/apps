@@ -23,11 +23,13 @@ export function TextField({
 	hint,
 	className,
 	validate,
+	reserveMessage = true,
 	...all
 }: Omit<ComponentProps<typeof FieldControl>, "validate"> & {
 	label: string;
 	name: string;
 	hint?: ReactNode;
+	reserveMessage?: boolean;
 	validate?: (
 		value: unknown,
 		formValues: Record<string, unknown>,
@@ -57,7 +59,7 @@ export function TextField({
 				inputMode={controlProps.inputMode ?? (isEmail ? "email" : undefined)}
 				aria-required={required || undefined}
 			/>
-			<FieldMessage hint={hint} />
+			<FieldMessage hint={hint} reserve={reserveMessage} />
 		</FieldRoot>
 	);
 }

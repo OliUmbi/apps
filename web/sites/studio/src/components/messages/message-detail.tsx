@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { ListShell } from "../ui/list";
 import { LoadingState } from "../ui/loading";
+import { PageStack } from "../ui/page-header";
 import { Panel } from "../ui/panel";
 import { RecordHeader } from "../ui/record-header";
 import { MessageStatus } from "./message-status";
@@ -26,9 +27,9 @@ export function MessageDetail({
 		queryFn: () => get({ data: id }),
 	});
 	return (
-		<div className="grid w-full gap-6">
+		<PageStack>
 			<RecordHeader
-				backLabel={m.studio_messages()}
+				backLabel={m.studio_back_to_target({ target: m.studio_messages() })}
 				onBack={onClose}
 				kicker={m.studio_messages()}
 				title={query.data?.message.subject ?? m.message()}
@@ -73,6 +74,6 @@ export function MessageDetail({
 					)}
 				</Panel>
 			) : null}
-		</div>
+		</PageStack>
 	);
 }

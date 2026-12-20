@@ -7,14 +7,18 @@ import { KeyRound } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { profilePasswordSchema } from "../../model/profile";
 import { changeProfilePassword } from "../../server/profile.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { validatePassword } from "../ui/field";
 import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { Panel } from "../ui/panel";
 import { TextField } from "../ui/text-field";
 
-export function ProfilePasswordForm() {
+export function ProfilePasswordForm({
+	subgrid = false,
+}: {
+	subgrid?: boolean;
+}) {
 	const router = useRouter();
 	const formRef = useRef<HTMLFormElement>(null);
 	const changePassword = useServerFn(changeProfilePassword);
@@ -41,13 +45,14 @@ export function ProfilePasswordForm() {
 	}
 	return (
 		<Panel
+			subgrid={subgrid}
 			title={m.password()}
 			description={m.studio_password_help()}
 			icon={KeyRound}
 		>
 			<Form
 				ref={formRef}
-				className="grid gap-4"
+				className="grid gap-5"
 				onSubmit={submitPassword}
 				onChange={() => {
 					setValidation("");
@@ -85,14 +90,17 @@ export function ProfilePasswordForm() {
 						{m.studio_change_password()}
 					</Button>
 				</FormFooter>
-				<Alert tone={validation || password.isError ? "error" : "success"}>
+				<InlineFeedback
+					tone={validation || password.isError ? "danger" : "success"}
+					reserve="block"
+				>
 					{validation ||
 						(password.isError
 							? m.error_generic()
 							: password.isSuccess
 								? m.studio_password_saved()
 								: null)}
-				</Alert>
+				</InlineFeedback>
 			</Form>
 		</Panel>
 	);

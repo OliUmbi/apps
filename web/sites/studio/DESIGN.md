@@ -18,13 +18,70 @@ the structure; raised surfaces exist only for overlays and standalone pieces.
 | **One Signal element per view** | `primary` buttons use Signal (`--accent`, `--accent-fg`). Save/Create is the Signal action in editors and dialogs; upload in the media library is the Signal action of that view; the sign-in submit owns Signal on login. Navigation active state, switches, unread dots, counts and role switches are neutral inversion, never Signal. |
 | **Monochrome first** | Status hues appear only on real outcomes with geometric glyph + mono label + text (`Alert`: square error, circle success; `Badge`). Status colors are never decorative and never color alone. |
 | **Typography** | Interface voice: Geist + Geist Mono. Labels are mono uppercase, tracked, `--text-xs`/`--text-2xs`, ≤ 3 words. Body copy is 16px with `--leading-body` and capped at `--layout-measure` (38rem), never `ch`. Headings use tight display/heading tracking; serif stays out of product chrome. |
-| **Grid & space** | The shell uses a fixed 16rem rail (desktop) and a fluid content column capped at 90rem. Forms are one field column plus a sticky action rail; lists and tables sit on the base canvas with hairline rows rather than cards. Spacing is on the 4px rhythm with a major section rhythm of 1.5rem/2rem inside workspaces. |
-| **Shape & depth** | `--radius-none` for callouts, structural rows, markers and status blocks; `--radius-sm` (4px) for controls; `--radius-md` (8px) for standalone tiles, menus, dialogs and upload panels. No shadows, no glow, no glass; overlays lift with `--surface-raised`, `--line-strong` and `--scrim`. |
+| **Grid & space** | The shell uses a fixed 16rem rail (desktop) and a fluid content column capped at 90rem; the top bar shares the same max width and gutter as `main`. Forms are one field column (`max-w-3xl`) plus a sticky 16rem action rail; lists and tables align to the page edge with 16px column gutters and hairline rows rather than cards. Every top-level view uses `PageStack` (24px rhythm); see the layout system below. |
+| **Shape & depth** | `--radius-none` for callouts, structural rows, markers and status blocks; `--radius-sm` (4px) for controls; `--radius-md` (8px) for standalone tiles and every floating overlay. No shadows, no glow, no glass; dialogs, menus, selects, popovers and tooltips share one raised surface (`--surface-raised`, 1px `--line-strong`, 8px corners) over `--scrim`. |
 | **Motion** | Tokens only (90/140/220/320/480ms), `--ease-out`. Content is visible at frame 0; no load or route animations. Hover/press are instant color/inversion steps with `translateY(1px)` and `--opacity-active`; overlays enter with the documented **Block reveal** (`overlay-reveal`), callouts with **Wipe reveal** (`status-reveal`). Reduced motion makes all motion instant. |
-| **Controls & boundaries** | Every control is at least 44px (`min-h-11` / `size-11`), boundaries use opaque `--line-control` (≥ 3:1 on all surfaces), icon-only buttons carry `aria-label` + Base UI tooltip, focus-visible uses a 2px outline offset 2px. Disabled Signal buttons demote to readable neutral state (`--surface`, `--line-control`, `--fg-muted`, full opacity). |
+| **Controls & boundaries** | Every control has a 44px target (`min-h-11` / `size-11`); the switch's visible track is compact (36×20, 14px square thumb, 4px corners) inside its 44×44 hit area. Boundaries use opaque `--line-control` (≥ 3:1 on all surfaces), icon-only buttons carry `aria-label` + Base UI tooltip, focus-visible uses a 2px outline offset 2px (hugging the switch track). Disabled Signal buttons demote to readable neutral state (`--surface`, `--line-control`, `--fg-muted`, full opacity). |
 | **Atmosphere** | One Signal-built field, static, only at threshold moments: the login scenery panel and the contained site-overview cover. Content over it is a short display statement and solid ink chips; controls sit on solid `--bg` panels, never on the field. |
 | **Voice & language** | Chrome is German throughout (`<html lang="de">`; the copy is Swiss German, sentence case, no exclamation marks). Labels are mono tokens, explanations are sentences. Errors say what happened and what to do next; loading is present participle + ellipsis; buttons are verb + object. |
 | **Images** | Images are the content; thumbnails are contained in an aspect frame with `--line` hairline. The canonical alt text is visible and editable wherever an image is uploaded, picked or listed. |
+
+### Layout system — one grid for shell, rows, forms and overlays
+
+The seams and overlays are governed by shared leaves, not per-view styling:
+
+- **Shell grid.** Fixed 16rem rail (`Sidebar`; the mobile `Drawer` mirrors it at the
+  same width), 4rem top bar. The top bar's inner row and `main` share
+  `max-w-[90rem]`, horizontal gutter 1rem mobile / 2rem from md, and vertical
+  padding 2rem / 2.5rem — breadcrumb, page headers, rows and tables share one
+  left grid line at every viewport width.
+- **Page rhythm.** Every top-level view is a `PageStack` (`gap-6`, 24px) of
+  `PageHeader` / `RecordHeader` (hairline bottom rule, 20px bottom padding) and
+  blocks. `RecordHeader` back controls are ghost buttons with `-ml-3` so the
+  arrow starts on the page edge. `Panel` starts with a 2px strong rule and 20px
+  top padding; its header ends in a hairline and the body follows 20px below.
+  Paired panels in a two-column row use CSS subgrid (`subgrid`) so both headers
+  and both bodies start on the same row even when one description wraps taller.
+- **Rows & tables.** Content aligns to the page edge: list rows, table cells,
+  empty states, loading skeletons, overview rows and record fields carry no
+  horizontal cell padding; columns are separated by a 16px gutter (`gap-4` /
+  `pr-4`, last column `pr-0`). `ListRow` / `StaticListRow` share one responsive
+  anatomy: on small screens the leading cell and trailing meta share a top row
+  and content spans full width below; on desktop it is a three-column grid
+  (`auto` for marker/avatar/badge, `columns` = fixed 10rem leading column for
+  audit actions and message statuses so every row's main content starts on the
+  same x). `CollectionTable` and traffic tables share `ui/table.tsx`; tables
+  switch to stacked rows below `lg` (1024px).
+- **Forms.** One field column (`max-w-3xl`, 20px stack gap) plus a 16rem sticky
+  action rail on full record editors (`justify-between`, 32px gap); panel forms
+  use `grid gap-5` → `FormFooter` (hairline, right-aligned actions) → reserved
+  feedback block. Labels are mono uppercase; controls are 44px with opaque
+  `--line-control`; hints sit directly under their control and the 20px error
+  slot sits below the hint, so hints never drift toward the next field. Search
+  fields carry no validation rules and omit the empty message slot
+  (`reserveMessage={false}`), capped at `max-w-md`.
+- **Switches.** Visible track 36×20px with a 14×14 square thumb and 4px corners
+  inside a 44×44 hit target; checked is neutral inversion; the focus ring hugs
+  the track. `SwitchField` is either the default row (label + description left,
+  switch right) or `compact` (short channel label + switch, used in fixed 8rem
+  notification-preference columns).
+- **Overlays.** One surface (`ui/overlay.ts`): `--surface-raised`, 1px
+  `--line-strong`, 8px corners, no shadow; scrim behind modals. Modal anatomy is
+  identical in `ConfirmDialog` and `DialogPanel`: header `px-6 py-5` (title +
+  description, optional 44px close), body `px-6 py-5`, footer
+  `border-t px-6 py-4` with right-aligned actions; sizes `sm` 28rem (confirm),
+  `md` 32rem (upload forms), `lg` 48rem (picker), `xl` 64rem; 16px viewport
+  gutter. Menus, selects, popovers and tooltips share the same surface, 6px
+  trigger offset, 8px collision padding, 44px items and 12px container padding
+  (popover) / 4px (menu/select). The mobile drawer mirrors the rail (16rem, base
+  canvas, 64px header).
+- **Typography & actions.** `Title` (sm/md/lg), `Kicker` (xs mono), `Meta` (2xs
+  mono uppercase metadata for table heads, badges, row meta and status labels),
+  `Body` (14px/24px, measure cap); one `Button` base with primary / secondary /
+  ghost / link / danger variants, 44px height, 12px (`sm`) / 16px (`md`)
+  horizontal padding, link flush with zero padding; `IconButton` is 44px square
+  with tooltip; tile actions (`ActionTile`, `FileInput tile`, picker trigger)
+  share the dashed 80px tile.
 
 ## 2. Information architecture & navigation
 
@@ -47,25 +104,44 @@ areas: **site**, **account** (`profile`, `notifications`) and **administration**
     - Groups that have no sections for a site are omitted; the overview is the
       standalone first row.
   - Administration (administrators only): Konten, Versandverlauf, Audit-Protokoll.
-  - Fixed account footer: profile link (shows the account name) and sign-out;
-    the navigation column is the only scrolling part of the rail.
-- **Top bar (right, fixed):** a single 64px context row with a breadcrumb
-  (`site / section`, `Konto / page`, `System / page`) and the notification bell
-  (unread count badge; opens the inbox). No page actions live in the global
-  header.
-- **Mobile (< 75rem):** the rail collapses into a drawer with the same grouped
-  navigation, filter-free and full-height; the top bar keeps the menu trigger,
-  context and bell. At ≤ 22rem the wordmark gives way to the mark.
+  - The navigation column is the only scrolling part of the rail; the active row
+    scrolls into view on route change so deep administration links are never
+    clipped below the fold. The rail has no account footer: account actions live
+    in the top-bar account menu.
+- **Top bar (right, fixed):** a single 64px context row. Left: the breadcrumb
+  trail, derived from the workspace plus the record label the active
+  `RecordHeader` contributes:
+  - `[site] / [section]` for lists and overviews, `[site] / [section] / [record]`
+    for record create/detail, `Konto / [page]` for account pages and
+    `System / [section] / [record]` for administration. Ancestors are real
+    buttons — the site name returns to the site overview, the section returns to
+    its list (clearing the record selection) — and the current item carries
+    `aria-current="page"`. Group roots without a destination (`Konto`, `System`)
+    are plain labels. On small screens the root crumb hides, keeping the parent
+    section and the current record readable.
+  - Right: the notification bell (unread count badge; opens the inbox) and the
+    account menu (monogram + name on ≥ sm, monogram only below sm). The menu
+    holds **Mein Profil** and **Abmelden** (pending label “Abmeldung läuft …”,
+    disabled while signing out). No page actions live in the global header.
+- **Mobile (below md, 48rem):** the rail collapses into a drawer with the same
+  grouped navigation, filter-free and full-height, mirroring the rail width;
+  the top bar keeps the menu trigger, breadcrumb and trailing notification bell
+  plus account menu.
 - **Site overview:** one contained static atmosphere cover (domain chip, site
   monogram, display title), one description line with the public-site link, a
   numbered directory grouped by the same six groups, and the traffic summary.
   The overview is the single index of a site; no second navigation list exists.
 - **Record workspaces:** opening or creating a record replaces the list inside
-  the same section route with a `RecordHeader` — a visible back control, the
-  collection kicker, the actual record label/title (or “Neuer Eintrag”), and an
-  optional aside (status, public-site state). The create action lives only in
-  the list header; record actions live in the form rail. Lists remain reachable
-  through Back and the section navigation.
+  the same section route with a `RecordHeader` — a visible back control naming
+  its destination (“Zurück zu «Aktuelles»”, “Zurück zu «Konten»”), the collection
+  kicker, the actual record label/title (or “Neuer Eintrag”), and an optional
+  aside (status, public-site state). The header registers the record label in
+  the top-bar breadcrumb; nested related collections pass `breadcrumb={false}`
+  so the parent record stays in the trail, and their own back control returns to
+  the related list. The create action lives only in the list header; record
+  actions live in the form rail. Lists remain reachable through Back, the
+  breadcrumb section crumb and the section navigation; a missing/deleted record
+  offers the same named return action.
 - **Administration vs site scope:** account administration, delivery history
   and audit are cross-site and administrator-only; every other screen is scoped
   to the selected site and enforced server-side (`mayManage`).
@@ -126,10 +202,11 @@ Studio treats editing content and its images as the main job:
 - **Library (`Medien → Bilder`).** Page header with the one “Bild hochladen”
   Signal action; alt-text search (server-side, debounced); responsive grid of
   image tiles. Each tile has the preview, an inline alt-text field that saves
-  on blur or Enter with a reserved status line (“Alt-Text gespeichert.”,
+  on blur or Enter with a reserved status block (“Alt-Text gespeichert.”,
   “Alt-Text fehlt.” or the error), a public-visibility switch
-  (`Öffentlich sichtbar`), a quiet public/private caption and a danger delete
-  action. The status line never shifts the grid row.
+  (`Öffentlich sichtbar`) and a danger delete action. Cards stretch to the row
+  height so the delete footers align across the grid; the status block never
+  shifts the row below.
 - **Upload dialog.** Pick a JPEG/PNG, see a local preview, write the alt text in
   the same step and choose visibility (library default private; uploads from a
   content form are public immediately with a hint). The alt text is sent in the
@@ -219,7 +296,7 @@ same transaction as the submission:
 **Profile → Benachrichtigungen** lets the signed-in account (or an
 administrator editing another account) toggle “Im Studio” and “Per E-Mail” per
 available event. Toggles update optimistically, save via an upsert and roll back
-on failure; a reserved Alert line announces success or error. Changing roles
+on failure; a reserved feedback block announces success or error. Changing roles
 invalidates the preferences query so events appear/disappear immediately.
 
 **Inbox.** The bell in the top bar polls every 60s, on window focus and after
@@ -238,11 +315,12 @@ focus returns to the content area on route change.
 | Surface | Reserved space | Longest state verified |
 | --- | --- | --- |
 | Login failure | Explicit `min-h-[7rem]` (112px) slot around the error Alert | Error copy wraps to 100.4px at 320/390/1440; inputs, heading, submit and form height have 0px movement. |
-| Form fields | `.field-error` slot in `FieldMessage` (`min-h-5` = 20px) always present; `InlineFeedback` line (`min-h-5`) reserved for status | Inline alt-text save status, password policy, required/email bounds. |
+| Form fields | `FieldMessage` places the hint directly under the control and reserves the `.field-error` line (`min-h-5` = 20px) below it; search fields omit the slot | Inline alt-text save status, password policy, required/email bounds. |
 | Form-level Alerts | `Alert` reserves `min-h-15` (60px) even while empty; callers with wrapped/action feedback add a measured slot (content rail 8.5rem, login 7rem) | Error + retry, save confirmation, conflict + reload. |
+| Inline feedback | `InlineFeedback` reserves one line (20px), two lines (`block`, 32px) or three lines (`tall`, 48px) with the glyph rendered only when text exists; used in panel forms, alt-text editors, image cards and confirm dialogs | Profile save error (0px shift at 320/390/1440), confirm delete error (0px shift at 320/390/1440), upload dialog error (0px shift, body scrolls internally) |
 | Focused records | Loading/error/missing workspace states replace only the body below the `RecordHeader`; the header geometry stays fixed | Record load, retry, missing record. |
-| Lists | `LoadingState` uses fixed-height skeleton rows; search/filter and empty/error feedback reserve their region | Search results/no results, refetch errors. |
-| Switches & inline status | Switch tracks/thumb keep fixed 44px footprint and only transform the thumb; status lines keep their height while empty | Notification preference toggles, visibility switches, alt-text status. |
+| Lists | `LoadingState` uses fixed-height skeleton rows; search/filter and empty/error feedback replace the list branch or appear after the list; mutation errors never sit in a permanently reserved page row | Search results/no results, refetch errors. |
+| Switches & inline status | The switch target stays 44×44 while the visible track/thumb (36×20, 14px thumb) only translate the thumb; label/description rows keep a 44px floor; status lines keep their height while empty | Notification preference toggles, visibility switches, alt-text status. |
 
 Practical rules: measure the region in its default, invalid and longest-content
 states at 320, 390 and 1440px; if anything moves, either reserve more or shorten
@@ -300,13 +378,29 @@ does not motivate changing primitives.
   public metadata deduplication, authorization endpoint coverage).
 - Playwright (headless Chromium, local stack with PostgreSQL + identity +
   assets + Studio): login copy and 0px layout shift at 320/390/1440; axe
-  WCAG 2.0/2.1/2.2 A/AA **0 violations** on login, site overview, images
-  library, profile and notifications; image upload with alt → inline alt edit →
+  WCAG 2.0/2.1/2.2 A/AA **0 violations** on login, site overview, audit,
+  accounts, images library, article create, notifications, profile, messages
+  and account editor; audit row cells share identical x positions across rows
+  (288 / 464 / trailing 1296) on desktop and a two-row meta/content grid on
+  mobile; picker/upload dialogs align title, body input, close and footer
+  buttons to the same 24px inset; image upload with alt → inline alt edit →
   visibility toggle → server search/no-results → content form picker → inline
   alt editor → discard guard; notification inbox badge → open → deep link to
   inquiry detail → read_at persisted; account create with German required and
   password-policy validation → role grant → notification events appear → delete;
-  0px horizontal overflow at 320/390/768/1440.
+  confirm, upload and panel-form errors move nothing at 320/390/1440; the
+  switch keeps a 44×44 target around a 36×20 track and 14×14 thumb with the
+  focus ring on the track; 0px horizontal overflow at 320/390/768/1440.
+- Navigation & breadcrumb pass: the top-bar trail renders the full hierarchy
+  with clickable ancestors (`Zelglihof / Aktuelles / Neuer Eintrag`,
+  `System / Konten / admin`, `System / Versandverlauf / Neue Spenden-Zusage`);
+  clicking the section crumb returns to the list with record state cleared,
+  clicking the site returns to the overview, and the root crumb hides below sm
+  while parent and current remain readable; record back controls name their
+  destination (`Zurück zu «Aktuelles»`, `Zurück zu «Konten»`); the account menu
+  (Mein Profil, Abmelden with pending label) sits next to the notification bell
+  and sign-out returns to the login form; the active rail row scrolls into view
+  instead of clipping under the fold. 0px overflow at 320/390 on the top bar.
 
 ## 7. `oliumbi.ch` root page
 

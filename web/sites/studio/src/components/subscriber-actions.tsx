@@ -8,13 +8,17 @@ import { Panel } from "./ui/panel";
 export function SubscriberActions({ subscriber }: { subscriber: Subscriber }) {
 	return (
 		<Panel
-			className="mt-1"
 			icon={MailCheck}
 			title={m.studio_subscriber_change_email_title()}
 			description={m.studio_subscriber_change_email_description()}
 		>
-			<SubscriberEmailForm subscriber={subscriber} />
-			<SubscriberStatusActions key={subscriber.email} subscriber={subscriber} />
+			<div className="grid gap-5">
+				<SubscriberEmailForm subscriber={subscriber} />
+				<SubscriberStatusActions
+					key={subscriber.email}
+					subscriber={subscriber}
+				/>
+			</div>
 		</Panel>
 	);
 }

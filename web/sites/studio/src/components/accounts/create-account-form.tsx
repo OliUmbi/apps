@@ -5,9 +5,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { UserRound } from "lucide-react";
 import { newAccountSchema } from "../../model/accounts";
 import { createAccount } from "../../server/accounts.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
+import { PageStack } from "../ui/page-header";
 import { Panel } from "../ui/panel";
 import { RecordHeader } from "../ui/record-header";
 import { TextField, validatePassword } from "../ui/text-field";
@@ -27,9 +28,9 @@ export function CreateAccountForm({
 		onSuccess: () => cache.invalidateQueries({ queryKey: ["accounts"] }),
 	});
 	return (
-		<div className="grid w-full gap-6">
+		<PageStack>
 			<RecordHeader
-				backLabel={m.studio_back_to_accounts()}
+				backLabel={m.studio_back_to_target({ target: m.studio_accounts() })}
 				onBack={onClose}
 				kicker={m.studio_account_workspace()}
 				title={m.studio_create_account()}
@@ -38,7 +39,7 @@ export function CreateAccountForm({
 			<div className="max-w-2xl">
 				<Panel title={m.studio_profile_details()} icon={UserRound}>
 					<Form
-						className="grid gap-4"
+						className="grid gap-5"
 						onChange={() => {
 							if (creation.isSuccess || creation.isError) creation.reset();
 						}}
@@ -89,10 +90,12 @@ export function CreateAccountForm({
 								{creation.isPending ? m.studio_creating() : m.create()}
 							</Button>
 						</FormFooter>
-						<Alert>{creation.isError ? m.error_generic() : null}</Alert>
+						<InlineFeedback tone="danger" reserve="block">
+							{creation.isError ? m.error_generic() : null}
+						</InlineFeedback>
 					</Form>
 				</Panel>
 			</div>
-		</div>
+		</PageStack>
 	);
 }

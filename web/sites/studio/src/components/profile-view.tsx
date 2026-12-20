@@ -8,13 +8,13 @@ import { ProfilePasswordForm } from "./profile/profile-password-form";
 import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { LoadingState } from "./ui/loading";
-import { PageHeader } from "./ui/page-header";
+import { PageHeader, PageStack } from "./ui/page-header";
 
 export function ProfileView() {
 	const get = useServerFn(getProfile);
 	const profile = useQuery({ queryKey: ["profile"], queryFn: () => get() });
 	return (
-		<div className="grid gap-6 w-full">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_personal_workspace()}
 				title={m.studio_my_profile()}
@@ -30,17 +30,18 @@ export function ProfileView() {
 				</Alert>
 			) : null}
 			{profile.data ? (
-				<div className="grid gap-6">
-					<div className="grid grid-cols-2 items-start gap-6 max-md:grid-cols-1">
+				<>
+					<div className="grid gap-x-6 gap-y-6 max-md:grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr]">
 						<ProfileDetailsForm
 							key={profile.data.account.id}
 							account={profile.data.account}
+							subgrid
 						/>
-						<ProfilePasswordForm />
+						<ProfilePasswordForm subgrid />
 					</div>
 					<NotificationPreferences accountId={profile.data.account.id} />
-				</div>
+				</>
 			) : null}
-		</div>
+		</PageStack>
 	);
 }

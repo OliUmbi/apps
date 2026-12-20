@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
+import { tileClass } from "./action-tile";
+import { controlClass } from "./field";
 
 /*
  * File picker. The real input is hidden but still focusable, and the label
  * carries the focus ring so keyboard users see where they are.
  *
- * `field` is the full-width row used by upload forms; `tile` is the large peer
- * of a picker action.
+ * `field` is the full-width row used by upload forms and reuses the shared
+ * control shape; `tile` shares the dashed tile geometry with ActionTile.
  */
 
 export function FileInput({
@@ -28,16 +30,13 @@ export function FileInput({
 	const className =
 		variant === "tile"
 			? [
-					"grid min-h-20 cursor-pointer content-center gap-0.5 rounded-md px-4 py-3 text-left",
-					"border border-dashed border-line-control bg-transparent transition-colors",
-					"hover:border-fg-muted hover:bg-surface",
-					"focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
+					tileClass,
+					"cursor-pointer",
 					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ")
 			: [
-					"flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm",
-					"border border-line-control bg-bg px-3 py-2 text-sm text-fg",
-					"transition-colors hover:border-fg-muted",
+					controlClass,
+					"flex cursor-pointer items-center justify-between gap-3",
 					"focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
 					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ");
@@ -50,7 +49,9 @@ export function FileInput({
 						{icon}
 						{label}
 					</span>
-					{hint ? <span className="text-xs text-fg-muted">{hint}</span> : null}
+					{hint ? (
+						<span className="text-xs leading-5 text-fg-muted">{hint}</span>
+					) : null}
 				</>
 			) : (
 				<span className="grid min-w-0 gap-0.5">

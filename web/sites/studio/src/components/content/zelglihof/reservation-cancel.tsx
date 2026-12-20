@@ -3,9 +3,9 @@ import type { ProductReservation } from "@oliumbi/zelglihof-data/content/product
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { cancelProductReservation } from "../../../server/content/zelglihof/product-reservation.functions";
-import { Alert } from "../../ui/alert";
 import { Button } from "../../ui/button";
 import { ConfirmDialog } from "../../ui/dialog";
+import { InlineFeedback } from "../../ui/inline-feedback";
 
 // Cancellation is an explicit, irreversible transition: it is the only action
 // that may release reserved stock, and the service performs it exactly once.
@@ -58,9 +58,9 @@ export function ReservationCancel({
 				title={m.studio_reservation_cancel_confirmation_title()}
 				description={m.studio_reservation_cancel_confirmation_description()}
 				feedback={
-					<Alert tone="error">
+					<InlineFeedback tone="danger" reserve="block">
 						{mutation.isError ? m.studio_reservation_cancel_error() : null}
-					</Alert>
+					</InlineFeedback>
 				}
 				actions={
 					<>

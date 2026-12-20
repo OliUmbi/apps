@@ -1,10 +1,18 @@
 import { Select } from "@base-ui/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { controlClass } from "./field";
+import {
+	overlayCollisionPadding,
+	overlayItemClass,
+	overlayOffset,
+	overlayPopupClass,
+	overlayPositionerClass,
+} from "./overlay";
 
 /*
  * The only dropdown-with-selection. Its trigger reuses the text control shape
- * so an editable row looks the same whichever control fills it.
+ * so an editable row looks the same whichever control fills it; the popup
+ * shares the overlay surface, item height and trigger offset with menus.
  *
  * `label` is the text the trigger shows when this item is chosen; `prefix` is
  * optional decoration such as a thumbnail.
@@ -38,8 +46,14 @@ export function SelectValue(props: ComponentProps<typeof Select.Value>) {
 export function SelectPanel({ children }: { children: ReactNode }) {
 	return (
 		<Select.Portal>
-			<Select.Positioner className="z-[var(--z-modal)]" sideOffset={6}>
-				<Select.Popup className="overlay-reveal max-h-80 min-w-60 overflow-y-auto rounded-md border border-line-strong bg-surface-raised p-1 text-fg">
+			<Select.Positioner
+				className={overlayPositionerClass}
+				sideOffset={overlayOffset}
+				collisionPadding={overlayCollisionPadding}
+			>
+				<Select.Popup
+					className={`${overlayPopupClass} max-h-80 w-[var(--anchor-width)] min-w-60 overflow-y-auto p-1`}
+				>
 					{children}
 				</Select.Popup>
 			</Select.Positioner>
@@ -61,10 +75,7 @@ export function SelectItem({
 	prefix?: ReactNode;
 }) {
 	return (
-		<Select.Item
-			className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 py-2 text-sm text-fg data-highlighted:bg-fg data-highlighted:text-bg"
-			{...props}
-		>
+		<Select.Item className={overlayItemClass} {...props}>
 			{prefix}
 			<Select.ItemText>{label}</Select.ItemText>
 		</Select.Item>

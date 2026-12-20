@@ -18,14 +18,18 @@ export function AttemptRow({
 	error?: ReactNode;
 }) {
 	return (
-		<li className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 bg-bg px-6 py-5">
+		<li className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 bg-bg py-4">
 			<span className="font-mono text-sm tabular-nums text-fg-muted">
 				{index}
 			</span>
 			<div>
-				<strong className="text-sm font-semibold text-fg">{outcome}</strong>
+				<strong className="text-base font-semibold tracking-title text-fg">
+					{outcome}
+				</strong>
 				{timestamp ? (
-					<p className="mt-1 font-mono text-xs text-fg-muted">{timestamp}</p>
+					<p className="mt-1 font-mono text-xs leading-5 text-fg-muted">
+						{timestamp}
+					</p>
 				) : null}
 				{error ? (
 					<pre className="mt-3 overflow-auto whitespace-pre-wrap border-l-2 border-danger bg-danger-subtle px-3 py-2.5 font-mono text-xs text-danger">

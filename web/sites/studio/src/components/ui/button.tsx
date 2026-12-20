@@ -6,7 +6,8 @@ import { TooltipContent } from "./tooltip";
 /*
  * The only button in the app. Variants follow design.oliumbi: Signal is the
  * single primary action per view, Default (secondary) inverts on hover, Ghost
- * is quiet, and Danger is a destructive Default button in danger color.
+ * is quiet, Link is an inline text action without horizontal padding, and
+ * Danger is a destructive Default button in danger color.
  */
 
 const variants = {
@@ -16,15 +17,41 @@ const variants = {
 		"border-line-control bg-transparent text-fg enabled:hover:border-fg enabled:hover:bg-fg enabled:hover:text-bg disabled:opacity-40",
 	ghost:
 		"border-transparent bg-transparent text-fg-muted enabled:hover:bg-bg-subtle enabled:hover:text-fg disabled:opacity-40",
-	link: "border-transparent bg-transparent px-0 text-accent-text enabled:hover:underline disabled:opacity-40",
+	link: "border-transparent bg-transparent text-accent-text enabled:hover:underline disabled:opacity-40",
 	danger:
 		"border-danger bg-transparent text-danger enabled:hover:bg-danger-subtle disabled:opacity-40",
 } as const;
 
+/* Both sizes keep the 44px control height; they differ only in horizontal
+ * density. `link` never takes horizontal padding so it can sit flush with
+ * text or a cell edge. */
 const sizes = {
-	sm: "min-h-11 px-3 text-sm",
-	md: "min-h-11 px-5 text-sm",
+	sm: "min-h-11 px-3",
+	md: "min-h-11 px-4",
 } as const;
+
+const base = [
+	"inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border text-sm font-medium",
+	"[transition:color,background-color,border-color_var(--duration-fast)_var(--ease-out)]",
+	"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active) disabled:cursor-not-allowed",
+].join(" ");
+
+export function buttonClassName({
+	variant = "secondary",
+	size = "md",
+	className,
+}: {
+	variant?: keyof typeof variants;
+	size?: keyof typeof sizes;
+	className?: string;
+} = {}) {
+	return [
+		base,
+		variants[variant],
+		variant === "link" ? "min-h-11 px-0" : sizes[size],
+		className ?? "",
+	].join(" ");
+}
 
 export function Button({
 	variant = "secondary",
@@ -37,14 +64,12 @@ export function Button({
 }) {
 	return (
 		<BaseButton
-			className={[
-				"inline-flex shrink-0 items-center justify-center gap-2 rounded-sm border font-medium",
-				"[transition:color,background-color,border-color_var(--duration-fast)_var(--ease-out)]",
-				"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active) disabled:cursor-not-allowed",
-				variants[variant],
-				sizes[size],
-				className ?? "",
-			].join(" ")}
+			className={
+				typeof className === "function"
+					? (state) =>
+							buttonClassName({ variant, size, className: className(state) })
+					: buttonClassName({ variant, size, className })
+			}
 			{...props}
 		/>
 	);

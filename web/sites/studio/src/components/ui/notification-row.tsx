@@ -1,6 +1,7 @@
 import { m } from "@oliumbi/i18n/messages";
 import type { ReactNode } from "react";
 import { ListMeta, ListRow } from "./list";
+import { Title } from "./text";
 
 /*
  * One inbox entry: an unread square marker that is always present (filled or
@@ -24,11 +25,12 @@ export function NotificationRow({
 }) {
 	return (
 		<ListRow
+			align="start"
 			leading={
 				<span
 					aria-hidden="true"
 					className={[
-						"mt-1.5 block size-2.5 shrink-0 rounded-none border",
+						"mt-1 block size-2.5 shrink-0 rounded-none border",
 						unread ? "border-fg bg-fg" : "border-line-control bg-transparent",
 					].join(" ")}
 				/>
@@ -37,18 +39,11 @@ export function NotificationRow({
 			onClick={onOpen}
 			aria-label={`${unread ? `${m.studio_notifications_unread()}: ` : ""}${title}`}
 		>
-			<span className="grid gap-1">
-				<span
-					className={[
-						"text-sm tracking-title text-fg",
-						unread ? "font-semibold" : "font-medium",
-					].join(" ")}
-				>
-					{title}
-				</span>
-				<span className="line-clamp-2 max-w-measure text-sm leading-6 text-fg-muted">
-					{body}
-				</span>
+			<Title as="span" size="sm">
+				{unread ? title : <span className="font-medium">{title}</span>}
+			</Title>
+			<span className="line-clamp-2 max-w-measure text-sm leading-6 text-fg-muted">
+				{body}
 			</span>
 		</ListRow>
 	);

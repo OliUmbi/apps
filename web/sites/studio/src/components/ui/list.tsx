@@ -1,10 +1,19 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
+import { Meta } from "./text";
 
 /*
- * List chrome shared by the account, message and attempt lists. Rows sit on
- * the base canvas in a hairline-separated stack: a top/bottom frame around
- * square rows, not a card. Row heights are floors, not fixes, and only colours
- * change on hover or state, so nothing in the stack ever moves.
+ * List chrome shared by the account, message, audit, notification and attempt
+ * lists. Rows sit on the base canvas in a hairline-separated stack: a
+ * top/bottom frame around square rows, not a card. Row content aligns with the
+ * page edge (no horizontal inset) so lists, tables and page headers share one
+ * vertical grid line.
+ *
+ * Responsive anatomy: on small screens the leading and trailing cells share
+ * a top meta row and the content spans the full width below it, so titles
+ * never shift between rows. On desktop the row is a three-column grid:
+ * `auto` sizes the leading cell to its content (marker, avatar, badge);
+ * `columns` fixes the leading cell to 10rem (action labels, status badges) so
+ * every row starts its main content on the same line.
  */
 
 export function ListShell({
@@ -21,11 +30,30 @@ export function ListShell({
 	);
 }
 
-const rowClasses = {
-	trailing:
-		"grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 bg-bg px-4 py-4 text-left transition-colors enabled:hover:bg-surface max-md:grid-cols-[auto_minmax(0,1fr)]",
-	bare: "grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-bg px-4 py-4 text-left transition-colors enabled:hover:bg-surface",
-} as const;
+type RowLayout = "auto" | "columns";
+type RowAlign = "center" | "start";
+
+function rowClass(layout: RowLayout, align: RowAlign, interactive: boolean) {
+	return [
+		"grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 bg-bg py-4 text-left",
+		interactive ? "transition-colors enabled:hover:bg-surface" : "",
+		layout === "columns"
+			? "items-center md:grid-cols-[10rem_minmax(0,1fr)_auto] md:items-baseline md:gap-y-0"
+			: `items-center md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-y-0 ${align === "start" ? "md:items-start" : "md:items-center"}`,
+	].join(" ");
+}
+
+function leadingClass() {
+	return "col-start-1 row-start-1 min-w-0 md:col-start-1 md:row-start-1";
+}
+
+function trailingClass() {
+	return "col-start-2 row-start-1 flex items-center justify-end gap-3 justify-self-end md:col-start-3 md:row-start-1";
+}
+
+function contentClass() {
+	return "col-span-2 col-start-1 row-start-2 grid min-w-0 gap-1 md:col-span-1 md:col-start-2 md:row-start-1";
+}
 
 function RowContent({
 	leading,
@@ -38,13 +66,9 @@ function RowContent({
 }) {
 	return (
 		<>
-			{leading}
-			<div className="grid min-w-0 gap-1">{children}</div>
-			{trailing ? (
-				<div className="flex items-center gap-4 max-md:col-start-2 max-md:justify-self-start">
-					{trailing}
-				</div>
-			) : null}
+			<div className={leadingClass()}>{leading}</div>
+			<div className={contentClass()}>{children}</div>
+			{trailing ? <div className={trailingClass()}>{trailing}</div> : null}
 		</>
 	);
 }
@@ -52,17 +76,22 @@ function RowContent({
 export function ListRow({
 	leading,
 	trailing,
+	layout = "auto",
+	align = "center",
 	children,
+	className,
 	...props
 }: ComponentProps<"button"> & {
 	leading: ReactNode;
 	trailing?: ReactNode;
+	layout?: RowLayout;
+	align?: RowAlign;
 	children: ReactNode;
 }) {
 	return (
 		<button
 			type="button"
-			className={`min-h-11 ${trailing ? rowClasses.trailing : rowClasses.bare}`}
+			className={[rowClass(layout, align, true), className ?? ""].join(" ")}
 			{...props}
 		>
 			<RowContent leading={leading} trailing={trailing}>
@@ -72,16 +101,28 @@ export function ListRow({
 	);
 }
 
-export function StaticListRow(props: {
+export function StaticListRow({
+	leading,
+	trailing,
+	layout = "auto",
+	align = "center",
+	className,
+	children,
+}: {
 	leading: ReactNode;
 	trailing?: ReactNode;
+	layout?: RowLayout;
+	align?: RowAlign;
+	className?: string;
 	children: ReactNode;
 }) {
 	return (
 		<div
-			className={`min-h-11 ${props.trailing ? rowClasses.trailing : rowClasses.bare}`}
+			className={[rowClass(layout, align, false), className ?? ""].join(" ")}
 		>
-			<RowContent {...props} />
+			<RowContent leading={leading} trailing={trailing}>
+				{children}
+			</RowContent>
 		</div>
 	);
 }
@@ -98,10 +139,12 @@ export function ListMeta({
 	detail?: ReactNode;
 }) {
 	return (
-		<div className="grid justify-items-end gap-1 font-mono text-2xs uppercase tracking-label text-fg-muted">
-			{children}
+		<div className="grid justify-items-end gap-0.5 text-right">
+			<Meta>{children}</Meta>
 			{detail ? (
-				<span className="normal-case tracking-normal">{detail}</span>
+				<span className="font-mono text-2xs leading-4 text-fg-muted tabular-nums">
+					{detail}
+				</span>
 			) : null}
 		</div>
 	);

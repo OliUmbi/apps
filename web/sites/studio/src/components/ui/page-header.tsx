@@ -1,6 +1,22 @@
 import type { ReactNode } from "react";
 import { Body, Kicker, Title } from "./text";
 
+/* Every top-level screen sits in the same vertical rhythm: 24px between the
+ * page header and its blocks, and between blocks themselves. */
+export function PageStack({
+	children,
+	className,
+}: {
+	children: ReactNode;
+	className?: string;
+}) {
+	return (
+		<div className={["grid w-full min-w-0 gap-6", className ?? ""].join(" ")}>
+			{children}
+		</div>
+	);
+}
+
 export function PageHeader({
 	kicker,
 	title,

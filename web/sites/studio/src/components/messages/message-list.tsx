@@ -18,13 +18,14 @@ export function MessageList({
 			{messages.map((message) => (
 				<ListRow
 					key={message.id}
+					layout="columns"
 					leading={<MessageStatus status={message.status} />}
 					trailing={
 						<>
 							<ListMeta detail={formatTimestamp(message.requestedAt)}>
 								{message.attemptCount} {m.studio_attempts()}
 							</ListMeta>
-							<ArrowRight size={15} aria-hidden="true" />
+							<ArrowRight size={16} aria-hidden="true" />
 						</>
 					}
 					onClick={() => onOpen(message.id)}

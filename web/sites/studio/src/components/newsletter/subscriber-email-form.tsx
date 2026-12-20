@@ -5,8 +5,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { correctSubscriberEmail } from "../../server/newsletter.functions";
 import { correctionFeedback } from "../../server/outcomes";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
+import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { TextField } from "../ui/text-field";
 
 export function SubscriberEmailForm({
@@ -53,38 +54,39 @@ export function SubscriberEmailForm({
 							: m.studio_subscriber_email_changed()
 					: null;
 	return (
-		<>
-			<Form
-				className="grid gap-4"
-				onSubmit={(event) => {
-					event.preventDefault();
-					if (correction.isPending) return;
-					const email = String(new FormData(event.currentTarget).get("email"));
-					correction.mutate(email);
-				}}
-			>
-				<TextField
-					key={subscriber.email}
-					name="email"
-					label={m.email()}
-					type="email"
-					defaultValue={subscriber.email}
+		<Form
+			className="grid gap-5"
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (correction.isPending) return;
+				const email = String(new FormData(event.currentTarget).get("email"));
+				correction.mutate(email);
+			}}
+		>
+			<TextField
+				key={subscriber.email}
+				name="email"
+				label={m.email()}
+				type="email"
+				defaultValue={subscriber.email}
+				disabled={correction.isPending}
+				required
+			/>
+			<FormFooter>
+				<Button
+					type="submit"
+					variant="secondary"
 					disabled={correction.isPending}
-					required
-				/>
-				<div className="flex flex-wrap items-start gap-2">
-					<Button
-						type="submit"
-						variant="secondary"
-						disabled={correction.isPending}
-					>
-						{correction.isPending ? m.saving() : m.save()}
-					</Button>
-				</div>
-			</Form>
-			<Alert tone={feedback === "corrected" ? "success" : "error"}>
+				>
+					{correction.isPending ? m.saving() : m.save()}
+				</Button>
+			</FormFooter>
+			<InlineFeedback
+				tone={feedback === "corrected" ? "success" : "danger"}
+				reserve="block"
+			>
 				{message}
-			</Alert>
-		</>
+			</InlineFeedback>
+		</Form>
 	);
 }

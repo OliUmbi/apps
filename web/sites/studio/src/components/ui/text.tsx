@@ -26,6 +26,28 @@ export function Kicker({ children }: { children: ReactNode }) {
 	);
 }
 
+/* Dense mono metadata — table heads, badges, row meta, status labels. One
+ * scale and tracking for every label that is not a section kicker or field
+ * label, so metadata never drifts per view. */
+export const metaClass =
+	"font-mono text-2xs font-medium uppercase tracking-label";
+
+export function Meta({
+	as: Tag = "span",
+	className,
+	children,
+}: {
+	as?: ElementType;
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<Tag className={[metaClass, "text-fg-muted", className ?? ""].join(" ")}>
+			{children}
+		</Tag>
+	);
+}
+
 export function Body({ children }: { children: ReactNode }) {
 	return (
 		<p className="max-w-measure text-sm leading-6 text-fg-muted">{children}</p>

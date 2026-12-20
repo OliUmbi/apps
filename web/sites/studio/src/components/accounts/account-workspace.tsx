@@ -8,6 +8,7 @@ import { DeleteConfirmation } from "../delete-confirmation";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { LoadingState } from "../ui/loading";
+import { PageStack } from "../ui/page-header";
 import { RecordHeader } from "../ui/record-header";
 
 export function AccountWorkspace({
@@ -56,9 +57,10 @@ export function AccountWorkspace({
 		);
 	}
 	return (
-		<div className="grid w-full gap-6">
+		<PageStack>
 			<RecordHeader
-				backLabel={m.studio_back_to_accounts()}
+				breadcrumb={false}
+				backLabel={m.studio_back_to_target({ target: m.studio_accounts() })}
 				onBack={onClose}
 				kicker={m.studio_account_workspace()}
 				title={m.studio_account_workspace()}
@@ -72,6 +74,6 @@ export function AccountWorkspace({
 					</Button>
 				</Alert>
 			) : null}
-		</div>
+		</PageStack>
 	);
 }

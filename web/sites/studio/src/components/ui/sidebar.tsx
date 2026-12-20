@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 
 /*
  * The navigation rail. Full height on the base canvas, separated from the
- * content by a hairline rather than a shadow or a second surface. Header and
- * footer stay fixed; the middle column scrolls with the global scrollbar.
+ * content by a hairline rather than a shadow or a second surface. Header stays
+ * fixed; the middle column scrolls with the global scrollbar. Account actions
+ * live in the top-bar account menu, not in the rail.
  */
 
 export function Sidebar({ children }: { children: ReactNode }) {
@@ -27,8 +28,4 @@ export function SidebarHeader({
 			{action}
 		</div>
 	);
-}
-
-export function SidebarFooter({ children }: { children: ReactNode }) {
-	return <div className="shrink-0 border-t border-line p-2">{children}</div>;
 }

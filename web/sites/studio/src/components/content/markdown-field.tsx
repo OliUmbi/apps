@@ -16,6 +16,7 @@ import { useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Disclosure } from "../ui/disclosure";
 import { FieldControl, FieldLabel, FieldMessage, FieldRoot } from "../ui/field";
+import { Meta } from "../ui/text";
 import { ToolbarButton, ToolbarRoot } from "../ui/toolbar";
 import {
 	insertLink,
@@ -82,13 +83,14 @@ export function MarkdownField({
 					type="button"
 					variant="ghost"
 					size="sm"
+					className="-mr-3"
 					aria-pressed={preview}
 					onClick={() => setPreview((current) => !current)}
 				>
 					{preview ? (
-						<Pencil size={14} aria-hidden="true" />
+						<Pencil size={16} aria-hidden="true" />
 					) : (
-						<Eye size={14} aria-hidden="true" />
+						<Eye size={16} aria-hidden="true" />
 					)}
 					{preview
 						? m.studio_markdown_preview_hide()
@@ -105,7 +107,7 @@ export function MarkdownField({
 						label={m.studio_markdown_bold()}
 						onClick={() => apply((state) => wrapSelection(state, "*", "fett"))}
 					>
-						<Bold size={15} aria-hidden="true" />
+						<Bold size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_italic()}
@@ -113,43 +115,43 @@ export function MarkdownField({
 							apply((state) => wrapSelection(state, "_", "kursiv"))
 						}
 					>
-						<Italic size={15} aria-hidden="true" />
+						<Italic size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_link()}
 						onClick={() => apply(insertLink)}
 					>
-						<Link2 size={15} aria-hidden="true" />
+						<Link2 size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_heading2()}
 						onClick={() => apply((state) => prefixLines(state, "## "))}
 					>
-						<Heading2 size={15} aria-hidden="true" />
+						<Heading2 size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_heading3()}
 						onClick={() => apply((state) => prefixLines(state, "### "))}
 					>
-						<Heading3 size={15} aria-hidden="true" />
+						<Heading3 size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_list()}
 						onClick={() => apply((state) => prefixLines(state, "- "))}
 					>
-						<List size={15} aria-hidden="true" />
+						<List size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_quote()}
 						onClick={() => apply((state) => prefixLines(state, "> "))}
 					>
-						<Quote size={15} aria-hidden="true" />
+						<Quote size={16} aria-hidden="true" />
 					</ToolbarButton>
 					<ToolbarButton
 						label={m.studio_markdown_code()}
 						onClick={() => apply((state) => wrapSelection(state, "`", "Code"))}
 					>
-						<Code size={15} aria-hidden="true" />
+						<Code size={16} aria-hidden="true" />
 					</ToolbarButton>
 				</ToolbarRoot>
 				<FieldControl
@@ -163,9 +165,7 @@ export function MarkdownField({
 			</div>
 			{preview ? (
 				<div className="grid gap-2">
-					<p className="font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
-						{m.studio_markdown_preview()}
-					</p>
+					<Meta>{m.studio_markdown_preview()}</Meta>
 					<div className="rounded-sm border border-line bg-bg-subtle p-4">
 						{value.trim() ? (
 							<SimpleMarkdown value={value} className="studio-markdown" />

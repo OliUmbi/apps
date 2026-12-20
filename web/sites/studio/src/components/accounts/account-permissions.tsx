@@ -6,7 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { studioRoles } from "../../model/permissions";
 import { setPermission } from "../../server/accounts.functions";
-import { Alert } from "../ui/alert";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { ListShell } from "../ui/list";
 import { Panel } from "../ui/panel";
 import { SwitchField } from "../ui/switch";
@@ -22,9 +22,11 @@ import { Body } from "../ui/text";
 export function AccountPermissions({
 	accountId,
 	permissions,
+	subgrid = false,
 }: {
 	accountId: string;
 	permissions: string[];
+	subgrid?: boolean;
 }) {
 	const cache = useQueryClient();
 	const router = useRouter();
@@ -71,14 +73,15 @@ export function AccountPermissions({
 
 	return (
 		<Panel
+			subgrid={subgrid}
 			title={m.studio_permissions()}
 			description={m.studio_permissions_help()}
 			icon={ShieldCheck}
 		>
-			<div className="grid gap-4">
+			<div className="grid gap-5">
 				<ListShell>
 					{studioRoles.map((role) => (
-						<div key={role.id} className="bg-bg px-4 py-1">
+						<div key={role.id} className="bg-bg py-2">
 							<SwitchField
 								name={role.id}
 								label={role.label()}
@@ -98,7 +101,9 @@ export function AccountPermissions({
 					))}
 				</ListShell>
 				{local.length === 0 ? <Body>{m.studio_roles_empty()}</Body> : null}
-				<Alert>{failed ? m.studio_permissions_save_error() : null}</Alert>
+				<InlineFeedback tone="danger" reserve="block">
+					{failed ? m.studio_permissions_save_error() : null}
+				</InlineFeedback>
 			</div>
 		</Panel>
 	);

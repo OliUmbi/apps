@@ -1,5 +1,6 @@
 import { Toggle } from "@base-ui/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
+import { metaClass } from "./text";
 
 /* Filter chips are Base UI Toggles: controlled `pressed` state, aria-pressed
  * and data-pressed attributes come from the primitive. Selected stays neutral
@@ -33,7 +34,8 @@ export function FilterChip({
 			{...props}
 			pressed={selected}
 			className={[
-				"inline-flex min-h-11 items-center rounded-sm border px-4 py-2 text-left font-mono text-2xs font-medium uppercase tracking-label transition-colors",
+				"inline-flex min-h-11 items-center rounded-sm border px-4 py-2 text-left transition-colors",
+				metaClass,
 				"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active)",
 				tones[tone],
 				selected ? selectedState : states.idle,

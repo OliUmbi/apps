@@ -4,9 +4,9 @@ import { m } from "@oliumbi/i18n/messages";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { requestSubscriberConfirmation } from "../server/newsletter.functions";
-import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { FormFooter } from "./ui/form-footer";
+import { InlineFeedback } from "./ui/inline-feedback";
 import { Panel } from "./ui/panel";
 import { TextField } from "./ui/text-field";
 
@@ -44,18 +44,21 @@ export function SubscriberInvite() {
 					label={m.email()}
 					required
 				/>
-				<Alert tone={mutation.isError ? "error" : "success"}>
-					{mutation.isError
-						? m.error_generic()
-						: mutation.isSuccess
-							? m.sent()
-							: null}
-				</Alert>
 				<FormFooter>
 					<Button type="submit" variant="primary" disabled={mutation.isPending}>
 						{mutation.isPending ? m.loading() : m.studio_subscriber_invite()}
 					</Button>
 				</FormFooter>
+				<InlineFeedback
+					tone={mutation.isError ? "danger" : "success"}
+					reserve="block"
+				>
+					{mutation.isError
+						? m.error_generic()
+						: mutation.isSuccess
+							? m.sent()
+							: null}
+				</InlineFeedback>
 			</Form>
 		</Panel>
 	);

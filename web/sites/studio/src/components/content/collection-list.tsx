@@ -38,13 +38,15 @@ export function CollectionList<Row>({
 		<>
 			{children}
 			{searchable ? (
-				<div className="max-w-measure">
+				<div className="max-w-md">
 					<TextField
 						name="search"
 						label={m.search()}
 						value={search}
-						maxLength={limits.title}
-						onChange={(event) => onSearchChange(event.target.value)}
+						reserveMessage={false}
+						onChange={(event) =>
+							onSearchChange(event.target.value.slice(0, limits.title))
+						}
 					/>
 				</div>
 			) : null}

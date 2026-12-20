@@ -23,7 +23,7 @@ import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { EmptyState } from "./ui/empty-state";
 import { LoadingState } from "./ui/loading";
-import { PageHeader } from "./ui/page-header";
+import { PageHeader, PageStack } from "./ui/page-header";
 import { TextField } from "./ui/text-field";
 
 export function AssetsView({
@@ -82,9 +82,10 @@ export function AssetsView({
 		kind === "images"
 			? m.studio_section_images()
 			: m.studio_section_documents();
+	const failedWithoutData = query.isError && assets.length === 0;
 
 	return (
-		<div className="grid gap-6">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_nav_media()}
 				title={title}
@@ -109,24 +110,21 @@ export function AssetsView({
 						label={m.studio_image_search_label()}
 						placeholder={m.studio_image_search_placeholder()}
 						value={search}
+						reserveMessage={false}
 						onChange={(event) => setSearch(event.target.value)}
 					/>
 				</div>
 			) : null}
-			<Alert>
-				{query.isError ? (
-					<>
-						<span>{m.error_generic()}</span>
-						<Button size="sm" onClick={() => void query.refetch()}>
-							{m.retry()}
-						</Button>
-					</>
-				) : toggle.isError ? (
+			{failedWithoutData ? (
+				<Alert>
 					<span>{m.error_generic()}</span>
-				) : null}
-			</Alert>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
+					</Button>
+				</Alert>
+			) : null}
 			{query.isPending ? <LoadingState rows={3} /> : null}
-			{!query.isPending && !query.isError && assets.length === 0 ? (
+			{!query.isPending && !failedWithoutData && assets.length === 0 ? (
 				term ? (
 					<EmptyState title={m.studio_images_search_empty()} />
 				) : (
@@ -140,8 +138,8 @@ export function AssetsView({
 					/>
 				)
 			) : null}
-			{kind === "images" ? (
-				<div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+			{!query.isPending && assets.length > 0 && kind === "images" ? (
+				<div className="grid items-stretch gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
 					{assets.map((asset) => {
 						const image = asset as AssetImage;
 						return (
@@ -170,8 +168,9 @@ export function AssetsView({
 						);
 					})}
 				</div>
-			) : (
-				<div className="grid">
+			) : null}
+			{!query.isPending && assets.length > 0 && kind === "documents" ? (
+				<div className="grid divide-y divide-line border-y border-line">
 					{assets.map((asset) => {
 						const document = asset as AssetDocument;
 						return (
@@ -200,17 +199,29 @@ export function AssetsView({
 						);
 					})}
 				</div>
-			)}
-			{query.hasNextPage ? (
-				<div>
-					<Button
-						variant="secondary"
-						disabled={query.isFetchingNextPage}
-						onClick={() => void query.fetchNextPage()}
-					>
-						{query.isFetchingNextPage ? m.loading() : m.load_more()}
+			) : null}
+			{query.isError && assets.length > 0 ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
 					</Button>
-				</div>
+				</Alert>
+			) : null}
+			{toggle.isError ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+				</Alert>
+			) : null}
+			{query.hasNextPage ? (
+				<Button
+					variant="secondary"
+					className="w-fit"
+					disabled={query.isFetchingNextPage}
+					onClick={() => void query.fetchNextPage()}
+				>
+					{query.isFetchingNextPage ? m.loading() : m.load_more()}
+				</Button>
 			) : null}
 			{kind === "images" ? (
 				<ImageUploadDialog
@@ -239,6 +250,6 @@ export function AssetsView({
 					onClose={() => setDeleting(null)}
 				/>
 			)}
-		</div>
+		</PageStack>
 	);
 }

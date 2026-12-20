@@ -12,6 +12,7 @@ import {
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { ListShell } from "../ui/list";
 import { LoadingState } from "../ui/loading";
 import { Panel } from "../ui/panel";
@@ -26,9 +27,10 @@ type PreferenceSetting = {
 
 /*
  * Account-bound notification settings: one row per event available to the
- * account through its roles, with independent Studio-inbox and email switches.
- * Toggling writes optimistically and rolls back on failure; the reserved Alert
- * slot at the bottom never shifts the rows when feedback appears.
+ * account through its roles, with independent Studio-inbox and email switches
+ * on two fixed columns so every row lines up. Toggling writes optimistically
+ * and rolls back on failure; the reserved feedback block at the bottom never
+ * shifts the rows when feedback appears.
  */
 export function NotificationPreferences({
 	accountId,
@@ -127,44 +129,52 @@ export function NotificationPreferences({
 											return (
 												<div
 													key={definition.event}
-													className="grid gap-3 bg-bg p-4 lg:grid-cols-[minmax(0,1fr)_12rem_12rem] lg:items-center lg:gap-6"
+													className="grid gap-3 bg-bg py-4 lg:grid-cols-[minmax(0,1fr)_8rem_8rem] lg:items-center lg:gap-x-6 lg:gap-y-0"
 												>
 													<div className="grid gap-1">
-														<span className="text-sm font-medium text-fg">
+														<span className="text-sm font-medium leading-5 text-fg">
 															{definition.label()}
 														</span>
 														<span className="text-xs leading-5 text-fg-muted">
 															{definition.description}
 														</span>
 													</div>
-													<SwitchField
-														name={`${definition.event}:in-app`}
-														label={m.studio_notifications_inbox()}
-														checked={setting.inApp}
-														disabled={mutation.isPending}
-														onChange={(inApp) =>
-															mutation.mutate({
-																accountId,
-																event: definition.event,
-																inApp,
-																email: setting.email,
-															})
-														}
-													/>
-													<SwitchField
-														name={`${definition.event}:email`}
-														label={m.studio_notifications_email()}
-														checked={setting.email}
-														disabled={mutation.isPending}
-														onChange={(email) =>
-															mutation.mutate({
-																accountId,
-																event: definition.event,
-																inApp: setting.inApp,
-																email,
-															})
-														}
-													/>
+													<div className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:contents">
+														<SwitchField
+															compact
+															className="lg:justify-self-center"
+															name={`${definition.event}:in-app`}
+															label={m.studio_notifications_inbox()}
+															ariaLabel={`${definition.label()}: ${m.studio_notifications_inbox()}`}
+															checked={setting.inApp}
+															disabled={mutation.isPending}
+															onChange={(inApp) =>
+																mutation.mutate({
+																	accountId,
+																	event: definition.event,
+																	inApp,
+																	email: setting.email,
+																})
+															}
+														/>
+														<SwitchField
+															compact
+															className="lg:justify-self-center"
+															name={`${definition.event}:email`}
+															label={m.studio_notifications_email()}
+															ariaLabel={`${definition.label()}: ${m.studio_notifications_email()}`}
+															checked={setting.email}
+															disabled={mutation.isPending}
+															onChange={(email) =>
+																mutation.mutate({
+																	accountId,
+																	event: definition.event,
+																	inApp: setting.inApp,
+																	email,
+																})
+															}
+														/>
+													</div>
 												</div>
 											);
 										})}
@@ -174,13 +184,16 @@ export function NotificationPreferences({
 						})}
 					</div>
 				) : null}
-				<Alert tone={mutation.isError ? "error" : "success"}>
+				<InlineFeedback
+					tone={mutation.isError ? "danger" : "success"}
+					reserve="block"
+				>
 					{mutation.isError
 						? m.studio_notifications_error()
 						: mutation.isSuccess
 							? m.studio_notifications_saved()
 							: null}
-				</Alert>
+				</InlineFeedback>
 			</div>
 		</Panel>
 	);

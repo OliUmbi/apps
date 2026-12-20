@@ -6,8 +6,8 @@ import {
 	requestSubscriberConfirmation,
 	unsubscribeSubscriber,
 } from "../../server/newsletter.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
+import { InlineFeedback } from "../ui/inline-feedback";
 
 export function SubscriberStatusActions({
 	subscriber,
@@ -38,8 +38,8 @@ export function SubscriberStatusActions({
 				: m.studio_subscriber_confirmation_requested();
 	}
 	return (
-		<>
-			<div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+		<div className="grid gap-4 border-t border-line pt-5">
+			<div className="flex flex-wrap justify-end gap-2">
 				{subscriber.status === "active" && (
 					<Button
 						variant="secondary"
@@ -59,9 +59,12 @@ export function SubscriberStatusActions({
 					</Button>
 				)}
 			</div>
-			<Alert tone={action.isError ? "error" : "success"}>
+			<InlineFeedback
+				tone={action.isError ? "danger" : "success"}
+				reserve="block"
+			>
 				{action.isError ? m.studio_subscriber_action_error() : success}
-			</Alert>
-		</>
+			</InlineFeedback>
+		</div>
 	);
 }

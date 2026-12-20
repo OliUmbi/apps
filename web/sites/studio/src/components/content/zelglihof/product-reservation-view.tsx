@@ -77,7 +77,7 @@ function productReservationCollection(
 			},
 		],
 		renderActions: (record) => (
-			<div className="grid gap-4">
+			<div className="grid gap-6">
 				<RecordFields>
 					<RecordField label={m.product()}>
 						{record.productId ?? m.studio_deleted()}

@@ -8,14 +8,20 @@ import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { updateAccountSchema } from "../../model/accounts";
 import { updateAccount } from "../../server/accounts.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { Panel } from "../ui/panel";
 import { SwitchField } from "../ui/switch";
 import { TextField } from "../ui/text-field";
 
-export function AccountDetailsForm({ account }: { account: Account }) {
+export function AccountDetailsForm({
+	account,
+	subgrid = false,
+}: {
+	account: Account;
+	subgrid?: boolean;
+}) {
 	const cache = useQueryClient();
 	const router = useRouter();
 	const update = useServerFn(updateAccount);
@@ -39,12 +45,13 @@ export function AccountDetailsForm({ account }: { account: Account }) {
 	});
 	return (
 		<Panel
+			subgrid={subgrid}
 			title={m.studio_profile_details()}
 			description={m.studio_account_identity_help()}
 			icon={UserRound}
 		>
 			<Form
-				className="grid gap-4"
+				className="grid gap-5"
 				onChange={() => {
 					if (save.isSuccess || save.isError) save.reset();
 				}}
@@ -83,13 +90,16 @@ export function AccountDetailsForm({ account }: { account: Account }) {
 						{m.save()}
 					</Button>
 				</FormFooter>
-				<Alert tone={save.isError ? "error" : "success"}>
+				<InlineFeedback
+					tone={save.isError ? "danger" : "success"}
+					reserve="block"
+				>
 					{save.isError
 						? m.error_generic()
 						: save.isSuccess
 							? m.studio_profile_saved()
 							: null}
-				</Alert>
+				</InlineFeedback>
 			</Form>
 		</Panel>
 	);

@@ -6,6 +6,7 @@ import { AccountPermissions } from "./accounts/account-permissions";
 import { NotificationPreferences } from "./notifications/notification-preferences";
 import { Button } from "./ui/button";
 import { DangerZone } from "./ui/danger-zone";
+import { PageStack } from "./ui/page-header";
 import { RecordHeader } from "./ui/record-header";
 
 export function AccountEditor({
@@ -20,23 +21,24 @@ export function AccountEditor({
 	onDelete: () => void;
 }) {
 	return (
-		<div className="grid w-full gap-6">
+		<PageStack>
 			<RecordHeader
-				backLabel={m.studio_back_to_accounts()}
+				backLabel={m.studio_back_to_target({ target: m.studio_accounts() })}
 				onBack={onClose}
 				kicker={m.studio_account_workspace()}
 				title={account.name}
 				description={m.studio_account_settings()}
 			/>
-			<div className="grid grid-cols-2 items-start gap-6 max-md:grid-cols-1">
-				<AccountDetailsForm account={account} />
-				<AccountPermissions accountId={account.id} permissions={permissions} />
-				<NotificationPreferences
+			<div className="grid gap-x-6 gap-y-6 max-md:grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr]">
+				<AccountDetailsForm account={account} subgrid />
+				<AccountPermissions
 					accountId={account.id}
-					className="col-span-full max-md:col-auto"
+					permissions={permissions}
+					subgrid
 				/>
-				<AccountPasswordForm accountId={account.id} />
 			</div>
+			<NotificationPreferences accountId={account.id} />
+			<AccountPasswordForm accountId={account.id} />
 			<DangerZone
 				title={m.delete_record()}
 				description={m.confirm_delete_description()}
@@ -46,6 +48,6 @@ export function AccountEditor({
 					</Button>
 				}
 			/>
-		</div>
+		</PageStack>
 	);
 }

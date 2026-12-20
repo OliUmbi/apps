@@ -64,7 +64,7 @@ export function ImageChoice({
 			>
 				{trimmed || m.studio_image_alt_missing_short()}
 			</span>
-			<span className="truncate font-mono text-2xs text-fg-muted">
+			<span className="truncate font-mono text-2xs leading-4 text-fg-muted">
 				{id.slice(0, 8)}
 			</span>
 		</button>

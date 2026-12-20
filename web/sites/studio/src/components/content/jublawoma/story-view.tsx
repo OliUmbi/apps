@@ -92,7 +92,7 @@ export function StoriesView() {
 				},
 			]}
 			renderRelated={(record) => (
-				<div className="grid gap-4">
+				<div className="grid gap-6">
 					<StoryImagesRelated
 						key={`story_image:${record.id}`}
 						storyId={record.id}

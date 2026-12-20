@@ -1,7 +1,7 @@
 import { m } from "@oliumbi/i18n/messages";
-import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { ConfirmDialog } from "./ui/dialog";
+import { InlineFeedback } from "./ui/inline-feedback";
 
 export function DeleteConfirmation({
 	pending,
@@ -22,7 +22,11 @@ export function DeleteConfirmation({
 			}}
 			title={m.confirm_delete()}
 			description={m.confirm_delete_description()}
-			feedback={<Alert tone="error">{error ? m.error_generic() : null}</Alert>}
+			feedback={
+				<InlineFeedback tone="danger" reserve="block">
+					{error ? m.error_generic() : null}
+				</InlineFeedback>
+			}
 			actions={
 				<>
 					<Button onClick={onClose} disabled={pending}>

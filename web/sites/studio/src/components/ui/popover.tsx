@@ -1,10 +1,17 @@
 import { Popover } from "@base-ui/react/popover";
 import type { ComponentProps, ReactNode } from "react";
 import { controlClass } from "./field";
+import {
+	overlayCollisionPadding,
+	overlayOffset,
+	overlayPopupClass,
+	overlayPositionerClass,
+} from "./overlay";
 
 /*
  * Anchored panel. The trigger reuses the text control shape so a date field is
- * the same height as a text field next to it.
+ * the same height as a text field next to it; the surface uses the shared
+ * overlay geometry and a 12px inner padding.
  */
 
 export function PopoverRoot({
@@ -20,7 +27,7 @@ export function PopoverTrigger({
 }: ComponentProps<typeof Popover.Trigger>) {
 	return (
 		<Popover.Trigger
-			className={`${controlClass} flex items-center gap-2 text-left data-popup-open:border-accent`}
+			className={`${controlClass} flex items-center gap-3 text-left data-popup-open:border-accent`}
 			{...props}
 		>
 			{children}
@@ -31,8 +38,12 @@ export function PopoverTrigger({
 export function PopoverPanel({ children }: { children: ReactNode }) {
 	return (
 		<Popover.Portal>
-			<Popover.Positioner className="z-[var(--z-modal)]" sideOffset={8}>
-				<Popover.Popup className="overlay-reveal overflow-hidden rounded-md border border-line-strong bg-surface-raised">
+			<Popover.Positioner
+				className={overlayPositionerClass}
+				sideOffset={overlayOffset}
+				collisionPadding={overlayCollisionPadding}
+			>
+				<Popover.Popup className={`${overlayPopupClass} p-3`}>
 					{children}
 				</Popover.Popup>
 			</Popover.Positioner>

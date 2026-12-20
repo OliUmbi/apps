@@ -72,7 +72,7 @@ export function Calendar({
 	...props
 }: ComponentProps<typeof DayPicker>) {
 	return (
-		<div className="p-3 text-sm">
+		<div className="text-sm">
 			<DayPicker
 				{...props}
 				components={{ Dropdown: CalendarDropdown, ...components }}

@@ -1,7 +1,7 @@
 import { m } from "@oliumbi/i18n/messages";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { listAccounts } from "../../server/accounts.functions";
 import { Alert } from "../ui/alert";
 import { Badge } from "../ui/badge";
@@ -9,7 +9,7 @@ import { Button } from "../ui/button";
 import { EmptyState } from "../ui/empty-state";
 import { Avatar, ListRow, ListShell } from "../ui/list";
 import { LoadingState } from "../ui/loading";
-import { PageHeader } from "../ui/page-header";
+import { PageHeader, PageStack } from "../ui/page-header";
 import { Body, Title } from "../ui/text";
 
 export function AccountList({
@@ -22,7 +22,7 @@ export function AccountList({
 	const list = useServerFn(listAccounts);
 	const query = useQuery({ queryKey: ["accounts"], queryFn: () => list() });
 	return (
-		<div className="grid gap-6">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_system()}
 				title={m.studio_accounts()}
@@ -57,16 +57,12 @@ export function AccountList({
 							}
 							trailing={
 								<>
-									<Badge tone={account.enabled ? "neutral" : "neutral"}>
+									<Badge>
 										{account.enabled
 											? m.studio_account_enabled()
 											: m.studio_account_disabled()}
 									</Badge>
-									<ArrowUpRight
-										size={18}
-										aria-hidden="true"
-										className="text-fg-muted"
-									/>
+									<ArrowRight size={16} aria-hidden="true" />
 								</>
 							}
 							onClick={() => onOpen(account.id)}
@@ -79,6 +75,6 @@ export function AccountList({
 					))}
 				</ListShell>
 			)}
-		</div>
+		</PageStack>
 	);
 }

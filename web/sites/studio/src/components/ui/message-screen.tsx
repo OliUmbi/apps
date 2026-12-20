@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { metaClass } from "./text";
 
 /*
  * The standalone panel used when a screen has no content to show: not found, a
@@ -22,11 +23,13 @@ export function MessageScreen({
 					{brand}
 				</div>
 				{code ? (
-					<div className="flex items-center gap-2.5 border-b border-line px-6 py-4 font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
+					<div
+						className={`flex items-center gap-2.5 border-b border-line px-6 py-4 text-fg-muted ${metaClass}`}
+					>
 						{code}
 					</div>
 				) : null}
-				<div className="grid gap-4 px-6 py-6">{children}</div>
+				<div className="grid gap-4 p-6">{children}</div>
 			</div>
 		</main>
 	);

@@ -1,14 +1,15 @@
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { useRecordBreadcrumb } from "../breadcrumb";
 import { Button } from "./button";
 import { Body, Kicker, Title } from "./text";
 
 /*
- * The header of a record workspace (create, detail, read-only detail). A
- * visible back control sits above the collection kicker and the record's own
- * title, so the editor always says what is being changed instead of repeating
- * the collection list header. Actions stay in the form rail; this header only
- * orients and provides the exit.
+ * The header of a record workspace (create, detail, read-only detail). It
+ * contributes the record label to the top-bar breadcrumb (unless `breadcrumb`
+ * is false, as in nested related collections) and provides a destination-named
+ * back control aligned to the page edge. Actions stay in the form rail; this
+ * header only orients and provides the exit.
  */
 export function RecordHeader({
 	backLabel,
@@ -17,6 +18,7 @@ export function RecordHeader({
 	title,
 	description,
 	aside,
+	breadcrumb = true,
 }: {
 	backLabel?: string;
 	onBack?: () => void;
@@ -24,11 +26,18 @@ export function RecordHeader({
 	title: string;
 	description?: ReactNode;
 	aside?: ReactNode;
+	breadcrumb?: boolean;
 }) {
+	useRecordBreadcrumb(title, breadcrumb);
 	return (
-		<header className="grid gap-4 border-b border-line pb-5">
+		<header className="grid gap-1 border-b border-line pb-5">
 			{onBack && backLabel ? (
-				<Button variant="ghost" size="sm" className="w-fit" onClick={onBack}>
+				<Button
+					variant="ghost"
+					size="sm"
+					className="-ml-3 w-fit"
+					onClick={onBack}
+				>
 					<ArrowLeft size={16} aria-hidden="true" />
 					{backLabel}
 				</Button>

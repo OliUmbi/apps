@@ -16,7 +16,7 @@ export function DangerZone({
 	actions: ReactNode;
 }) {
 	return (
-		<section className="mt-8 flex flex-wrap items-center justify-between gap-6 border-t border-danger pt-5">
+		<section className="flex flex-wrap items-center justify-between gap-6 border-t border-danger pt-5">
 			<div className="grid gap-1.5">
 				<Title as="h2" size="sm">
 					{title}

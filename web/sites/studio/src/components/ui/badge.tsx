@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { metaClass } from "./text";
 
 /*
  * Quiet metadata marker. Lifecycle states stay mono uppercase text with no
@@ -23,7 +24,7 @@ export function Badge({
 }) {
 	return (
 		<span
-			className={`inline-flex items-center gap-1.5 font-mono text-2xs font-medium uppercase tracking-label ${tones[tone]} ${className ?? ""}`}
+			className={`inline-flex items-center gap-1.5 ${metaClass} ${tones[tone]} ${className ?? ""}`}
 		>
 			{tone === "danger" ? <SquareGlyph /> : null}
 			{tone === "success" ? <CircleGlyph /> : null}

@@ -6,9 +6,9 @@ import { formatTimestamp } from "../model/dates";
 import { getCampaign } from "../server/content/zelglihof/campaign.functions";
 import { sendCampaign } from "../server/newsletter.functions";
 import { campaignSendFeedback } from "../server/outcomes";
-import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { ConfirmDialog } from "./ui/dialog";
+import { InlineFeedback } from "./ui/inline-feedback";
 
 export function CampaignSend({ id }: { id: string }) {
 	const [open, setOpen] = useState(false);
@@ -77,8 +77,8 @@ export function CampaignSend({ id }: { id: string }) {
 					</>
 				}
 				feedback={
-					<>
-						<Alert tone="error">
+					<div className="grid gap-3">
+						<InlineFeedback tone="danger" reserve="block">
 							{feedback === "stale-draft"
 								? m.studio_campaign_send_stale()
 								: feedback === "too-large" &&
@@ -90,7 +90,7 @@ export function CampaignSend({ id }: { id: string }) {
 									: feedback === "failed"
 										? m.studio_campaign_send_error()
 										: null}
-						</Alert>
+						</InlineFeedback>
 						{feedback === "stale-draft" ? (
 							<Button
 								onClick={() => {
@@ -102,7 +102,7 @@ export function CampaignSend({ id }: { id: string }) {
 								{m.studio_campaign_send_reload()}
 							</Button>
 						) : null}
-					</>
+					</div>
 				}
 				actions={
 					<>

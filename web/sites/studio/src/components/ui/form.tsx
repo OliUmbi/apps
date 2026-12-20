@@ -15,7 +15,7 @@ import type { ComponentProps, ReactNode } from "react";
 export function Form({ children, ...props }: ComponentProps<typeof BaseForm>) {
 	return (
 		<BaseForm
-			className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-16"
+			className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8"
 			{...props}
 		>
 			{children}
@@ -33,7 +33,7 @@ export function FormFields({
 	return (
 		<Fieldset.Root
 			disabled={disabled}
-			className="grid w-full min-w-0 flex-1 content-start gap-5 py-2"
+			className="grid w-full min-w-0 max-w-3xl content-start gap-5"
 		>
 			{children}
 		</Fieldset.Root>
@@ -42,7 +42,7 @@ export function FormFields({
 
 export function FormActions({ children }: { children: ReactNode }) {
 	return (
-		<aside className="grid w-full content-start gap-3 lg:sticky lg:top-24 lg:w-64">
+		<aside className="grid w-full shrink-0 content-start gap-3 lg:sticky lg:top-24 lg:w-64">
 			{children}
 		</aside>
 	);

@@ -19,7 +19,7 @@ export function LoadingState({
 				{Array.from({ length: rows }, (_, index) => (
 					<div
 						key={index}
-						className="grid min-h-16 grid-cols-[minmax(0,1fr)_5rem] items-center gap-4 border-b border-line px-4 py-4"
+						className="grid min-h-16 grid-cols-[minmax(0,1fr)_5rem] items-center gap-4 border-b border-line py-4"
 					>
 						<div className="grid gap-2">
 							<span

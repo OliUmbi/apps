@@ -67,6 +67,9 @@ export interface CollectionProps<Row, Input = never>
 	introduction?: ReactNode;
 	className?: string;
 	searchable?: boolean;
+	/* Embedded related collections demote their create action to secondary so
+	 * the record editor keeps the view's single Signal action. */
+	createVariant?: "primary" | "secondary";
 }
 
 /* The adapters own the context around the collection: where the selection
@@ -108,6 +111,7 @@ export function Collection<Row, Input = never>({
 	introduction,
 	className,
 	searchable = true,
+	createVariant = "primary",
 	navigation,
 	search,
 	onSearchChange,
@@ -160,7 +164,7 @@ export function Collection<Row, Input = never>({
 	const label = record ? (recordLabel(record) ?? m.studio_record()) : null;
 	const actions =
 		!inWorkspace && capabilitySet.mode === "creatable" ? (
-			<Button variant="primary" onClick={startCreate}>
+			<Button variant={createVariant} onClick={startCreate}>
 				<Plus size={16} aria-hidden="true" />
 				{m.create()}
 			</Button>
@@ -179,7 +183,7 @@ export function Collection<Row, Input = never>({
 	const ready = !loadingRecord && !recordError && !recordMissing;
 
 	return (
-		<section className={["grid gap-6", className ?? ""].join(" ")}>
+		<section className={["grid min-w-0 gap-6", className ?? ""].join(" ")}>
 			{renderHeader(title, actions, { creating, record, label, editable })}
 			{inWorkspace ? (
 				<>
@@ -197,7 +201,7 @@ export function Collection<Row, Input = never>({
 							title={m.studio_record_missing()}
 							action={
 								<Button variant="secondary" onClick={close}>
-									{m.studio_back_to_collection()}
+									{m.studio_back_to_target({ target: title })}
 								</Button>
 							}
 						/>

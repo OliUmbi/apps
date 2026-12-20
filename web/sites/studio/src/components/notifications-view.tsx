@@ -16,7 +16,7 @@ import { EmptyState } from "./ui/empty-state";
 import { ListShell } from "./ui/list";
 import { LoadingState } from "./ui/loading";
 import { NotificationRow } from "./ui/notification-row";
-import { PageHeader } from "./ui/page-header";
+import { PageHeader, PageStack } from "./ui/page-header";
 
 export function NotificationsView() {
 	const { search, navigate } = useStudioSearch();
@@ -61,7 +61,7 @@ export function NotificationsView() {
 	}
 
 	return (
-		<div className="grid gap-6">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_personal_workspace()}
 				title={m.studio_notifications()}
@@ -78,16 +78,6 @@ export function NotificationsView() {
 					</Button>
 				}
 			/>
-			<Alert>
-				{markAll.isError ? (
-					<>
-						<span>{m.studio_notifications_error()}</span>
-						<Button size="sm" onClick={() => markAll.mutate()}>
-							{m.retry()}
-						</Button>
-					</>
-				) : null}
-			</Alert>
 			{query.isError ? (
 				<Alert>
 					<span>{m.error_generic()}</span>
@@ -117,6 +107,14 @@ export function NotificationsView() {
 					})}
 				</ListShell>
 			)}
-		</div>
+			{markAll.isError ? (
+				<Alert>
+					<span>{m.studio_notifications_error()}</span>
+					<Button size="sm" onClick={() => markAll.mutate()}>
+						{m.retry()}
+					</Button>
+				</Alert>
+			) : null}
+		</PageStack>
 	);
 }

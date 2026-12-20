@@ -109,7 +109,7 @@ export function ProductsView() {
 				</div>
 			)}
 			renderRelated={(record) => (
-				<div className="grid gap-4">
+				<div className="grid gap-6">
 					<ProductVariantsRelated
 						key={`product_variant:${record.id}`}
 						productId={record.id}

@@ -111,12 +111,16 @@ export function stripConstraintProps(input: Record<string, unknown>) {
 
 export function FieldRoot({
 	children,
+	className,
 	...props
 }: ComponentProps<typeof Field.Root>) {
 	return (
 		<Field.Root
-			className="grid content-start items-start gap-2 text-sm"
 			{...props}
+			className={[
+				"grid content-start items-start gap-2 text-sm",
+				className ?? "",
+			].join(" ")}
 		>
 			{children}
 		</Field.Root>
@@ -179,16 +183,27 @@ export function FieldInput({ className, ...all }: ComponentProps<"input">) {
 	);
 }
 
-/* The error slot reserves one line at all times. It is invisible while valid
- * (Field.Error renders nothing), so an error appearing never moves the fields,
- * buttons or sections below. Hints follow underneath and are always laid out. */
-export function FieldMessage({ hint }: { hint?: ReactNode }) {
+/* The hint sits directly under the control so it reads as part of its field;
+ * the error line below it reserves one line at all times and stays invisible
+ * while valid (Field.Error renders nothing), so an error appearing never moves
+ * the fields, buttons or sections below. Search fields pass reserveMessage
+ * false: they carry no validation rules and skip the empty line entirely. */
+export function FieldMessage({
+	hint,
+	reserve = true,
+}: {
+	hint?: ReactNode;
+	reserve?: boolean;
+}) {
+	if (!hint && !reserve) return null;
 	return (
 		<div className="grid gap-1">
-			<div className="min-h-5">
-				<Field.Error className="field-error text-xs leading-4 text-danger" />
-			</div>
 			{hint ? <p className="text-xs leading-4 text-fg-muted">{hint}</p> : null}
+			{reserve ? (
+				<div className="min-h-5">
+					<Field.Error className="field-error text-xs leading-4 text-danger" />
+				</div>
+			) : null}
 		</div>
 	);
 }

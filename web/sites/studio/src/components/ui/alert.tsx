@@ -1,5 +1,6 @@
 import { m } from "@oliumbi/i18n/messages";
 import { Children, type ReactNode } from "react";
+import { metaClass } from "./text";
 
 /*
  * Status callouts follow design.oliumbi: subtler status tint, 2px left rule,
@@ -36,8 +37,8 @@ function SquareGlyph() {
 	return (
 		<svg
 			viewBox="0 0 12 12"
-			width="9"
-			height="9"
+			width="8"
+			height="8"
 			aria-hidden="true"
 			focusable="false"
 		>
@@ -50,8 +51,8 @@ function CircleGlyph() {
 	return (
 		<svg
 			viewBox="0 0 12 12"
-			width="9"
-			height="9"
+			width="8"
+			height="8"
 			aria-hidden="true"
 			focusable="false"
 		>
@@ -82,14 +83,15 @@ export function Alert({
 					className={`status-reveal flex min-h-15 items-start gap-3 border-l-2 px-3 py-2.5 text-sm ${style.box}`}
 				>
 					{style.glyph ? (
-						<span className={`mt-1 shrink-0 ${style.label}`} aria-hidden="true">
+						<span
+							className={`mt-1.5 shrink-0 ${style.label}`}
+							aria-hidden="true"
+						>
 							{style.glyph}
 						</span>
 					) : null}
 					<div className="grid min-w-0 gap-0.5">
-						<span
-							className={`font-mono text-2xs font-medium uppercase tracking-label ${style.label}`}
-						>
+						<span className={`${metaClass} ${style.label}`}>
 							{style.text()}
 						</span>
 						<div className="flex flex-wrap items-center gap-2 text-fg">

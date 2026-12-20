@@ -7,11 +7,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { Upload } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { uploadAsset } from "../../server/assets.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { DialogPanel, DialogRoot } from "../ui/dialog";
 import { FieldRoot } from "../ui/field";
 import { FileInput } from "../ui/file-input";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { MediaPreview } from "../ui/media-preview";
 import { SwitchField } from "../ui/switch";
 import { TextField } from "../ui/text-field";
@@ -98,10 +98,11 @@ export function ImageUploadDialog({
 			}}
 		>
 			<DialogPanel
+				size="md"
 				title={m.studio_image_upload_dialog_title()}
 				description={m.studio_image_upload_dialog_description()}
 				footer={
-					<div className="flex flex-wrap justify-end gap-2">
+					<>
 						<Button
 							type="button"
 							disabled={mutation.isPending}
@@ -119,7 +120,7 @@ export function ImageUploadDialog({
 								? m.studio_image_uploading()
 								: m.studio_image_upload_confirm()}
 						</Button>
-					</div>
+					</>
 				}
 			>
 				<Form
@@ -172,9 +173,9 @@ export function ImageUploadDialog({
 							disabled={mutation.isPending}
 						/>
 					) : null}
-					<Alert tone="error">
+					<InlineFeedback tone="danger" reserve="tall">
 						{mutation.isError ? m.studio_image_upload_error() : null}
-					</Alert>
+					</InlineFeedback>
 				</Form>
 			</DialogPanel>
 		</DialogRoot>

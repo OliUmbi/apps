@@ -27,10 +27,18 @@ Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017 and 0018):
 - The product is deliberately **dark-only** for now: fixed
   `data-theme="dark"`, no theme switch and no light branches. Adding light mode
   later is a deliberate token-block change, not a per-component patch.
-- Controls are 44px with 4px corners; standalone panels, popovers and dialogs
-  are 8px with a strong hairline and no shadows. Signal (`--accent`) marks the
-  single primary action per view; the sidebar active item, switches and unread
-  counts use neutral emphasis.
+- Controls are 44px with 4px corners; standalone panels and every floating
+  overlay (dialogs, menus, selects, popovers, tooltips) are 8px with a strong
+  hairline and no shadows. Signal (`--accent`) marks the single primary action
+  per view; the sidebar active item, switches and unread counts use neutral
+  emphasis.
+- Layout seams come from shared leaves, not per-view styling: the top bar and
+  `main` share one max width and gutter; `PageStack` owns the 24px page rhythm;
+  rows and tables align to the page edge with 16px gutters; paired `Panel`s use
+  subgrid so headers and bodies share rows; switches show a compact 36×20 track
+  inside a 44×44 target; modals share one `px-6` header/body/footer grid and
+  `sm`–`xl` size scale; search fields omit the error slot. The full contract is
+  the layout system in [DESIGN.md](DESIGN.md).
 - The login scenery and the per-site overview cover use the one Signal-built
   atmosphere field (pools, blur, grain, optional 25% grid). Content on the field
   is a short display statement and ink chips only.
@@ -43,14 +51,17 @@ Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017 and 0018):
 
 One fixed rail: the `studio.oliumbi` lockup, the site switcher (only manageable
 sites), the current site's sections grouped as **Inhalte**, **Angebot**,
-**Verein**, **Spenden**, **Kommunikation** and **Medien**, the administration
-group for administrators (Konten, Versandverlauf, Audit-Protokoll), and the
-fixed account/sign-out footer. The top bar carries only the context breadcrumb
-and the notification bell. The site overview opens with a contained atmosphere
-cover and a numbered, grouped index; lists and forms sit on the base canvas with
-hairline rules instead of boxed cards. Opening a record replaces the list with a
-record header (back control + actual record title); creating lives only in the
-list header.
+**Verein**, **Spenden**, **Kommunikation** and **Medien**, and the administration
+group for administrators (Konten, Versandverlauf, Audit-Protokoll); the active
+row scrolls into view. The top bar carries the interactive breadcrumb trail
+(site → section → record, with clickable ancestors and the current item marked
+`aria-current`), the notification bell and the account menu (profile and
+sign-out). Record headers name their destination (“Zurück zu «Aktuelles»”) and
+contribute the record label to the breadcrumb. The site overview opens with a
+contained atmosphere cover and a numbered, grouped index; lists and forms sit on
+the base canvas with hairline rules instead of boxed cards. Opening a record
+replaces the list with a record header (back control + actual record title);
+creating lives only in the list header.
 
 ## Content, images and alt text
 

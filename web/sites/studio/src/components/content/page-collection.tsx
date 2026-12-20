@@ -42,7 +42,7 @@ export function PageCollection<Row, Input = never>(
 				if (state.creating || state.record) {
 					return (
 						<RecordHeader
-							backLabel={m.studio_back_to_collection()}
+							backLabel={m.studio_back_to_target({ target: title })}
 							onBack={() => select({ mode: "list" })}
 							kicker={title}
 							title={

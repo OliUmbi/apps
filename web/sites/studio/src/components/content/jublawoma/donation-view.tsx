@@ -73,7 +73,7 @@ export function DonationsView() {
 				},
 			]}
 			renderRelated={(record) => (
-				<div className="grid gap-4">
+				<div className="grid gap-6">
 					<DonationItemsRelated
 						key={`donation_item:${record.id}`}
 						donationId={record.id}

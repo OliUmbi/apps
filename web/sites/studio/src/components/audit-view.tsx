@@ -16,7 +16,7 @@ import { EmptyState } from "./ui/empty-state";
 import { FilterChip } from "./ui/filter-chip";
 import { ListMeta, ListShell, StaticListRow } from "./ui/list";
 import { LoadingState } from "./ui/loading";
-import { PageHeader } from "./ui/page-header";
+import { PageHeader, PageStack } from "./ui/page-header";
 import { Body, Title } from "./ui/text";
 
 export function AuditView() {
@@ -28,7 +28,7 @@ export function AuditView() {
 	});
 	const events = query.data ?? [];
 	return (
-		<div className="grid gap-6">
+		<PageStack>
 			<PageHeader
 				kicker={m.studio_audit_kicker()}
 				title={m.studio_audit()}
@@ -70,7 +70,12 @@ export function AuditView() {
 					{events.map((event) => (
 						<StaticListRow
 							key={event.id}
-							leading={<Body>{auditActionLabel(event.action)}</Body>}
+							layout="columns"
+							leading={
+								<span className="text-sm leading-5 text-fg-muted">
+									{auditActionLabel(event.action)}
+								</span>
+							}
 							trailing={
 								<ListMeta detail={formatTimestamp(event.createdAt)}>
 									{event.site ?? "—"}
@@ -91,6 +96,6 @@ export function AuditView() {
 					))}
 				</ListShell>
 			)}
-		</div>
+		</PageStack>
 	);
 }

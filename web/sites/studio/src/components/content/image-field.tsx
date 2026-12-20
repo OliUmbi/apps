@@ -8,7 +8,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ImageIcon, Images, Upload } from "lucide-react";
+import { Images, Upload } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	getImageAsset,
@@ -21,7 +21,7 @@ import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { DialogPanel, DialogRoot, DialogTrigger } from "../ui/dialog";
 import { EmptyState } from "../ui/empty-state";
-import { FieldLabel, FieldMessage, FieldRoot } from "../ui/field";
+import { FieldLabel, FieldRoot } from "../ui/field";
 import { ImageChoice } from "../ui/image-choice";
 import { InlineFeedback } from "../ui/inline-feedback";
 import { LoadingState } from "../ui/loading";
@@ -42,6 +42,7 @@ function ImageAltField({ site, imageId }: { site: SiteId; imageId: string }) {
 					label={m.studio_image_alt_label()}
 					hint={query.isError ? m.error_generic() : m.studio_image_alt_hint()}
 					value=""
+					reserveMessage={false}
 					disabled
 				/>
 				<InlineFeedback />
@@ -71,6 +72,7 @@ function ImageAltEditor({
 	const update = useServerFn(updateImageAlt);
 	const [alt, setAlt] = useState(initialAlt);
 	const [dirty, setDirty] = useState(false);
+	const [localError, setLocalError] = useState("");
 	const mutation = useMutation({
 		mutationFn: (value: string) =>
 			update({ data: { site, kind: "images", id: imageId, alt: value } }),
@@ -84,6 +86,10 @@ function ImageAltEditor({
 	const commit = () => {
 		if (!dirty || mutation.isPending) return;
 		const trimmed = alt.trim().replace(/\s+/g, " ");
+		if (trimmed.length > 300) {
+			setLocalError(m.validation_too_long());
+			return;
+		}
 		if (trimmed === initialAlt.trim()) {
 			setAlt(initialAlt);
 			setDirty(false);
@@ -91,27 +97,30 @@ function ImageAltEditor({
 		}
 		mutation.mutate(trimmed);
 	};
-	const status = mutation.isError
-		? { tone: "danger" as const, text: m.studio_image_alt_save_error() }
-		: dirty
-			? { tone: "muted" as const, text: "" }
-			: mutation.isSuccess
-				? { tone: "success" as const, text: m.studio_image_alt_saved() }
-				: !alt.trim()
-					? { tone: "muted" as const, text: m.studio_image_alt_missing() }
-					: { tone: "muted" as const, text: "" };
+	const status = localError
+		? { tone: "danger" as const, text: localError }
+		: mutation.isError
+			? { tone: "danger" as const, text: m.studio_image_alt_save_error() }
+			: dirty
+				? { tone: "muted" as const, text: "" }
+				: mutation.isSuccess
+					? { tone: "success" as const, text: m.studio_image_alt_saved() }
+					: !alt.trim()
+						? { tone: "muted" as const, text: m.studio_image_alt_missing() }
+						: { tone: "muted" as const, text: "" };
 	return (
-		<div className="grid">
+		<div className="grid gap-1">
 			<TextField
 				name="image-alt"
 				label={m.studio_image_alt_label()}
 				hint={m.studio_image_alt_hint()}
 				value={alt}
-				maxLength={300}
+				reserveMessage={false}
 				disabled={mutation.isPending}
 				onChange={(event) => {
 					setAlt(event.target.value);
 					setDirty(true);
+					setLocalError("");
 					if (mutation.isError || mutation.isSuccess) mutation.reset();
 				}}
 				onBlur={commit}
@@ -123,7 +132,9 @@ function ImageAltEditor({
 					}
 				}}
 			/>
-			<InlineFeedback tone={status.tone}>{status.text}</InlineFeedback>
+			<InlineFeedback tone={status.tone} reserve="block">
+				{status.text}
+			</InlineFeedback>
 		</div>
 	);
 }
@@ -211,11 +222,11 @@ export function ImageField({
 	};
 
 	return (
-		<FieldRoot name="imageId">
+		<FieldRoot name="imageId" className="gap-3">
 			<FieldLabel htmlFor={triggerId}>{label}</FieldLabel>
-			<div className="grid gap-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
+			<div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
 				<ImageThumbnail site={site} id={value} placeholder size="lg" />
-				<div className="grid gap-3 sm:grid-cols-2">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<DialogRoot
 						open={open}
 						onOpenChange={(next) => {
@@ -229,26 +240,26 @@ export function ImageField({
 						<DialogTrigger id={triggerId} variant="tile">
 							<span className="flex items-center gap-2 text-sm font-medium text-fg">
 								<Images
-									size={15}
+									size={16}
 									className="text-fg-muted"
 									aria-hidden="true"
 								/>
 								{value ? m.studio_image_change() : m.studio_image_choose()}
 							</span>
-							<span className="text-xs text-fg-muted">
+							<span className="text-xs leading-5 text-fg-muted">
 								{m.studio_image_select_hint()}
 							</span>
 						</DialogTrigger>
 						<DialogPanel
+							size="lg"
 							title={m.studio_image_choose()}
 							description={m.studio_image_choose_description()}
 							bodyRef={bodyRef}
 							footer={
-								<div className="flex items-center justify-end gap-2">
+								<>
 									{nullable ? (
 										<Button
 											type="button"
-											size="sm"
 											variant="secondary"
 											onClick={() => select(null)}
 										>
@@ -257,23 +268,25 @@ export function ImageField({
 									) : null}
 									<Button
 										type="button"
-										size="sm"
 										variant="ghost"
 										onClick={() => setOpen(false)}
 									>
 										{m.close()}
 									</Button>
-								</div>
+								</>
 							}
 						>
 							<div className="grid gap-4">
-								<TextField
-									name="image-search"
-									label={m.studio_image_search_label()}
-									placeholder={m.studio_image_search_placeholder()}
-									value={search}
-									onChange={(event) => setSearch(event.target.value)}
-								/>
+								<div className="max-w-md">
+									<TextField
+										name="image-search"
+										label={m.studio_image_search_label()}
+										placeholder={m.studio_image_search_placeholder()}
+										value={search}
+										reserveMessage={false}
+										onChange={(event) => setSearch(event.target.value)}
+									/>
+								</div>
 								{query.isPending ? <LoadingState rows={2} /> : null}
 								{query.isError ? (
 									<Alert tone="error">
@@ -288,22 +301,15 @@ export function ImageField({
 									</Alert>
 								) : null}
 								{!query.isPending && !query.isError && images.length === 0 ? (
-									term ? (
-										<EmptyState title={m.studio_image_search_empty()} />
-									) : (
-										<div className="grid place-items-center gap-2 py-16 text-center">
-											<ImageIcon
-												size={22}
-												className="text-fg-muted"
-												aria-hidden="true"
-											/>
-											<p className="text-sm text-fg-muted">
-												{m.studio_image_empty()}
-											</p>
-										</div>
-									)
+									<EmptyState
+										title={
+											term
+												? m.studio_image_search_empty()
+												: m.studio_image_empty()
+										}
+									/>
 								) : null}
-								<ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+								<ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
 									{images.map((image) => (
 										<li key={image.id}>
 											<ImageChoice
@@ -318,10 +324,9 @@ export function ImageField({
 								</ul>
 								<div ref={sentinelRef} aria-hidden="true" />
 								{hasNextPage ? (
-									<div className="mt-1 flex justify-center">
+									<div className="flex justify-center">
 										<Button
 											type="button"
-											size="sm"
 											variant="secondary"
 											disabled={isFetchingNextPage}
 											onClick={() => void fetchNextPage()}
@@ -335,7 +340,7 @@ export function ImageField({
 					</DialogRoot>
 					<ActionTile
 						icon={
-							<Upload size={15} className="text-fg-muted" aria-hidden="true" />
+							<Upload size={16} className="text-fg-muted" aria-hidden="true" />
 						}
 						label={m.studio_upload_image_here()}
 						hint={m.studio_image_upload_hint()}
@@ -361,7 +366,9 @@ export function ImageField({
 					});
 				}}
 			/>
-			<FieldMessage hint={m.studio_image_upload_public_hint()} />
+			<p className="text-xs leading-4 text-fg-muted">
+				{m.studio_image_upload_public_hint()}
+			</p>
 		</FieldRoot>
 	);
 }

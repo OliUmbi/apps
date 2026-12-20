@@ -7,13 +7,19 @@ import { useServerFn } from "@tanstack/react-start";
 import { UserRound } from "lucide-react";
 import { profileSchema } from "../../model/profile";
 import { updateProfile } from "../../server/profile.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { Panel } from "../ui/panel";
 import { TextField } from "../ui/text-field";
 
-export function ProfileDetailsForm({ account }: { account: Account }) {
+export function ProfileDetailsForm({
+	account,
+	subgrid = false,
+}: {
+	account: Account;
+	subgrid?: boolean;
+}) {
 	const cache = useQueryClient();
 	const router = useRouter();
 	const update = useServerFn(updateProfile);
@@ -27,12 +33,13 @@ export function ProfileDetailsForm({ account }: { account: Account }) {
 	});
 	return (
 		<Panel
+			subgrid={subgrid}
 			title={m.studio_profile_details()}
 			description={m.studio_profile_details_help()}
 			icon={UserRound}
 		>
 			<Form
-				className="grid gap-4"
+				className="grid gap-5"
 				onChange={() => {
 					if (saving.isSuccess || saving.isError) saving.reset();
 				}}
@@ -63,13 +70,16 @@ export function ProfileDetailsForm({ account }: { account: Account }) {
 						{m.save()}
 					</Button>
 				</FormFooter>
-				<Alert tone={saving.isError ? "error" : "success"}>
+				<InlineFeedback
+					tone={saving.isError ? "danger" : "success"}
+					reserve="block"
+				>
 					{saving.isError
 						? m.error_generic()
 						: saving.isSuccess
 							? m.studio_profile_saved()
 							: null}
-				</Alert>
+				</InlineFeedback>
 			</Form>
 		</Panel>
 	);

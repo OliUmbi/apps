@@ -17,7 +17,7 @@ export function EmptyState({
 	action?: ReactNode;
 }) {
 	return (
-		<div className="grid min-h-36 content-center gap-2 border-y border-line px-2 py-8">
+		<div className="grid min-h-36 content-center gap-2 border-y border-line py-8">
 			<Kicker>{m.studio_empty_label()}</Kicker>
 			<p className="text-base text-fg">{title ?? m.empty()}</p>
 			{description ? (

@@ -3,9 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { sendCampaignTest } from "../server/newsletter.functions";
-import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { ConfirmDialog } from "./ui/dialog";
+import { InlineFeedback } from "./ui/inline-feedback";
 
 export function CampaignTest({ id }: { id: string }) {
 	const [open, setOpen] = useState(false);
@@ -35,13 +35,13 @@ export function CampaignTest({ id }: { id: string }) {
 				title={m.studio_campaign_test_confirmation_title()}
 				description={m.studio_campaign_test_confirmation_description()}
 				feedback={
-					<Alert tone={done ? "success" : "error"}>
+					<InlineFeedback tone={done ? "success" : "danger"} reserve="block">
 						{done
 							? m.studio_campaign_test_success()
 							: mutation.isError
 								? m.studio_campaign_test_error()
 								: null}
-					</Alert>
+					</InlineFeedback>
 				}
 				actions={
 					done ? (

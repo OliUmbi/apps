@@ -6,9 +6,10 @@ import { KeyRound } from "lucide-react";
 import { useRef } from "react";
 import { passwordSchema } from "../../model/accounts";
 import { changePassword } from "../../server/accounts.functions";
-import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { validatePassword } from "../ui/field";
+import { FormFooter } from "../ui/form-footer";
+import { InlineFeedback } from "../ui/inline-feedback";
 import { Panel } from "../ui/panel";
 import { TextField } from "../ui/text-field";
 
@@ -26,14 +27,13 @@ export function AccountPasswordForm({ accountId }: { accountId: string }) {
 	});
 	return (
 		<Panel
-			className="col-span-full max-md:col-auto"
 			title={m.studio_password_reset()}
 			description={m.studio_password_reset_help()}
 			icon={KeyRound}
 		>
 			<Form
 				ref={formRef}
-				className="grid gap-4"
+				className="grid gap-5"
 				onChange={() => {
 					if (resetPassword.isSuccess || resetPassword.isError)
 						resetPassword.reset();
@@ -55,7 +55,7 @@ export function AccountPasswordForm({ accountId }: { accountId: string }) {
 					validate={validatePassword}
 					required
 				/>
-				<div className="flex flex-wrap items-start gap-2">
+				<FormFooter>
 					<Button
 						type="submit"
 						variant="secondary"
@@ -63,14 +63,17 @@ export function AccountPasswordForm({ accountId }: { accountId: string }) {
 					>
 						{m.studio_change_password()}
 					</Button>
-				</div>
-				<Alert tone={resetPassword.isError ? "error" : "success"}>
+				</FormFooter>
+				<InlineFeedback
+					tone={resetPassword.isError ? "danger" : "success"}
+					reserve="block"
+				>
 					{resetPassword.isError
 						? m.error_generic()
 						: resetPassword.isSuccess
 							? m.studio_password_saved()
 							: null}
-				</Alert>
+				</InlineFeedback>
 			</Form>
 		</Panel>
 	);

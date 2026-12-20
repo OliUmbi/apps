@@ -87,7 +87,7 @@ export function ArticlesView() {
 				},
 			]}
 			renderRelated={(record) => (
-				<div className="grid gap-4">
+				<div className="grid gap-6">
 					<ArticleImagesRelated
 						key={`article_image:${record.id}`}
 						articleId={record.id}

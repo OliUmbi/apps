@@ -3,16 +3,20 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { recordLabel } from "../../model/record-label";
 import { Button } from "../ui/button";
+import {
+	tableCellClass,
+	tableClass,
+	tableFrameClass,
+	tableHeadCellClass,
+	tableHeadRowClass,
+} from "../ui/table";
+import { Meta, Title } from "../ui/text";
 
 export interface ContentColumn<Row> {
 	id: string;
 	heading: string;
 	render: (record: Row) => ReactNode;
 }
-
-const headClass =
-	"h-11 px-4 text-left font-mono text-2xs font-medium uppercase tracking-label text-fg-muted";
-const cellClass = "border-t border-line px-4 py-3 text-fg-muted align-middle";
 
 function cellText(content: ReactNode) {
 	return typeof content === "number" ? (
@@ -26,7 +30,9 @@ function cellText(content: ReactNode) {
  * Data table on desktop, stacked rows on small screens (the table never
  * scrolls sideways on phones). The first non-image column becomes the row
  * title on small screens; remaining columns are labelled by their headings.
- * Numeric cells right-align in mono with tabular figures.
+ * Numeric cells right-align in mono with tabular figures. Headers and cells
+ * share the page edge with every other block; columns are separated by their
+ * right gutter, never by cell padding.
  */
 export function CollectionTable<Row>({
 	rows,
@@ -43,16 +49,16 @@ export function CollectionTable<Row>({
 
 	return (
 		<>
-			<div className="hidden overflow-x-auto border-y border-line md:block">
-				<table className="w-full min-w-3xl border-collapse text-left text-sm">
+			<div className={`hidden lg:block ${tableFrameClass}`}>
+				<table className={tableClass}>
 					<thead>
-						<tr className="border-b border-line-strong">
+						<tr className={tableHeadRowClass}>
 							{columns.map((column) => (
-								<th key={column.id} scope="col" className={headClass}>
+								<th key={column.id} scope="col" className={tableHeadCellClass}>
 									{column.heading}
 								</th>
 							))}
-							<th scope="col" className={`${headClass} text-right`}>
+							<th scope="col" className={`${tableHeadCellClass} text-right`}>
 								<span className="sr-only">{m.studio_record_actions()}</span>
 							</th>
 						</tr>
@@ -69,13 +75,13 @@ export function CollectionTable<Row>({
 									return (
 										<td
 											key={column.id}
-											className={`${cellClass} max-w-sm whitespace-normal ${numeric ? "text-right" : ""}`}
+											className={`${tableCellClass} max-w-sm whitespace-normal ${numeric ? "text-right" : ""}`}
 										>
 											{cellText(content)}
 										</td>
 									);
 								})}
-								<td className={`${cellClass} text-right`}>
+								<td className={`${tableCellClass} text-right`}>
 									<Button
 										variant="link"
 										size="sm"
@@ -83,7 +89,7 @@ export function CollectionTable<Row>({
 										onClick={() => onOpen(record)}
 									>
 										{m.studio_open_record()}
-										<ArrowRight size={15} aria-hidden="true" />
+										<ArrowRight size={16} aria-hidden="true" />
 									</Button>
 								</td>
 							</tr>
@@ -91,7 +97,7 @@ export function CollectionTable<Row>({
 					</tbody>
 				</table>
 			</div>
-			<div className="grid border-t border-line md:hidden">
+			<div className="grid border-y border-line lg:hidden">
 				{rows.map((record) => {
 					const cells = columns.map((column) => ({
 						column,
@@ -106,12 +112,12 @@ export function CollectionTable<Row>({
 					return (
 						<article
 							key={rowKey(record)}
-							className="grid gap-4 border-b border-line py-5"
+							className="grid gap-4 border-b border-line py-4 last:border-b-0"
 						>
 							<div className="flex items-start justify-between gap-4">
-								<p className="min-w-0 break-words text-base font-semibold tracking-title text-fg">
+								<Title as="h3" size="sm">
 									{cellText(primary?.content)}
-								</p>
+								</Title>
 								<Button
 									variant="link"
 									size="sm"
@@ -119,17 +125,17 @@ export function CollectionTable<Row>({
 									onClick={() => onOpen(record)}
 								>
 									{m.studio_open_record()}
-									<ArrowRight size={15} aria-hidden="true" />
+									<ArrowRight size={16} aria-hidden="true" />
 								</Button>
 							</div>
 							{rest.length ? (
 								<dl className="grid grid-cols-2 gap-x-4 gap-y-3">
 									{rest.map(({ column, content }) => (
 										<div key={column.id} className="grid content-start gap-1">
-											<dt className="font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
-												{column.heading}
+											<dt>
+												<Meta>{column.heading}</Meta>
 											</dt>
-											<dd className="min-w-0 break-words text-sm text-fg-muted">
+											<dd className="min-w-0 break-words text-sm leading-6 text-fg-muted">
 												{cellText(content)}
 											</dd>
 										</div>

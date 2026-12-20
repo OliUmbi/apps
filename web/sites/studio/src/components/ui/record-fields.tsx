@@ -8,7 +8,7 @@ import { Kicker } from "./text";
 
 export function RecordFields({ children }: { children: ReactNode }) {
 	return (
-		<dl className="grid grid-cols-2 gap-x-10 border-t border-line max-md:grid-cols-1">
+		<dl className="grid grid-cols-2 gap-x-6 border-t border-line max-md:grid-cols-1">
 			{children}
 		</dl>
 	);
@@ -26,7 +26,7 @@ export function RecordField({
 			<dt>
 				<Kicker>{label}</Kicker>
 			</dt>
-			<dd className="mt-1.5 whitespace-pre-wrap break-words text-sm text-fg-muted">
+			<dd className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-6 text-fg-muted">
 				{children}
 			</dd>
 		</div>

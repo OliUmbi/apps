@@ -5,6 +5,7 @@ import { formatTimestamp } from "../../model/dates";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { ConfirmDialog } from "../ui/dialog";
+import { InlineFeedback } from "../ui/inline-feedback";
 
 // Archiving retires a managed record without deleting it: the row (and the
 // history that references it) stays, while public reads hide it. Archiving is
@@ -63,9 +64,9 @@ export function ArchiveAction({
 				title={m.studio_archive_confirmation_title()}
 				description={m.studio_archive_confirmation_description()}
 				feedback={
-					<Alert tone="error">
+					<InlineFeedback tone="danger" reserve="block">
 						{mutation.isError ? m.studio_archive_error() : null}
-					</Alert>
+					</InlineFeedback>
 				}
 				actions={
 					<>

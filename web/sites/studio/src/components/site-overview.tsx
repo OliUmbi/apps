@@ -7,6 +7,7 @@ import type { StudioSite } from "../model/sites";
 import { PublicSiteLink } from "./content/public-site-link";
 import { TrafficOverview } from "./traffic-view";
 import { AtmospherePanel } from "./ui/atmosphere-panel";
+import { PageStack } from "./ui/page-header";
 import { Body } from "./ui/text";
 
 export function SiteOverview({
@@ -21,7 +22,7 @@ export function SiteOverview({
 	);
 	let row = 0;
 	return (
-		<div className="grid gap-8">
+		<PageStack>
 			<AtmospherePanel layout="cover">
 				<div className="flex w-full flex-col justify-between gap-10">
 					<div className="flex items-start justify-between gap-4">
@@ -42,7 +43,7 @@ export function SiteOverview({
 			<div className="grid border-t border-line">
 				{groups.map((group) => (
 					<section key={group.group} className="grid">
-						<h2 className="border-b border-line px-2 pb-2 pt-5 font-mono text-xs font-medium uppercase tracking-label text-fg-muted">
+						<h2 className="border-b border-line pb-2 pt-5 font-mono text-xs font-medium uppercase tracking-label text-fg-muted">
 							{group.label}
 						</h2>
 						{group.items.map((item) => {
@@ -51,7 +52,7 @@ export function SiteOverview({
 							return (
 								<Button
 									key={item.id}
-									className="group grid min-h-24 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-4 border-b border-line px-2 py-5 text-left hover:bg-fg hover:text-bg"
+									className="group grid min-h-24 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-4 border-b border-line py-5 text-left hover:bg-fg hover:text-bg"
 									onClick={() => onSelectSection(item.id)}
 								>
 									<span className="pt-1 font-mono text-xs tabular-nums tracking-label text-fg-muted group-hover:text-bg">
@@ -77,6 +78,6 @@ export function SiteOverview({
 				))}
 			</div>
 			<TrafficOverview site={site.id} />
-		</div>
+		</PageStack>
 	);
 }

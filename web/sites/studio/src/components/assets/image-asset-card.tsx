@@ -16,7 +16,8 @@ import { TextField } from "../ui/text-field";
  * One image in the library: preview, inline alt-text editor that saves on
  * blur or Enter, the public-visibility switch and deletion. Saving alt text
  * invalidates every image list (picker included) so content fields see the
- * new description immediately. The status line stays reserved so toggling a
+ * new description immediately. Cards stretch to the row height so the action
+ * footers align across the grid; the status line stays reserved so toggling a
  * message never moves the grid row below it.
  */
 export function ImageAssetCard({
@@ -36,9 +37,11 @@ export function ImageAssetCard({
 	const update = useServerFn(updateImageAlt);
 	const [alt, setAlt] = useState(asset.alt);
 	const [dirty, setDirty] = useState(false);
+	const [localError, setLocalError] = useState("");
 	useEffect(() => {
 		setAlt(asset.alt);
 		setDirty(false);
+		setLocalError("");
 	}, [asset.alt, asset.id]);
 	const mutation = useMutation({
 		mutationFn: (value: string) =>
@@ -53,6 +56,10 @@ export function ImageAssetCard({
 	const commit = () => {
 		if (!dirty || mutation.isPending) return;
 		const trimmed = alt.trim().replace(/\s+/g, " ");
+		if (trimmed.length > 300) {
+			setLocalError(m.validation_too_long());
+			return;
+		}
 		if (trimmed === asset.alt.trim()) {
 			setAlt(asset.alt);
 			setDirty(false);
@@ -60,42 +67,48 @@ export function ImageAssetCard({
 		}
 		mutation.mutate(trimmed);
 	};
-	const status = mutation.isError
-		? { tone: "danger" as const, text: m.studio_image_alt_save_error() }
-		: dirty
-			? { tone: "muted" as const, text: "" }
-			: mutation.isSuccess
-				? { tone: "success" as const, text: m.studio_image_alt_saved() }
-				: !alt.trim()
-					? { tone: "muted" as const, text: m.studio_image_alt_missing() }
-					: { tone: "muted" as const, text: "" };
+	const status = localError
+		? { tone: "danger" as const, text: localError }
+		: mutation.isError
+			? { tone: "danger" as const, text: m.studio_image_alt_save_error() }
+			: dirty
+				? { tone: "muted" as const, text: "" }
+				: mutation.isSuccess
+					? { tone: "success" as const, text: m.studio_image_alt_saved() }
+					: !alt.trim()
+						? { tone: "muted" as const, text: m.studio_image_alt_missing() }
+						: { tone: "muted" as const, text: "" };
 	return (
-		<article className="grid content-start gap-3">
+		<article className="flex h-full flex-col gap-4">
 			<AssetFrame
 				src={`/api/assets/${encodeURIComponent(asset.id)}?site=${encodeURIComponent(site)}&size=sm`}
 			/>
-			<TextField
-				name={`alt-${asset.id}`}
-				label={m.studio_image_alt_label()}
-				hint={m.studio_image_alt_hint()}
-				value={alt}
-				maxLength={300}
-				disabled={mutation.isPending}
-				onChange={(event) => {
-					setAlt(event.target.value);
-					setDirty(true);
-					if (mutation.isError || mutation.isSuccess) mutation.reset();
-				}}
-				onBlur={commit}
-				onKeyDown={(event) => {
-					if (event.key === "Enter") {
-						event.preventDefault();
-						commit();
-						event.currentTarget.blur();
-					}
-				}}
-			/>
-			<InlineFeedback tone={status.tone}>{status.text}</InlineFeedback>
+			<div className="grid gap-1">
+				<TextField
+					name={`alt-${asset.id}`}
+					label={m.studio_image_alt_label()}
+					value={alt}
+					reserveMessage={false}
+					disabled={mutation.isPending}
+					onChange={(event) => {
+						setAlt(event.target.value);
+						setDirty(true);
+						setLocalError("");
+						if (mutation.isError || mutation.isSuccess) mutation.reset();
+					}}
+					onBlur={commit}
+					onKeyDown={(event) => {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							commit();
+							event.currentTarget.blur();
+						}
+					}}
+				/>
+				<InlineFeedback tone={status.tone} reserve="block">
+					{status.text}
+				</InlineFeedback>
+			</div>
 			<SwitchField
 				name={`visible-${asset.id}`}
 				label={m.studio_image_visible_label()}
@@ -104,12 +117,9 @@ export function ImageAssetCard({
 				disabled={visibilityPending}
 				onChange={onToggleVisibility}
 			/>
-			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-				<span className="font-mono text-2xs uppercase tracking-label text-fg-muted">
-					{asset.visible ? m.visibility_public() : m.studio_asset_private()}
-				</span>
+			<div className="mt-auto flex justify-end border-t border-line pt-3">
 				<Button variant="danger" size="sm" onClick={onDelete}>
-					<Trash2 size={14} aria-hidden="true" />
+					<Trash2 size={16} aria-hidden="true" />
 					{m.delete_record()}
 				</Button>
 			</div>
