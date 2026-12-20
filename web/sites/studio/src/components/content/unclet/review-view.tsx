@@ -15,7 +15,7 @@ import {
 } from "../../../server/content/unclet/review.functions";
 import { TextField } from "../../ui/text-field";
 import type { EditorFieldsProps } from "../content-form";
-import { CheckboxField, NumberField } from "../editor-controls";
+import { NumberField, ToggleField } from "../editor-controls";
 import { PageCollection } from "../page-collection";
 
 export function ReviewsView() {
@@ -94,7 +94,7 @@ function ReviewFields({ values, onChange }: EditorFieldsProps<ReviewInput>) {
 				render={<textarea rows={4} />}
 				onChange={(event) => onChange("description", event.target.value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="visible"
 				label={m.studio_field_visible()}
 				value={values.visible}

@@ -4,11 +4,19 @@ import { contentSections } from "./content-sections";
 import type { StudioSectionId } from "./navigation";
 
 export { type SiteId, siteIds } from "@oliumbi/contracts";
+export type StudioSectionGroup =
+	| "content"
+	| "offer"
+	| "club"
+	| "donations"
+	| "communication"
+	| "media";
 export interface StudioSection {
 	id: StudioSectionId;
 	label: () => string;
 	description: () => string;
 	icon: "home" | "inbox" | "content" | "people" | "commerce" | "newsletter";
+	group?: StudioSectionGroup;
 }
 export interface StudioSite {
 	id: SiteId;
@@ -60,23 +68,26 @@ export const studioSites: StudioSite[] = siteDetails.map((site) => ({
 
 		...contentSections
 			.filter((section) => section.site === site.id)
-			.map(({ id, label, description, icon }) => ({
+			.map(({ id, label, description, icon, group }) => ({
 				id,
 				label,
 				description,
 				icon,
+				group,
 			})),
 		{
 			id: "images",
 			label: m.studio_section_images,
 			description: m.studio_overview_images,
 			icon: "content",
+			group: "media",
 		},
 		{
 			id: "documents",
 			label: m.studio_section_documents,
 			description: m.studio_overview_documents,
 			icon: "content",
+			group: "media",
 		},
 	],
 }));

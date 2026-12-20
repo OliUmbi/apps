@@ -1,7 +1,13 @@
-import { Check, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import type { SiteId, StudioSite } from "../model/sites";
 import { Brand } from "./ui/brand";
-import { MenuItem, MenuPanel, MenuRoot, MenuTrigger } from "./ui/menu";
+import {
+	MenuPanel,
+	MenuRadioGroup,
+	MenuRadioItem,
+	MenuRoot,
+	MenuTrigger,
+} from "./ui/menu";
 
 export function SiteSwitcher({
 	site,
@@ -23,12 +29,18 @@ export function SiteSwitcher({
 				/>
 			</MenuTrigger>
 			<MenuPanel>
-				{sites.map((item) => (
-					<MenuItem key={item.id} onClick={() => onSelect(item.id)}>
-						<span className="flex-1">{item.name}</span>
-						{item.id === site.id && <Check size={15} aria-hidden="true" />}
-					</MenuItem>
-				))}
+				<MenuRadioGroup
+					value={site.id}
+					onValueChange={(value) => {
+						if (typeof value === "string") onSelect(value as SiteId);
+					}}
+				>
+					{sites.map((item) => (
+						<MenuRadioItem key={item.id} value={item.id}>
+							{item.name}
+						</MenuRadioItem>
+					))}
+				</MenuRadioGroup>
 			</MenuPanel>
 		</MenuRoot>
 	);

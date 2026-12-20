@@ -7,6 +7,8 @@ import type {
 import type { ReactNode } from "react";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
+import { EmptyState } from "../ui/empty-state";
+import { LoadingState } from "../ui/loading";
 import { TextField } from "../ui/text-field";
 import { CollectionTable, type ContentColumn } from "./collection-table";
 
@@ -15,6 +17,7 @@ export function CollectionList<Row>({
 	search,
 	onSearchChange,
 	searchable = true,
+	creatable = false,
 	columns,
 	rowKey,
 	onOpen,
@@ -24,6 +27,7 @@ export function CollectionList<Row>({
 	search: string;
 	onSearchChange: (search: string) => void;
 	searchable?: boolean;
+	creatable?: boolean;
 	columns: readonly ContentColumn<Row>[];
 	rowKey: (record: Row) => string;
 	onOpen: (record: Row) => void;
@@ -34,7 +38,7 @@ export function CollectionList<Row>({
 		<>
 			{children}
 			{searchable ? (
-				<div className="max-w-sm">
+				<div className="max-w-measure">
 					<TextField
 						name="search"
 						label={m.search()}
@@ -44,9 +48,15 @@ export function CollectionList<Row>({
 					/>
 				</div>
 			) : null}
-			{query.isError ? <Alert>{m.error_generic()}</Alert> : null}
-			{query.isPending ? (
-				<p role="status">{m.loading()}</p>
+			{query.isError ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
+					</Button>
+				</Alert>
+			) : query.isPending ? (
+				<LoadingState rows={5} />
 			) : rows.length ? (
 				<CollectionTable
 					rows={rows}
@@ -54,18 +64,21 @@ export function CollectionList<Row>({
 					rowKey={rowKey}
 					onOpen={onOpen}
 				/>
-			) : !query.isError ? (
-				<p>{m.empty()}</p>
-			) : null}
-			{query.hasNextPage && (
+			) : (
+				<EmptyState
+					description={creatable ? m.studio_empty_create_hint() : undefined}
+				/>
+			)}
+			{query.hasNextPage ? (
 				<Button
 					variant="secondary"
+					className="w-fit"
 					disabled={query.isFetchingNextPage}
 					onClick={() => void query.fetchNextPage()}
 				>
 					{query.isFetchingNextPage ? m.loading() : m.load_more()}
 				</Button>
-			)}
+			) : null}
 		</>
 	);
 }

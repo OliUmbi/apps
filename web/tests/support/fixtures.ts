@@ -19,6 +19,36 @@ export const uniqueEmail = (prefix = "review") =>
 const now = () => new Date();
 const iso = (date: Date) => date.toISOString();
 
+export interface AccountSeed {
+	accountId: string;
+	name: string;
+	email: string;
+}
+
+/**
+ * An enabled identity account with the given permission strings, for the
+ * account-based notification paths. Identity tables have no Drizzle schema in
+ * the web workspace; the fixture writes them through the test database role.
+ */
+export async function seedAccount(
+	transaction: Transaction,
+	options: { permissions: string[]; enabled?: boolean; email?: string },
+): Promise<AccountSeed> {
+	const accountId = id();
+	const email = options.email ?? uniqueEmail("account");
+	const name = `Test ${accountId.slice(0, 8)}`;
+	const timestamp = iso(now());
+	await transaction.execute(sql`
+		INSERT INTO identity.account (id, name, email, password_hash, enabled, created_at, updated_at)
+		VALUES (${accountId}, ${name}, ${email}, 'x', ${options.enabled ?? true}, ${timestamp}, ${timestamp})`);
+	for (const permission of options.permissions) {
+		await transaction.execute(sql`
+			INSERT INTO identity.account_permission (account_id, permission, created_at, updated_at)
+			VALUES (${accountId}, ${permission}, ${timestamp}, ${timestamp})`);
+	}
+	return { accountId, name, email };
+}
+
 export interface DonationSeed {
 	donationId: string;
 	itemId: string;

@@ -132,6 +132,9 @@ export function useCollection<Row, Input>(
 			}
 			setEditorVersion((version) => version + 1);
 		},
+		retryRecord: () => {
+			if (recordId && loadRecord && !selectedRecord) void detail.refetch();
+		},
 		deletion,
 		deleting,
 		confirmDelete: () => {
@@ -148,7 +151,7 @@ export function useCollection<Row, Input>(
 		loadingRecord: Boolean(recordId && !selectedRecord && detail.isPending),
 		recordError: Boolean(recordId && !selectedRecord && detail.isError),
 		recordMissing: Boolean(
-			recordId && !selectedRecord && detail.isSuccess && !record,
+			recordId && !selectedRecord && detail.isSuccess && !detail.data,
 		),
 		close: navigation.showList,
 		open: navigation.showRecord,

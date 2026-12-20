@@ -6,10 +6,12 @@ export function TopBar({
 	leading,
 	label,
 	title,
+	trailing,
 }: {
 	leading?: ReactNode;
 	label: ReactNode;
 	title: ReactNode;
+	trailing?: ReactNode;
 }) {
 	return (
 		<header className="sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-line bg-bg px-4 md:px-8">
@@ -25,6 +27,11 @@ export function TopBar({
 					{title}
 				</span>
 			</div>
+			{trailing ? (
+				<div className="ml-auto flex shrink-0 items-center gap-2">
+					{trailing}
+				</div>
+			) : null}
 		</header>
 	);
 }

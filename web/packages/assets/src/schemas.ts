@@ -5,10 +5,16 @@ export const imageSchema = z.object({
 	id: z.uuid(),
 	site: z.string(),
 	visible: z.boolean(),
+	alt: z.string(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });
-export const documentSchema = imageSchema.extend({
+export const documentSchema = z.object({
+	id: z.uuid(),
+	site: z.string(),
+	visible: z.boolean(),
+	createdAt: z.string(),
+	updatedAt: z.string(),
 	slug: z.string(),
 	filename: z.string(),
 	bytes: z.number(),
@@ -25,4 +31,8 @@ const variantSchema = z.object({
 export const imageDetailSchema = z.object({
 	image: imageSchema,
 	variants: z.array(variantSchema),
+});
+export const imageMetaSchema = z.object({
+	id: z.uuid(),
+	alt: z.string(),
 });

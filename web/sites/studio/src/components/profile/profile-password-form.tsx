@@ -4,17 +4,19 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { KeyRound } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { profilePasswordSchema } from "../../model/profile";
 import { changeProfilePassword } from "../../server/profile.functions";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
+import { validatePassword } from "../ui/field";
 import { FormFooter } from "../ui/form-footer";
 import { Panel } from "../ui/panel";
 import { TextField } from "../ui/text-field";
 
 export function ProfilePasswordForm() {
 	const router = useRouter();
+	const formRef = useRef<HTMLFormElement>(null);
 	const changePassword = useServerFn(changeProfilePassword);
 	const password = useMutation({
 		mutationFn: changePassword,
@@ -32,7 +34,10 @@ export function ProfilePasswordForm() {
 			return;
 		}
 		setValidation("");
-		password.mutate({ data: result.data });
+		password.mutate(
+			{ data: result.data },
+			{ onSuccess: () => formRef.current?.reset() },
+		);
 	}
 	return (
 		<Panel
@@ -41,6 +46,7 @@ export function ProfilePasswordForm() {
 			icon={KeyRound}
 		>
 			<Form
+				ref={formRef}
 				className="grid gap-4"
 				onSubmit={submitPassword}
 				onChange={() => {
@@ -54,6 +60,7 @@ export function ProfilePasswordForm() {
 					type="password"
 					autoComplete="new-password"
 					label={m.studio_new_password()}
+					validate={validatePassword}
 					required
 				/>
 				<TextField
@@ -62,6 +69,11 @@ export function ProfilePasswordForm() {
 					type="password"
 					autoComplete="new-password"
 					label={m.studio_password_confirmation()}
+					validate={(value, formValues) =>
+						value !== formValues.password
+							? m.validation_password_mismatch()
+							: null
+					}
 					required
 				/>
 				<FormFooter>
@@ -73,8 +85,13 @@ export function ProfilePasswordForm() {
 						{m.studio_change_password()}
 					</Button>
 				</FormFooter>
-				<Alert>
-					{validation || (password.isError ? m.error_generic() : null)}
+				<Alert tone={validation || password.isError ? "error" : "success"}>
+					{validation ||
+						(password.isError
+							? m.error_generic()
+							: password.isSuccess
+								? m.studio_password_saved()
+								: null)}
 				</Alert>
 			</Form>
 		</Panel>

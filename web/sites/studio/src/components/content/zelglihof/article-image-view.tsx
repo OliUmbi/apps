@@ -63,7 +63,7 @@ function articleImageCollection(
 			},
 			{
 				id: "description",
-				heading: m.description(),
+				heading: m.studio_image_alt_label(),
 				render: (record) => record.description,
 			},
 		],
@@ -82,6 +82,7 @@ function ArticleImageFields({
 	return (
 		<>
 			<ImageField
+				altMode="none"
 				onPendingChange={onPendingChange}
 				site="zelglihof"
 				value={values.imageId}
@@ -89,7 +90,8 @@ function ArticleImageFields({
 			/>
 			<TextField
 				name="description"
-				label={m.description()}
+				label={m.studio_image_alt_label()}
+				hint={m.studio_image_alt_hint()}
 				value={values.description}
 				required
 				onChange={(event) => onChange("description", event.target.value)}

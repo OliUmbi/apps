@@ -1,3 +1,7 @@
+import {
+	fetchPublicImageAlts,
+	imageAlt,
+} from "@oliumbi/assets/public-image.server";
 import { publicImageUrl } from "@oliumbi/assets/urls";
 import { idSchema, pageSchema } from "@oliumbi/contracts";
 import { createPublicRepository } from "@oliumbi/zelglihof-data";
@@ -10,12 +14,16 @@ import { z } from "zod";
 import type { Product, ProductSummary } from "../model/content";
 import { database } from "../server/database.server";
 
-function productSummaryFromRecord(record: AvailableProduct): ProductSummary {
+function productSummaryFromRecord(
+	record: AvailableProduct,
+	alts: ReadonlyMap<string, string>,
+): ProductSummary {
 	return {
 		id: record.id,
 		name: record.name,
 		description: record.description,
 		image: record.imageId ? publicImageUrl(record.imageId) : "",
+		imageAlt: imageAlt(alts, record.imageId),
 		availability: record.availability,
 		reservationOpen: record.availability.state === "reservation-open",
 	};
@@ -24,9 +32,10 @@ function productSummaryFromRecord(record: AvailableProduct): ProductSummary {
 function productFromRecord(
 	record: AvailableProduct,
 	variants: AvailableVariant[],
+	alts: ReadonlyMap<string, string>,
 ): Product {
 	return {
-		...productSummaryFromRecord(record),
+		...productSummaryFromRecord(record, alts),
 		body: record.body,
 		variants: variants.map((variant) => ({
 			id: variant.id,
@@ -34,6 +43,7 @@ function productFromRecord(
 			price: variant.price,
 			description: variant.description ?? "",
 			image: variant.imageId ? publicImageUrl(variant.imageId) : "",
+			imageAlt: imageAlt(alts, variant.imageId),
 			stock: variant.stock,
 		})),
 	};
@@ -51,9 +61,12 @@ export const getProductPage = createServerFn({ method: "GET" })
 			data.page,
 			data.size,
 		);
+		const alts = await fetchPublicImageAlts(
+			page.items.map((item) => item.imageId),
+		);
 		return {
 			...page,
-			items: page.items.map(productSummaryFromRecord),
+			items: page.items.map((item) => productSummaryFromRecord(item, alts)),
 		};
 	});
 export const getProduct = createServerFn({ method: "GET" })
@@ -62,5 +75,10 @@ export const getProduct = createServerFn({ method: "GET" })
 		const result = await createPublicRepository(database.db).findProduct(
 			data.id,
 		);
-		return result ? productFromRecord(result.product, result.variants) : null;
+		if (!result) return null;
+		const alts = await fetchPublicImageAlts([
+			result.product.imageId,
+			...result.variants.map((variant) => variant.imageId),
+		]);
+		return productFromRecord(result.product, result.variants, alts);
 	});

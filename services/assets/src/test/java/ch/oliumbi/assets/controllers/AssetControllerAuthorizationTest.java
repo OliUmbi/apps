@@ -72,6 +72,7 @@ class AssetControllerAuthorizationTest {
                 new InternalEndpoint(HttpMethod.GET, "/internal/images/" + ID, null),
                 new InternalEndpoint(HttpMethod.GET, "/internal/images/" + ID + "/content", null),
                 new InternalEndpoint(HttpMethod.PATCH, "/internal/images/" + ID + "/visibility", "{\"visible\":false}"),
+                new InternalEndpoint(HttpMethod.PATCH, "/internal/images/" + ID, "{\"alt\":\"Hof\"}"),
                 new InternalEndpoint(HttpMethod.DELETE, "/internal/images/" + ID, null),
                 new InternalEndpoint(HttpMethod.GET, "/internal/documents", null),
                 new InternalEndpoint(HttpMethod.POST, "/internal/documents", "{\"slug\":\"guide\",\"visible\":true}"),
@@ -131,7 +132,7 @@ class AssetControllerAuthorizationTest {
 
     @Test
     void imageListWithTheCorrectTokenReturnsThePage() throws Exception {
-        when(images.list(any(), any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(images.list(any(), any(), any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
         mvc.perform(request(HttpMethod.GET, "/internal/images").param("site", SITE)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN))

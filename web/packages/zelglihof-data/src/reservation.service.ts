@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { mapErrors } from "@oliumbi/contracts";
 import type { DatabasePool } from "@oliumbi/database";
+import { m } from "@oliumbi/i18n/messages";
+import { dispatchNotification } from "@oliumbi/notifications";
 import { createQueueClient } from "@oliumbi/queue";
 import { referenceFor } from "@oliumbi/queue/email";
 import { type ReservationInput, reservationSchema } from "./forms";
-import { reservationEmails } from "./reservation.email";
+import {
+	reservationConfirmation,
+	reservationNotification,
+} from "./reservation.email";
 import { createReservationRepository } from "./reservation.repository";
 import type { ReservationPlan, ReservationResult } from "./reservation.types";
 
@@ -42,8 +47,8 @@ export function decideReservation(input: {
 
 export function createReservationService(
 	database: DatabasePool,
-	requestsEmail: string,
-	senderEmail: string = requestsEmail,
+	inboxEmail: string,
+	senderEmail: string = inboxEmail,
 ) {
 	return {
 		async reserve(input: ReservationInput): Promise<ReservationResult> {
@@ -76,25 +81,54 @@ export function createReservationService(
 					// Insert before the stock decrement so a lost insert race (unique
 					// submission index) leaves no second decrement and no second emails.
 					const now = new Date();
+					const reservationId = randomUUID();
 					if (
 						plan.insert &&
 						variant &&
-						(await repository.insert(randomUUID(), values, variant, now))
+						(await repository.insert(reservationId, values, variant, now))
 					) {
 						await repository.decrementStock(
 							values.variantId,
 							values.quantity,
 							now,
 						);
-						const queue = createQueueClient(transaction);
-						for (const message of reservationEmails(
-							requestsEmail,
-							values,
-							variant,
-							reference,
-							senderEmail,
-						))
-							await queue.enqueue(message);
+						await dispatchNotification(
+							transaction,
+							{
+								event: "zelglihof.reservation",
+								site: "zelglihof",
+								entity: "product-reservation",
+								entityId: reservationId,
+								title: m.zelglihof_notification_reservation_title({
+									product: variant.productName,
+								}),
+								body: m.zelglihof_notification_reservation_body({
+									name: values.name,
+									quantity: values.quantity,
+									variant: variant.variantName,
+									phone: values.phone,
+								}),
+							},
+							(recipient) =>
+								reservationNotification(
+									values,
+									variant,
+									reference,
+									recipient.email,
+									senderEmail,
+								),
+						);
+						if (values.email) {
+							await createQueueClient(transaction).enqueue(
+								reservationConfirmation(
+									values,
+									variant,
+									reference,
+									inboxEmail,
+									senderEmail,
+								),
+							);
+						}
 					}
 					return reserved;
 				});

@@ -1,6 +1,9 @@
 import { mapErrors } from "@oliumbi/contracts";
 import type { DatabasePool } from "@oliumbi/database";
+import { m } from "@oliumbi/i18n/messages";
+import { dispatchNotification } from "@oliumbi/notifications";
 import { referenceFor } from "@oliumbi/queue/email";
+import { commitmentNotification } from "./donation.email";
 import { createCommitmentRepository } from "./donation.repository";
 import type {
 	CommitmentItem,
@@ -88,7 +91,10 @@ export function decideCommitment(input: {
 	return { outcome: "committed", insert: true };
 }
 
-export function createDonationService(database: DatabasePool) {
+export function createDonationService(
+	database: DatabasePool,
+	senderEmail = "scharleitung@jublawoma.ch",
+) {
 	return {
 		commit(input: CommitmentInput): Promise<CommitmentResult> {
 			// One boundary: schema failures leave typed as validation verdicts and
@@ -117,8 +123,47 @@ export function createDonationService(database: DatabasePool) {
 					});
 					if (plan.outcome !== "committed") return { outcome: plan.outcome };
 					// The unique submission index absorbs a lost insert race to one row.
-					if (plan.insert && item)
-						await repository.insert(values, item, new Date());
+					if (plan.insert && item) {
+						const commitmentId = await repository.insert(
+							values,
+							item,
+							new Date(),
+						);
+						if (commitmentId) {
+							const body = [
+								m.jublawoma_notification_donation_body({
+									name: values.name,
+									quantity: values.quantity,
+									unit: item.unit,
+									phone: values.phone,
+								}),
+								values.note,
+							]
+								.filter(Boolean)
+								.join(" · ");
+							await dispatchNotification(
+								transaction,
+								{
+									event: "jublawoma.donation",
+									site: "jublawoma",
+									entity: "donation-commitment",
+									entityId: commitmentId,
+									title: m.jublawoma_notification_donation_title({
+										item: item.name,
+									}),
+									body,
+								},
+								(recipient) =>
+									commitmentNotification(
+										values,
+										item,
+										reference,
+										recipient.email,
+										senderEmail,
+									),
+							);
+						}
+					}
 					return committed;
 				});
 			});

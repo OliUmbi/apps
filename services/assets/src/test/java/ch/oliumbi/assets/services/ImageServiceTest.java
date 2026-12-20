@@ -3,6 +3,7 @@ package ch.oliumbi.assets.services;
 import ch.oliumbi.assets.configurations.ImageProperties;
 import ch.oliumbi.assets.data.entities.Image;
 import ch.oliumbi.assets.data.entities.ImageVariant;
+import ch.oliumbi.assets.data.requests.ImageAltRequest;
 import ch.oliumbi.assets.data.requests.ImageCreateRequest;
 import ch.oliumbi.assets.domain.AssetContent;
 import ch.oliumbi.assets.domain.AssetKind;
@@ -66,7 +67,7 @@ class ImageServiceTest {
         var pageable = PageRequest.of(0, 20);
         when(images.findBySite(SITE, pageable)).thenReturn(Page.empty());
 
-        service.list(SITE, null, pageable);
+        service.list(SITE, null, null, pageable);
 
         verify(images).findBySite(SITE, pageable);
         verify(images, never()).findBySiteAndVisible(anyString(), anyBoolean(), any());
@@ -77,10 +78,67 @@ class ImageServiceTest {
         var pageable = PageRequest.of(0, 20);
         when(images.findBySiteAndVisible(SITE, false, pageable)).thenReturn(Page.empty());
 
-        service.list(SITE, false, pageable);
+        service.list(SITE, false, null, pageable);
 
         verify(images).findBySiteAndVisible(SITE, false, pageable);
         verify(images, never()).findBySite(any(), any());
+    }
+
+    @Test
+    void listWithSearchNarrowsByAltText() {
+        var pageable = PageRequest.of(0, 20);
+        when(images.findBySiteAndAltContainingIgnoreCase(SITE, "hof", pageable)).thenReturn(Page.empty());
+
+        service.list(SITE, null, "  hof  ", pageable);
+
+        verify(images).findBySiteAndAltContainingIgnoreCase(SITE, "hof", pageable);
+        verify(images, never()).findBySite(any(), any());
+    }
+
+    @Test
+    void listWithVisibilityAndSearchUsesBothFilters() {
+        var pageable = PageRequest.of(0, 20);
+        when(images.findBySiteAndVisibleAndAltContainingIgnoreCase(SITE, true, "hof", pageable))
+                .thenReturn(Page.empty());
+
+        service.list(SITE, true, "hof", pageable);
+
+        verify(images).findBySiteAndVisibleAndAltContainingIgnoreCase(SITE, true, "hof", pageable);
+    }
+
+    @Test
+    void altUpdateTrimsAndFlushesTheImage() {
+        var image = new Image(ID, SITE, true, "old");
+        when(images.findLockedByIdAndSite(ID, SITE)).thenReturn(Optional.of(image));
+
+        var response = service.alt(ID, SITE, new ImageAltRequest("  Hof im Morgenlicht  "));
+
+        assertThat(image.getAlt()).isEqualTo("Hof im Morgenlicht");
+        assertThat(response.alt()).isEqualTo("Hof im Morgenlicht");
+        verify(images).flush();
+    }
+
+    @Test
+    void altUpdateOfAnUnknownOrForeignIdIs404() {
+        when(images.findLockedByIdAndSite(ID, SITE)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.alt(ID, SITE, new ImageAltRequest("Hof")))
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
+                        assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void publicMetaReturnsOnlyVisibleMatches() {
+        var image = new Image(ID, SITE, true, "Hof");
+        when(images.findByIdInAndVisibleTrue(List.of(ID))).thenReturn(List.of(image));
+
+        var meta = service.meta(List.of(ID, ID));
+
+        verify(images).findByIdInAndVisibleTrue(List.of(ID));
+        assertThat(meta).singleElement().satisfies(entry -> {
+            assertThat(entry.id()).isEqualTo(ID);
+            assertThat(entry.alt()).isEqualTo("Hof");
+        });
     }
 
     @Test
@@ -170,10 +228,12 @@ class ImageServiceTest {
         when(processor.process(any(), any())).thenReturn(List.of());
         when(images.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        service.create(SITE, new ImageCreateRequest(true), file);
+        service.create(SITE, new ImageCreateRequest(true, "  Hof im Abendlicht  "), file);
 
         verify(storage).upload(any(), any(), anyLong());
-        verify(images).saveAndFlush(any());
+        var saved = org.mockito.ArgumentCaptor.forClass(Image.class);
+        verify(images).saveAndFlush(saved.capture());
+        assertThat(saved.getValue().getAlt()).isEqualTo("Hof im Abendlicht");
     }
 
     @Test

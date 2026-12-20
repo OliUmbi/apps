@@ -16,14 +16,20 @@ view: what is owned, how a change moves, and which rules always hold.
 | `messaging` | messaging service | messaging role | messaging service only |
 | `assets` | assets service | assets role | assets service only |
 | `queue` | producer contract, consumed by messaging | every producer role (insert only), messaging | messaging consumes; producers have no queue read access |
-| `studio` | Studio | studio role | studio role |
+| `studio` | Studio | studio role (writes); site roles insert notification rows | studio role; site roles read `notification_recipient` and `account_notification` through reviewed grants |
 | `jublawoma` | Jublawoma | jublawoma role + studio role | jublawoma, studio |
 | `unclet` | Uncle-T | unclet role + studio role | unclet, studio |
 | `zelglihof` | Zelglihof | zelglihof role + studio role | zelglihof, studio |
 | `oliumbi` | reserved for the future content schema; the role writes only `analytics.view_daily` | the shared analytics counter | - |
 
 Studio's role does not read identity, assets or messaging tables directly; it
-uses their HTTP contracts. A site never reads another site's schema.
+uses their HTTP contracts. A site never reads another site's schema. The one
+cross-schema contract is account notifications: `studio.notification_recipient`
+runs with owner rights and exposes only enabled accounts' id/name/email per
+accessible site (never credentials or password hashes); site roles receive
+`SELECT` on that view and `studio.account_notification`, plus `INSERT` on
+`studio.notification` and `USAGE` on the `studio` schema, so a submission can
+resolve recipients, write inbox rows and queue mail in its own transaction.
 
 ## Migration map
 
@@ -40,16 +46,19 @@ uses their HTTP contracts. A site never reads another site's schema.
 | `V010__zelglihof.sql` | articles, products, reservations, inquiries, newsletter and submission idempotency |
 | `V011__analytics.sql` | anonymous daily page-view counters |
 | `V012__newsletter_unsubscribe.sql` | optional one-click unsubscribe URL on queue and delivery records |
+| `V013__studio_notifications.sql` | account notification channel switches, `studio.notification` inbox rows and the `studio.notification_recipient` view with site-role grants |
+| `V014__image_alt_text.sql` | canonical `assets.image.alt` (≤ 300 chars) |
 
 V007 is intentionally unused (no migration file) because the first Oliumbi
-table set is post-launch; it will start at the then-current head (V013 or
-later), never as an out-of-order V007. The old empty Oliumbi migration is gone.
-The `oliumbi` schema remains reserved for future content and has no tables.
-Its role is provisioned only for the shared anonymous counter; the placeholder
-still has no content database or service dependency.
+table set is post-launch; it will start at the then-current head, never as an
+out-of-order V007. The old empty Oliumbi migration is gone. The `oliumbi` schema
+remains reserved for future content and has no tables. Its role is provisioned
+only for the shared anonymous counter; the placeholder still has no content
+database or service dependency.
 
 Every table carries `created_at` and `updated_at`, except the append-only
-`studio.audit_event` (`created_at` only) and the pre-aggregated
+`studio.audit_event` (`created_at` only), the per-account `studio.notification`
+inbox (`created_at` and `read_at`), and the pre-aggregated
 `analytics.view_daily` (`day` is its date). Delivery records have
 independent ids; their unique `queue_id` preserves replay protection without a
 foreign key to a consumed inbox row.

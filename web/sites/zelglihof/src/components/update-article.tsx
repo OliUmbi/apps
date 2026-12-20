@@ -30,7 +30,7 @@ export function UpdateArticle({ update }: { update: Update }) {
 			<div className="shell">
 				<AssetImage
 					src={update.image}
-					alt=""
+					alt={update.imageAlt || update.title}
 					className="max-h-[44rem] w-full rounded-[2rem] object-cover"
 				/>
 			</div>

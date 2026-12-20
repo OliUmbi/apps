@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listTraffic } from "../server/traffic.functions";
 import { Alert } from "./ui/alert";
+import { Button } from "./ui/button";
+import { LoadingState } from "./ui/loading";
 import { Panel } from "./ui/panel";
 import { Body, Title } from "./ui/text";
 
@@ -27,8 +29,15 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 				</Title>
 				<Body>{m.studio_traffic_description()}</Body>
 			</div>
-			{query.isError ? <Alert>{m.error_generic()}</Alert> : null}
-			{query.isPending && <p role="status">{m.loading()}</p>}
+			{query.isError ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
+					</Button>
+				</Alert>
+			) : null}
+			{query.isPending ? <LoadingState rows={3} /> : null}
 			{summary && summary.total === 0 && (
 				<Body>{m.studio_traffic_empty()}</Body>
 			)}

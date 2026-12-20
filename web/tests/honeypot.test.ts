@@ -235,6 +235,12 @@ test("a filled honeypot review or signup reports success and touches nothing", a
 	}
 });
 
+const teamRecipient = {
+	accountId: "11111111-1111-4111-8111-111111111111",
+	name: "Team",
+	email: "team@example.com",
+};
+
 test("an empty honeypot leaves every normal flow unchanged", async () => {
 	const reference = referenceFor(submissionId);
 
@@ -253,6 +259,8 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 		],
 		[],
 		[{ quantity: "0" }],
+		[teamRecipient],
+		[],
 	]);
 	assert.deepEqual(
 		await createDonationService(donation.database).commit({
@@ -261,14 +269,15 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 		}),
 		{ outcome: "committed", reference },
 	);
-	assert.equal(donation.log.inserts.length, 1);
+	// The row, the recipient's inbox notification and the recipient's email.
+	assert.equal(donation.log.inserts.length, 3);
 	assert.equal(
 		(donation.log.inserts[0][0] as { submissionId?: string }).submissionId,
 		submissionId,
 	);
 
 	// The inquiry stores one row and queues the admin and customer emails.
-	const uncletInquiry = fakeDatabase([[]]);
+	const uncletInquiry = fakeDatabase([[], [teamRecipient], []]);
 	assert.deepEqual(
 		await createUncletInquiryService(
 			uncletInquiry.database,
@@ -276,7 +285,9 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 		).submit({ ...inquiry, website: "" }),
 		{ outcome: "accepted", reference },
 	);
-	assert.equal(uncletInquiry.log.inserts.length, 3);
+	// The row, the recipient's inbox notification, the notification email and
+	// the customer confirmation.
+	assert.equal(uncletInquiry.log.inserts.length, 4);
 	assert.equal(
 		(uncletInquiry.log.inserts[0][0] as { submissionId?: string }).submissionId,
 		submissionId,
@@ -284,7 +295,7 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 	assert.equal(queuedEmails(uncletInquiry.log).length, 2);
 
 	// The zelglihof inquiry stores one row and queues one notification email.
-	const zelglihofInquiry = fakeDatabase([[]]);
+	const zelglihofInquiry = fakeDatabase([[], [teamRecipient], []]);
 	assert.deepEqual(
 		await createZelglihofInquiryService(
 			zelglihofInquiry.database,
@@ -292,7 +303,7 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 		).submit({ ...contact, website: "" }),
 		{ outcome: "accepted", reference },
 	);
-	assert.equal(zelglihofInquiry.log.inserts.length, 2);
+	assert.equal(zelglihofInquiry.log.inserts.length, 3);
 	assert.equal(
 		(zelglihofInquiry.log.inserts[0][0] as { submissionId?: string })
 			.submissionId,
@@ -328,6 +339,8 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 			},
 		],
 		[],
+		[teamRecipient],
+		[],
 	]);
 	assert.deepEqual(
 		await createReservationService(
@@ -336,7 +349,7 @@ test("an empty honeypot leaves every normal flow unchanged", async () => {
 		).reserve({ ...reservation, website: "" }),
 		{ outcome: "reserved", reference },
 	);
-	assert.equal(reservationRun.log.inserts.length, 2);
+	assert.equal(reservationRun.log.inserts.length, 3);
 	assert.equal(reservationRun.log.updates, 1);
 	assert.equal(
 		(reservationRun.log.inserts[0][0] as { submissionId?: string })

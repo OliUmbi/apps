@@ -6,7 +6,10 @@ import {
 	inquirySchema,
 	todayDateInput,
 } from "../packages/unclet-data/src/forms";
-import { inquiryEmails } from "../packages/unclet-data/src/inquiry.email";
+import {
+	inquiryConfirmation,
+	inquiryNotification,
+} from "../packages/unclet-data/src/inquiry.email";
 import { showcaseExcerpt } from "../packages/unclet-data/src/public.repository";
 import { formatMonthYear } from "../sites/unclet/src/model/dates";
 import {
@@ -80,12 +83,18 @@ test("the list teaser is plain text, markup-free and bounded (U-07)", () => {
 	assert.equal(showcaseExcerpt("*kurz*"), "kurz");
 });
 
-test("inquiry emails can use one owned sender while the site inbox stays the recipient", () => {
+test("inquiry emails can use one owned sender while the site inbox stays the reply address", () => {
 	const input = inquiryWith("2027-05-20");
-	const [notification, confirmation] = inquiryEmails(
-		"info@uncle-t.ch",
+	const notification = inquiryNotification(
 		input,
 		"A1B2C3D4E5F6",
+		"info@uncle-t.ch",
+		"root@oliumbi.ch",
+	);
+	const confirmation = inquiryConfirmation(
+		input,
+		"A1B2C3D4E5F6",
+		"info@uncle-t.ch",
 		"root@oliumbi.ch",
 	);
 	assert.equal(notification.sender, "root@oliumbi.ch");
@@ -97,10 +106,15 @@ test("inquiry emails can use one owned sender while the site inbox stays the rec
 
 test("inquiry emails carry the submitted details and the stable reference (U-02)", () => {
 	const input = inquiryWith("2027-05-20");
-	const [notification, confirmation] = inquiryEmails(
-		"info@uncle-t.ch",
+	const notification = inquiryNotification(
 		input,
 		"A1B2C3D4E5F6",
+		"info@uncle-t.ch",
+	);
+	const confirmation = inquiryConfirmation(
+		input,
+		"A1B2C3D4E5F6",
+		"info@uncle-t.ch",
 	);
 	for (const expected of [
 		"Anna Meier",

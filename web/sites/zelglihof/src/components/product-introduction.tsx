@@ -26,7 +26,7 @@ export function ProductIntroduction({ product }: { product: Product }) {
 				<div className="relative min-h-[27rem] lg:min-h-[42rem]">
 					<AssetImage
 						src={product.image}
-						alt={product.name}
+						alt={product.imageAlt || product.name}
 						sizes="(min-width: 1024px) 55vw, 100vw"
 						className="absolute inset-0 h-full w-full object-cover"
 					/>

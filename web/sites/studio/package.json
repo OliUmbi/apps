@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@oliumbi/assets": "workspace:*",
     "@oliumbi/analytics": "workspace:*",
+    "@oliumbi/assets": "workspace:*",
     "@oliumbi/contracts": "workspace:*",
     "@oliumbi/database": "workspace:*",
     "@oliumbi/http-client": "workspace:*",
@@ -19,6 +19,7 @@
     "@oliumbi/identity": "workspace:*",
     "@oliumbi/jublawoma-data": "workspace:*",
     "@oliumbi/messaging": "workspace:*",
+    "@oliumbi/notifications": "workspace:*",
     "@oliumbi/query": "workspace:*",
     "@oliumbi/ui": "workspace:*",
     "@oliumbi/unclet-data": "workspace:*",

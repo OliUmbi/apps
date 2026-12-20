@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { mapErrors } from "@oliumbi/contracts";
 import type { DatabasePool } from "@oliumbi/database";
-import { createQueueClient } from "@oliumbi/queue";
+import { m } from "@oliumbi/i18n/messages";
+import { dispatchNotification } from "@oliumbi/notifications";
 import { referenceFor } from "@oliumbi/queue/email";
 import { type ContactInput, contactSchema } from "./forms";
-import { inquiryNotification } from "./inquiry.email";
+import { inquiryNotification, inquirySubjectLabel } from "./inquiry.email";
 import { createInquirySubmissionRepository } from "./inquiry.repository";
 
 export interface InquiryPlan {
@@ -19,8 +20,7 @@ export function decideInquiry(input: { replayed: boolean }): InquiryPlan {
 
 export function createInquiryService(
 	database: DatabasePool,
-	requestsEmail: string,
-	senderEmail: string = requestsEmail,
+	senderEmail = "hof@zelglihof-maegenwil.ch",
 ) {
 	return {
 		async submit(input: ContactInput) {
@@ -30,10 +30,9 @@ export function createInquiryService(
 				const values = contactSchema.parse(input);
 				const reference = referenceFor(values.submissionId);
 				// Honeypot (X-04): a filled `website` marks a scripted submit; it is
-				// dropped silently - success-shaped answer, no row, no queued email -
-				// so the bot learns nothing. Throttling beyond this stays the
-				// deliberate proxy rate-limit gap (see documentation/work/tech-debt.md,
-				// TD-01).
+				// dropped silently - success-shaped answer, no row, no queued email - so
+				// the bot learns nothing. Throttling beyond this stays the deliberate
+				// proxy rate-limit gap (see documentation/work/tech-debt.md, TD-01).
 				if (values.website) return { outcome: "accepted" as const, reference };
 				return database.transaction(async (transaction) => {
 					const repository = createInquirySubmissionRepository(transaction);
@@ -43,18 +42,34 @@ export function createInquiryService(
 							null,
 					});
 					// The unique submission index absorbs a lost insert race to one row
-					// and one queued email.
+					// and one set of notifications.
+					const inquiryId = randomUUID();
 					if (
 						plan.insert &&
-						(await repository.insert(randomUUID(), values, new Date()))
+						(await repository.insert(inquiryId, values, new Date()))
 					) {
-						await createQueueClient(transaction).enqueue(
-							inquiryNotification(
-								values,
-								reference,
-								requestsEmail,
-								senderEmail,
-							),
+						await dispatchNotification(
+							transaction,
+							{
+								event: "zelglihof.inquiry",
+								site: "zelglihof",
+								entity: "inquiry",
+								entityId: inquiryId,
+								title: m.zelglihof_notification_inquiry_title({
+									name: values.name,
+								}),
+								body: m.zelglihof_notification_inquiry_body({
+									subject: inquirySubjectLabel(values.subject),
+									message: values.message,
+								}),
+							},
+							(recipient) =>
+								inquiryNotification(
+									values,
+									reference,
+									recipient.email,
+									senderEmail,
+								),
 						);
 					}
 					return { outcome: plan.outcome, reference };

@@ -1,3 +1,7 @@
+import {
+	fetchPublicImageAlts,
+	imageAlt,
+} from "@oliumbi/assets/public-image.server";
 import { publicImageUrl } from "@oliumbi/assets/urls";
 import { pageSchema, slugSchema } from "@oliumbi/contracts";
 import { createPublicRepository } from "@oliumbi/unclet-data";
@@ -24,6 +28,7 @@ function imageFromId(id: string, alt: string): ContentImage {
 
 function showcaseSummaryFromRecord(
 	record: ShowcaseListRecord,
+	alts: ReadonlyMap<string, string>,
 ): ShowcaseSummary {
 	return {
 		id: record.id,
@@ -32,13 +37,19 @@ function showcaseSummaryFromRecord(
 		excerpt: record.excerpt,
 		location: record.location,
 		guestCount: record.guestCount,
-		image: record.imageId ? imageFromId(record.imageId, record.title) : null,
+		image: record.imageId
+			? imageFromId(
+					record.imageId,
+					imageAlt(alts, record.imageId, record.title),
+				)
+			: null,
 	};
 }
 
 function showcaseFromRecord(
 	record: Showcase,
 	images: ShowcaseImage[],
+	alts: ReadonlyMap<string, string>,
 ): PublicShowcase {
 	return {
 		id: record.id,
@@ -47,7 +58,12 @@ function showcaseFromRecord(
 		body: record.body ?? "",
 		location: record.location,
 		guestCount: record.guestCount,
-		image: record.imageId ? imageFromId(record.imageId, record.title) : null,
+		image: record.imageId
+			? imageFromId(
+					record.imageId,
+					imageAlt(alts, record.imageId, record.title),
+				)
+			: null,
 		publishedOn: record.publishedOn,
 		gallery: images
 			.filter((image) => image.imageId !== record.imageId)
@@ -61,7 +77,13 @@ export const getShowcasePage = createServerFn({ method: "GET" })
 		const page = await createPublicRepository(database.db).listShowcases(
 			data.page,
 		);
-		return { ...page, items: page.items.map(showcaseSummaryFromRecord) };
+		const alts = await fetchPublicImageAlts(
+			page.items.map((item) => item.imageId),
+		);
+		return {
+			...page,
+			items: page.items.map((item) => showcaseSummaryFromRecord(item, alts)),
+		};
 	});
 export const getShowcase = createServerFn({ method: "GET" })
 	.validator(z.object({ slug: slugSchema }))
@@ -69,5 +91,7 @@ export const getShowcase = createServerFn({ method: "GET" })
 		const result = await createPublicRepository(database.db).findShowcase(
 			data.slug,
 		);
-		return result ? showcaseFromRecord(result.showcase, result.images) : null;
+		if (!result) return null;
+		const alts = await fetchPublicImageAlts([result.showcase.imageId]);
+		return showcaseFromRecord(result.showcase, result.images, alts);
 	});

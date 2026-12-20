@@ -1,8 +1,10 @@
 package ch.oliumbi.assets.controllers;
 
+import ch.oliumbi.assets.data.requests.ImageAltRequest;
 import ch.oliumbi.assets.data.requests.ImageCreateRequest;
 import ch.oliumbi.assets.data.requests.VisibilityRequest;
 import ch.oliumbi.assets.data.responses.ImageDetailResponse;
+import ch.oliumbi.assets.data.responses.ImageMetaResponse;
 import ch.oliumbi.assets.data.responses.ImageResponse;
 import ch.oliumbi.assets.services.ImageService;
 import ch.oliumbi.shared.security.BearerTokenVerifier;
@@ -34,6 +36,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -55,12 +58,20 @@ public class ImageController {
         return contentResponse.create(service.content(id, null, size), false, webRequest);
     }
 
+    @GetMapping("/image-meta")
+    @SecurityRequirements
+    public List<ImageMetaResponse> publicMeta(@RequestParam("ids") List<UUID> ids) {
+        return service.meta(ids);
+    }
+
     @GetMapping("/internal/images")
     public PagedModel<ImageResponse> list(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String token,
-                                          @RequestParam @NotBlank @Size(max = 100) String site, @RequestParam(required = false) Boolean visible,
+                                          @RequestParam @NotBlank @Size(max = 100) String site,
+                                          @RequestParam(required = false) Boolean visible,
+                                          @RequestParam(required = false) @Size(max = 240) String search,
                                           @SortDefault(sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         authorization.requireValid(token);
-        return new PagedModel<>(service.list(site, visible, pageable));
+        return new PagedModel<>(service.list(site, visible, search, pageable));
     }
 
     @PostMapping(value = "/internal/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -94,6 +105,14 @@ public class ImageController {
                                     @Valid @RequestBody VisibilityRequest request) {
         authorization.requireValid(token);
         return service.visibility(id, site, request);
+    }
+
+    @PatchMapping("/internal/images/{id}")
+    public ImageResponse alt(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String token,
+                             @PathVariable UUID id, @RequestParam @NotBlank @Size(max = 100) String site,
+                             @Valid @RequestBody ImageAltRequest request) {
+        authorization.requireValid(token);
+        return service.alt(id, site, request);
     }
 
     @DeleteMapping("/internal/images/{id}")

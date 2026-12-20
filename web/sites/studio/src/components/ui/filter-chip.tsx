@@ -1,5 +1,9 @@
-import { Button } from "@base-ui/react/button";
+import { Toggle } from "@base-ui/react/toggle";
 import type { ComponentProps, ReactNode } from "react";
+
+/* Filter chips are Base UI Toggles: controlled `pressed` state, aria-pressed
+ * and data-pressed attributes come from the primitive. Selected stays neutral
+ * (inversion) except the failure filter, which carries the danger hue. */
 
 const tones = {
 	neutral: "",
@@ -17,7 +21,7 @@ export function FilterChip({
 	selected = false,
 	children,
 	...props
-}: ComponentProps<typeof Button> & {
+}: Omit<ComponentProps<typeof Toggle>, "pressed"> & {
 	tone?: keyof typeof tones;
 	selected?: boolean;
 	children: ReactNode;
@@ -25,16 +29,17 @@ export function FilterChip({
 	const selectedState =
 		tone === "danger" ? states.selectedDanger : states.selectedNeutral;
 	return (
-		<Button
+		<Toggle
 			{...props}
-			aria-pressed={selected}
+			pressed={selected}
 			className={[
 				"inline-flex min-h-11 items-center rounded-sm border px-4 py-2 text-left font-mono text-2xs font-medium uppercase tracking-label transition-colors",
+				"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active)",
 				tones[tone],
 				selected ? selectedState : states.idle,
 			].join(" ")}
 		>
 			{children}
-		</Button>
+		</Toggle>
 	);
 }

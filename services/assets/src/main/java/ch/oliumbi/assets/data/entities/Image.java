@@ -33,6 +33,9 @@ public class Image {
     @Setter
     @Column(name = "public", nullable = false)
     private boolean visible;
+    @Setter
+    @Column(nullable = false, columnDefinition = "text")
+    private String alt = "";
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -42,9 +45,14 @@ public class Image {
     private Instant updatedAt;
 
     public Image(UUID id, String site, boolean visible) {
+        this(id, site, visible, "");
+    }
+
+    public Image(UUID id, String site, boolean visible, String alt) {
         this.id = id;
         this.site = site;
         this.visible = visible;
+        this.alt = alt == null ? "" : alt;
     }
 
     public void addVariant(ImageRendition rendition) {

@@ -122,6 +122,7 @@ const runtimePackages = [
 	"identity",
 	"jublawoma-data",
 	"messaging",
+	"notifications",
 	"queue",
 	"query",
 	"seo",

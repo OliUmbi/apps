@@ -2,14 +2,12 @@ import { emailMessage } from "@oliumbi/queue/email";
 import type { ReservationInput } from "./forms";
 import type { ReservableVariant } from "./reservation.types";
 
-export function reservationEmails(
-	requestsEmail: string,
+function reservationDetails(
 	input: ReservationInput,
 	variant: ReservableVariant,
 	reference: string,
-	senderEmail: string = requestsEmail,
 ) {
-	const details = [
+	return [
 		input.name,
 		input.phone,
 		input.email,
@@ -19,26 +17,40 @@ export function reservationEmails(
 		input.note,
 		reference,
 	].join("\n");
-	const messages = [
-		emailMessage(
-			"zelglihof",
-			senderEmail,
-			requestsEmail,
-			"Neue Reservation",
-			details,
-			input.email || undefined,
-		),
-	];
-	if (input.email)
-		messages.push(
-			emailMessage(
-				"zelglihof",
-				senderEmail,
-				input.email,
-				"Deine Reservation beim Zelglihof",
-				details,
-				requestsEmail,
-			),
-		);
-	return messages;
+}
+
+// Team notification: one per subscribed recipient account, Reply-To the customer.
+export function reservationNotification(
+	input: ReservationInput,
+	variant: ReservableVariant,
+	reference: string,
+	recipientEmail: string,
+	senderEmail: string = recipientEmail,
+) {
+	return emailMessage(
+		"zelglihof",
+		senderEmail,
+		recipientEmail,
+		"Neue Reservation",
+		reservationDetails(input, variant, reference),
+		input.email || undefined,
+	);
+}
+
+// Customer confirmation: always sent to the address the customer entered.
+export function reservationConfirmation(
+	input: ReservationInput,
+	variant: ReservableVariant,
+	reference: string,
+	inboxEmail: string,
+	senderEmail: string = inboxEmail,
+) {
+	return emailMessage(
+		"zelglihof",
+		senderEmail,
+		input.email,
+		"Deine Reservation beim Zelglihof",
+		reservationDetails(input, variant, reference),
+		inboxEmail,
+	);
 }

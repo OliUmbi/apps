@@ -4,6 +4,7 @@ interface Issue {
 	code: string;
 	origin?: string;
 	received?: string;
+	message?: string;
 }
 
 /**
@@ -26,6 +27,10 @@ export function studioValidationMessage(issue: Issue): string {
 				? m.validation_too_long()
 				: m.validation_range();
 		case "custom":
+			if (issue.message === "A publication date is required")
+				return m.validation_publication_date();
+			if (issue.message === "End must follow start")
+				return m.validation_range_order();
 			return m.validation_custom();
 		default:
 			return m.validation_invalid();

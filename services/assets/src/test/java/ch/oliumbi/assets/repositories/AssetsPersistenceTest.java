@@ -64,6 +64,19 @@ class AssetsPersistenceTest {
     }
 
     @Test
+    void altTextIsStoredAndSearchableWithinTheSite() {
+        var described = UUID.randomUUID();
+        var otherSite = UUID.randomUUID();
+        images.saveAndFlush(new Image(described, "zelglihof", true, "Hof im Abendlicht"));
+        images.saveAndFlush(new Image(otherSite, "unclet", true, "Hof im Abendlicht"));
+
+        assertThat(images.findBySiteAndAltContainingIgnoreCase("zelglihof", "abend", page))
+                .singleElement().extracting(Image::getId).isEqualTo(described);
+        assertThat(images.findByIdInAndVisibleTrue(java.util.List.of(described, otherSite)))
+                .hasSize(2);
+    }
+
+    @Test
     void variantsPersistWithTheirImageAndDisappearWithIt() {
         var id = UUID.randomUUID();
         var image = new Image(id, "zelglihof", true);

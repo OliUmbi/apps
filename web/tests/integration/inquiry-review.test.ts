@@ -3,6 +3,7 @@ import test, { after } from "node:test";
 import { count, eq } from "drizzle-orm";
 import { errorCode } from "../../packages/contracts/src";
 import type { Transaction } from "../../packages/database/src";
+import { notification } from "../../packages/notifications/src";
 import { referenceFor } from "../../packages/queue/src/email";
 import { message as queuedMessage } from "../../packages/queue/src/schema";
 import type { ReviewSubmissionInput } from "../../packages/unclet-data/src/forms";
@@ -22,7 +23,7 @@ import {
 	joinedDatabase,
 	rolledBack,
 } from "../support/database";
-import { id, queuedEmails } from "../support/fixtures";
+import { id, queuedEmails, seedAccount } from "../support/fixtures";
 
 /*
  * The three public write paths against real PostgreSQL: the stored columns,
@@ -83,12 +84,15 @@ function reviewInput(submissionId = id()): ReviewSubmissionInput {
 	};
 }
 
-test("an unclet inquiry stores the submission and queues both emails", {
+test("an unclet inquiry stores the submission and notifies the site team accounts", {
 	skip,
 }, async () => {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
 		const input = uncletInquiryInput();
+		const team = await seedAccount(transaction, {
+			permissions: ["unclet.manage"],
+		});
 		const service = createUncletInquiryService(
 			joinedDatabase(transaction),
 			uncletRequests,
@@ -116,11 +120,21 @@ test("an unclet inquiry stores the submission and queues both emails", {
 		assert.equal(row.guestCount, input.guests);
 		assert.equal(row.note, null);
 
-		assert.equal(await queuedEmails(transaction, uncletRequests), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
 		assert.equal(await queuedEmails(transaction, input.email), 1);
 
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.ok(inboxRow);
+		assert.equal(inboxRow.event, "unclet.inquiry");
+		assert.equal(inboxRow.entity, "inquiry");
+		assert.equal(inboxRow.entityId, row.id);
+		assert.match(inboxRow.title, /Ana Muster/);
+
 		const reference = referenceFor(input.submissionId);
-		const [adminMail] = await messagesFor(transaction, uncletRequests);
+		const [adminMail] = await messagesFor(transaction, team.email);
 		for (const value of [
 			input.name,
 			input.email,
@@ -139,6 +153,9 @@ test("a replayed unclet inquiry writes and queues once", { skip }, async () => {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
 		const input = uncletInquiryInput();
+		const team = await seedAccount(transaction, {
+			permissions: ["unclet.manage"],
+		});
 		const service = createUncletInquiryService(
 			joinedDatabase(transaction),
 			uncletRequests,
@@ -153,8 +170,13 @@ test("a replayed unclet inquiry writes and queues once", { skip }, async () => {
 			.from(uncletInquiry)
 			.where(eq(uncletInquiry.submissionId, input.submissionId));
 		assert.equal(Number(row?.value), 1);
-		assert.equal(await queuedEmails(transaction, uncletRequests), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
 		assert.equal(await queuedEmails(transaction, input.email), 1);
+		const inbox = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.equal(inbox.length, 1);
 	});
 });
 
@@ -164,6 +186,9 @@ test("a zelglihof inquiry stores the submission and queues the admin email", {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
 		const input = zelglihofInquiryInput();
+		const team = await seedAccount(transaction, {
+			permissions: ["zelglihof.manage"],
+		});
 		const service = createZelglihofInquiryService(
 			joinedDatabase(transaction),
 			zelglihofRequests,
@@ -189,9 +214,15 @@ test("a zelglihof inquiry stores the submission and queues the admin email", {
 		assert.equal(row.email, null);
 		assert.equal(row.message, input.message);
 
-		assert.equal(await queuedEmails(transaction, zelglihofRequests), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.equal(inboxRow?.entityId, row.id);
+		assert.equal(inboxRow?.event, "zelglihof.inquiry");
 
-		const [adminMail] = await messagesFor(transaction, zelglihofRequests);
+		const [adminMail] = await messagesFor(transaction, team.email);
 		assert.equal(adminMail?.subject, "Neue Hofanfrage");
 		for (const value of [
 			input.name,
@@ -210,6 +241,9 @@ test("a replayed zelglihof inquiry writes and queues once", {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
 		const input = zelglihofInquiryInput();
+		const team = await seedAccount(transaction, {
+			permissions: ["zelglihof.manage"],
+		});
 		const service = createZelglihofInquiryService(
 			joinedDatabase(transaction),
 			zelglihofRequests,
@@ -224,7 +258,7 @@ test("a replayed zelglihof inquiry writes and queues once", {
 			.from(zelglihofInquiry)
 			.where(eq(zelglihofInquiry.submissionId, input.submissionId));
 		assert.equal(Number(row?.value), 1);
-		assert.equal(await queuedEmails(transaction, zelglihofRequests), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
 	});
 });
 

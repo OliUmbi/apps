@@ -52,7 +52,11 @@ export function createCommitmentRepository(transaction: Transaction) {
 				.where(eq(donationCommitment.donationItemId, itemId));
 			return row.quantity;
 		},
-		async insert(input: CommitmentInput, item: CommitmentItem, now: Date) {
+		async insert(
+			input: CommitmentInput,
+			item: CommitmentItem,
+			now: Date,
+		): Promise<string | null> {
 			const inserted = await transaction
 				.insert(donationCommitment)
 				.values({
@@ -74,7 +78,7 @@ export function createCommitmentRepository(transaction: Transaction) {
 				})
 				.onConflictDoNothing({ target: donationCommitment.submissionId })
 				.returning({ id: donationCommitment.id });
-			return inserted.length > 0;
+			return inserted[0]?.id ?? null;
 		},
 	});
 }

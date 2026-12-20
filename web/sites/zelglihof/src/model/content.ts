@@ -15,6 +15,7 @@ export interface ProductSummary {
 	name: string;
 	description: string;
 	image: string;
+	imageAlt: string;
 	// Decided once in `zelglihof-data` against the database clock: the state
 	// drives behavior, the label key names the string the component renders.
 	availability: ProductAvailability;
@@ -29,6 +30,7 @@ export interface Product extends ProductSummary {
 		price: string;
 		description: string;
 		image: string;
+		imageAlt: string;
 		stock: VariantStock;
 	}[];
 }
@@ -39,6 +41,7 @@ export interface UpdateSummary {
 	title: string;
 	description: string;
 	image: string;
+	imageAlt: string;
 	// Server-formatted display date and the machine-readable day behind it.
 	date: string;
 	dateIso: string;

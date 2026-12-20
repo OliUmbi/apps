@@ -10,9 +10,9 @@ import { updateAccountSchema } from "../../model/accounts";
 import { updateAccount } from "../../server/accounts.functions";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
 import { FormFooter } from "../ui/form-footer";
 import { Panel } from "../ui/panel";
+import { SwitchField } from "../ui/switch";
 import { TextField } from "../ui/text-field";
 
 export function AccountDetailsForm({ account }: { account: Account }) {
@@ -26,7 +26,7 @@ export function AccountDetailsForm({ account }: { account: Account }) {
 				data: updateAccountSchema.parse({
 					...Object.fromEntries(form),
 					id: account.id,
-					enabled: form.get("enabled") === "on",
+					enabled,
 				}),
 			}),
 		onSuccess: async () => {
@@ -57,8 +57,9 @@ export function AccountDetailsForm({ account }: { account: Account }) {
 				<TextField
 					disabled={save.isPending}
 					name="name"
-					label={m.name()}
+					label={m.username()}
 					defaultValue={account.name}
+					minLength={2}
 					required
 				/>
 				<TextField
@@ -69,9 +70,10 @@ export function AccountDetailsForm({ account }: { account: Account }) {
 					defaultValue={account.email}
 					required
 				/>
-				<Checkbox
+				<SwitchField
 					name="enabled"
-					label={m.studio_account_enabled()}
+					label={m.studio_account_active()}
+					description={m.studio_account_enabled()}
 					checked={enabled}
 					onChange={setEnabled}
 					disabled={save.isPending}

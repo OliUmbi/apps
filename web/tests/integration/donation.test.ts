@@ -4,7 +4,9 @@ import { count, eq } from "drizzle-orm";
 import type { Transaction } from "../../packages/database/src";
 import { createDonationService } from "../../packages/jublawoma-data/src/donation.service";
 import { donationCommitment } from "../../packages/jublawoma-data/src/schema";
+import { notification } from "../../packages/notifications/src";
 import { referenceFor } from "../../packages/queue/src/email";
+import { message as queuedMessage } from "../../packages/queue/src/schema";
 import {
 	adminDatabase,
 	asRole,
@@ -12,7 +14,12 @@ import {
 	joinedDatabase,
 	rolledBack,
 } from "../support/database";
-import { id, seedDonation } from "../support/fixtures";
+import {
+	id,
+	queuedEmails,
+	seedAccount,
+	seedDonation,
+} from "../support/fixtures";
 
 /*
  * The donation write path against real PostgreSQL: the row lock, the window
@@ -51,11 +58,14 @@ async function commitmentCount(transaction: Transaction, itemId: string) {
 	return Number(row?.value ?? 0);
 }
 
-test("a commitment stores one row with the item snapshot", {
+test("a commitment stores one row with the item snapshot and notifies team accounts", {
 	skip,
 }, async () => {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
+		const team = await seedAccount(transaction, {
+			permissions: ["jublawoma.manage"],
+		});
 		const seed = await seedDonation(transaction, { quantity: "10" });
 		const submissionId = id();
 		const result = await createDonationService(
@@ -74,6 +84,22 @@ test("a commitment stores one row with the item snapshot", {
 		assert.equal(row?.itemQuantity, "10");
 		assert.equal(row?.quantity, "2");
 		assert.equal(row?.note, null);
+
+		assert.equal(await queuedEmails(transaction, team.email), 1);
+		const [mail] = await transaction
+			.select({ subject: queuedMessage.subject, text: queuedMessage.text })
+			.from(queuedMessage)
+			.where(eq(queuedMessage.recipient, team.email));
+		assert.equal(mail?.subject, "Neue Spenden-Zusage");
+		assert.match(mail?.text ?? "", /Review item/);
+		assert.match(mail?.text ?? "", /Referenz:/);
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.equal(inboxRow?.event, "jublawoma.donation");
+		assert.equal(inboxRow?.entity, "donation-commitment");
+		assert.equal(inboxRow?.entityId, row?.id);
 	});
 });
 
@@ -176,6 +202,9 @@ test("the jublawoma role may commit through the production grants", {
 }, async () => {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
+		const team = await seedAccount(transaction, {
+			permissions: ["jublawoma.manage"],
+		});
 		const seed = await seedDonation(transaction, { quantity: "10" });
 		const submissionId = id();
 		await asRole(transaction, "jublawoma", async () => {
@@ -185,5 +214,6 @@ test("the jublawoma role may commit through the production grants", {
 			assert.equal(result.outcome, "committed");
 		});
 		assert.equal(await commitmentCount(transaction, seed.itemId), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
 	});
 });

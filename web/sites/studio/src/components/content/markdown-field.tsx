@@ -13,8 +13,10 @@ import {
 	Quote,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button, IconButton } from "../ui/button";
+import { Button } from "../ui/button";
+import { Disclosure } from "../ui/disclosure";
 import { FieldControl, FieldLabel, FieldMessage, FieldRoot } from "../ui/field";
+import { ToolbarButton, ToolbarRoot } from "../ui/toolbar";
 import {
 	insertLink,
 	type MarkdownSelection,
@@ -34,7 +36,9 @@ type MarkdownFieldProps = {
 
 /*
  * Long-form content source. The toolbar is intentionally the only command
- * surface: one marker per style, no HTML and no second syntax.
+ * surface: one marker per style, no HTML and no second syntax. It is a Base UI
+ * Toolbar (one tab stop, arrow keys between commands) with a tooltip per icon;
+ * the syntax reference is a quiet Base UI Collapsible so the editor stays calm.
  */
 export function MarkdownField({
 	name,
@@ -64,7 +68,14 @@ export function MarkdownField({
 	};
 
 	return (
-		<FieldRoot name={name}>
+		<FieldRoot
+			name={name}
+			validate={(value) =>
+				required && String(value ?? "").trim() === ""
+					? m.validation_required()
+					: null
+			}
+		>
 			<div className="flex items-center justify-between gap-2">
 				<FieldLabel>{label}</FieldLabel>
 				<Button
@@ -85,71 +96,62 @@ export function MarkdownField({
 				</Button>
 			</div>
 			<div className="grid">
-				<div
-					role="toolbar"
-					aria-label={m.studio_markdown_toolbar()}
-					className="flex flex-wrap items-center gap-0.5 rounded-t-sm border border-line-control bg-surface p-1"
-					onMouseDown={(event) => event.preventDefault()}
+				<ToolbarRoot
+					label={m.studio_markdown_toolbar()}
+					preserveFocus
+					className="rounded-b-none border-b-0"
 				>
-					<IconButton
-						type="button"
+					<ToolbarButton
 						label={m.studio_markdown_bold()}
 						onClick={() => apply((state) => wrapSelection(state, "*", "fett"))}
 					>
 						<Bold size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_italic()}
 						onClick={() =>
 							apply((state) => wrapSelection(state, "_", "kursiv"))
 						}
 					>
 						<Italic size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_link()}
 						onClick={() => apply(insertLink)}
 					>
 						<Link2 size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_heading2()}
 						onClick={() => apply((state) => prefixLines(state, "## "))}
 					>
 						<Heading2 size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_heading3()}
 						onClick={() => apply((state) => prefixLines(state, "### "))}
 					>
 						<Heading3 size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_list()}
 						onClick={() => apply((state) => prefixLines(state, "- "))}
 					>
 						<List size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_quote()}
 						onClick={() => apply((state) => prefixLines(state, "> "))}
 					>
 						<Quote size={15} aria-hidden="true" />
-					</IconButton>
-					<IconButton
-						type="button"
+					</ToolbarButton>
+					<ToolbarButton
 						label={m.studio_markdown_code()}
 						onClick={() => apply((state) => wrapSelection(state, "`", "Code"))}
 					>
 						<Code size={15} aria-hidden="true" />
-					</IconButton>
-				</div>
+					</ToolbarButton>
+				</ToolbarRoot>
 				<FieldControl
 					ref={textareaRef}
 					render={<textarea rows={rows} />}
@@ -159,25 +161,31 @@ export function MarkdownField({
 					className="rounded-t-none border-t-0 font-mono leading-6"
 				/>
 			</div>
-			{preview && (
-				<div className="rounded-sm border border-line bg-bg-subtle p-4">
-					{value.trim() ? (
-						<SimpleMarkdown value={value} className="studio-markdown" />
-					) : (
-						<p className="text-xs text-fg-muted">{m.studio_markdown_empty()}</p>
-					)}
+			{preview ? (
+				<div className="grid gap-2">
+					<p className="font-mono text-2xs font-medium uppercase tracking-label text-fg-muted">
+						{m.studio_markdown_preview()}
+					</p>
+					<div className="rounded-sm border border-line bg-bg-subtle p-4">
+						{value.trim() ? (
+							<SimpleMarkdown value={value} className="studio-markdown" />
+						) : (
+							<p className="text-xs text-fg-muted">
+								{m.studio_markdown_empty()}
+							</p>
+						)}
+					</div>
 				</div>
-			)}
+			) : null}
 			<FieldMessage hint={hint ?? m.studio_markdown_hint()} />
-			<details className="text-xs text-fg-muted">
-				<summary className="cursor-pointer select-none">
-					{m.studio_markdown_help()}
-				</summary>
-				<pre className="mt-2 whitespace-pre-wrap rounded-sm border border-line bg-bg-subtle p-3 font-mono text-xs leading-5">
-					{m.studio_markdown_help_examples()}
-				</pre>
-				<p className="mt-2">{m.studio_markdown_help_note()}</p>
-			</details>
+			<Disclosure title={m.studio_markdown_help()}>
+				<div className="grid gap-2">
+					<pre className="whitespace-pre-wrap rounded-sm border border-line bg-bg-subtle p-3 font-mono text-xs leading-5">
+						{m.studio_markdown_help_examples()}
+					</pre>
+					<p>{m.studio_markdown_help_note()}</p>
+				</div>
+			</Disclosure>
 		</FieldRoot>
 	);
 }

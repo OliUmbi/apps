@@ -42,6 +42,17 @@ test("malformed record ids degrade to no selection instead of throwing", () => {
 	assert.equal(search.mode, "detail");
 });
 
+test("the notifications inbox is a first-class account area deep link", () => {
+	const search = studioSearchSchema.parse({
+		site: "zelglihof",
+		area: "notifications",
+		section: "notifications",
+		mode: "list",
+	});
+	assert.equal(search.area, "notifications");
+	assert.equal(search.section, "notifications");
+});
+
 test("unknown search values fall back to the documented defaults", () => {
 	const search = studioSearchSchema.parse({
 		site: "nowhere",

@@ -13,6 +13,7 @@ const studioChromeSections = [
 	"messages",
 	"audit",
 	"traffic",
+	"notifications",
 ] as const;
 
 export type StudioSectionId =
@@ -33,7 +34,9 @@ function isStudioSectionId(value: unknown): value is StudioSectionId {
 
 export const studioSearchSchema = z.object({
 	site: z.enum(siteIds).catch("zelglihof"),
-	area: z.enum(["site", "administration", "profile"]).catch("site"),
+	area: z
+		.enum(["site", "administration", "profile", "notifications"])
+		.catch("site"),
 	// Deep links outside the known vocabulary fall back to the overview, so
 	// the section cannot be a plain enum.
 	section: z.custom<StudioSectionId>(isStudioSectionId).catch("overview"),
@@ -57,6 +60,7 @@ export interface StudioNavigation {
 	selectSite: (site: SiteId) => void;
 	selectSection: (section: StudioSectionId) => void;
 	openProfile: () => void;
+	openNotifications: () => void;
 }
 
 export function resolveStudioWorkspace(
@@ -75,6 +79,9 @@ export function resolveStudioWorkspace(
 
 	if (search.area === "profile" || allowedSites.length === 0) {
 		return { ...access, area: "profile", section: "profile" };
+	}
+	if (search.area === "notifications") {
+		return { ...access, area: "notifications", section: "notifications" };
 	}
 	if (search.area === "administration" && isAdministrator) {
 		const section =

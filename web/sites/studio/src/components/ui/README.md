@@ -29,39 +29,53 @@ it looks. The leaves are flat on purpose: there is no nesting to learn.
 
 ## Vocabulary
 
-| Element                | Purpose                                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| `text.tsx`             | The type scale: `Title`, `Kicker`, `Body`.                                                   |
-| `field.tsx`            | Label, control and message slot. `controlClass` is the shared control shape.                 |
-| `text-field.tsx`       | Single and multi-line text entry.                                                            |
-| `date-field.tsx`       | Date/time entry: six-week calendar with month/year jumps.                                    |
-| `checkbox.tsx`         | The only checkbox. `disabled` and `description` slots.                                       |
-| `select.tsx`           | Dropdown with selection.                                                                     |
-| `popover.tsx`          | Anchored panel; `calendar.tsx` is the picker that sits in it.                                |
-| `file-input.tsx`       | File picker; a full-width `field` row or a large `tile` beside a picker action.              |
-| `button.tsx`           | `Button` and `IconButton`: Signal primary, Default secondary, Ghost, Link, Danger.           |
-| `filter-chip.tsx`      | Filter toggle: `selected` plus `tone` (`danger` marks the failure filter).                   |
-| `alert.tsx`            | Status callout with reserved space: 2px rule, subtle tint, glyph, mono label and sentence.   |
-| `panel.tsx`            | Base-layer section: strong top rule, header hairline, title, description, `aside`.           |
-| `form.tsx`             | `Form`, `FormFields` and `FormActions`.                                                      |
-| `form-footer.tsx`      | The divider row that closes a form and holds its buttons.                                    |
-| `record-fields.tsx`    | Read-only detail: `RecordFields`, `RecordField`.                                             |
-| `dialog.tsx`           | `ConfirmDialog` for destructive actions; `DialogRoot`/`DialogPanel` for roomy modal content. |
-| `image-choice.tsx`     | One thumbnail in a picker grid, with its selected state.                                     |
-| `badge.tsx`            | Quiet mono metadata marker; a status hue appears only with its geometric glyph.              |
-| `list.tsx`             | Base-layer list chrome: `ListShell`, `ListRow`, `StaticListRow`, `ListMeta`, `Avatar`.       |
-| `attempt-row.tsx`      | Delivery timeline row: mono index, outcome line, error `pre`.                                |
-| `nav.tsx`              | Navigation: `Nav`, `NavSection`, `NavItem` with neutral active marker.                       |
-| `sidebar.tsx`          | `Sidebar`, `SidebarHeader`, `SidebarFooter`.                                                 |
-| `drawer.tsx`           | Off-canvas navigation for small screens.                                                     |
-| `top-bar.tsx`          | Workspace context bar: site / section breadcrumb.                                            |
-| `menu.tsx`             | The only dropdown menu.                                                                      |
-| `brand.tsx`            | `StudioMark`, `StudioBrand` (studio.oliumbi lockup) and the site-switcher `Brand`.           |
-| `page-header.tsx`      | The top of every screen: kicker, screen name, supporting copy, actions.                      |
-| `split.tsx`            | Page-level split: scenery panel + form panel.                                                |
-| `atmosphere-panel.tsx` | The single Signal-built atmosphere field, as login scenery or a contained site cover.        |
-| `message-screen.tsx`   | Standalone panel for empty, not-found and failed screens.                                    |
-| `danger-zone.tsx`      | The destructive end of a record, behind a danger rule.                                       |
+| Element                 | Purpose                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `text.tsx`              | The type scale: `Title`, `Kicker`, `Body`.                                                                   |
+| `field.tsx`             | Label, control and message slot. `controlClass` is the shared control shape.                                 |
+| `text-field.tsx`        | Single and multi-line text entry.                                                                            |
+| `date-field.tsx`        | Date/time entry: six-week calendar with month/year jumps.                                                    |
+| `checkbox.tsx`          | Checkbox leaf kept for multi-select lists; current binary settings/roles use `SwitchField`.                  |
+| `switch.tsx`            | Binary setting switch (`SwitchField`): 44px target, label/description wired via aria-labelledby/describedby. |
+| `number-field.tsx`      | Base UI NumberField with 44px steppers and null for unlimited values.                                        |
+| `toolbar.tsx`           | Base UI Toolbar + tooltip icon commands (Markdown editor).                                                   |
+| `tooltip.tsx`           | Shared Tooltip provider and surface for icon-only controls.                                                  |
+| `disclosure.tsx`        | Quiet Base UI Collapsible for secondary help text.                                                           |
+| `select.tsx`            | Dropdown with selection.                                                                                     |
+| `popover.tsx`           | Anchored panel; `calendar.tsx` is the picker that sits in it.                                                |
+| `file-input.tsx`        | File picker; a full-width `field` row or a large `tile` beside a picker action.                              |
+| `button.tsx`            | `Button` and `IconButton`: Signal primary, Default secondary, Ghost, Link, Danger.                           |
+| `filter-chip.tsx`       | Filter toggle: `selected` plus `tone` (`danger` marks the failure filter).                                   |
+| `alert.tsx`             | Status callout with reserved 60px slot: 2px rule, subtle tint, glyph, mono label and sentence.               |
+| `panel.tsx`             | Base-layer section: strong top rule, header hairline, title, description, `aside`.                           |
+| `form.tsx`              | `Form`, `FormFields` and `FormActions`.                                                                      |
+| `form-footer.tsx`       | The divider row that closes a form and holds its buttons.                                                    |
+| `record-fields.tsx`     | Read-only detail: `RecordFields`, `RecordField`.                                                             |
+| `dialog.tsx`            | `ConfirmDialog` for destructive actions; `DialogRoot`/`DialogPanel` for roomy modal content.                 |
+| `image-choice.tsx`      | One thumbnail in a picker grid with its alt text (or missing marker) and selected state.                     |
+| `asset-frame.tsx`       | Aspect-locked image frame for the media library tiles.                                                       |
+| `action-tile.tsx`       | Dashed secondary tile action beside a picker trigger (for example upload).                                   |
+| `media-preview.tsx`     | Local upload preview image.                                                                                  |
+| `inline-feedback.tsx`   | One reserved status/error line with square/circle glyph; stays empty while idle.                             |
+| `badge.tsx`             | Quiet mono metadata marker; a status hue appears only with its geometric glyph.                              |
+| `list.tsx`              | Base-layer list chrome: `ListShell`, `ListRow`, `StaticListRow`, `ListMeta`, `Avatar`.                       |
+| `attempt-row.tsx`       | Delivery timeline row: mono index, outcome line, error `pre`.                                                |
+| `nav.tsx`               | Navigation: `Nav`, `NavSection`, `NavItem` with neutral active marker.                                       |
+| `sidebar.tsx`           | `Sidebar`, `SidebarHeader`, `SidebarFooter`.                                                                 |
+| `drawer.tsx`            | Off-canvas navigation for small screens.                                                                     |
+| `top-bar.tsx`           | Workspace context bar: site / section breadcrumb plus trailing actions (notification bell).                  |
+| `notification-bell.tsx` | Top-bar inbox trigger with neutral unread count badge.                                                       |
+| `notification-row.tsx`  | Inbox row: unread square marker, title/body, site and timestamp trailing meta.                               |
+| `record-header.tsx`     | Record workspace header: back control, kicker, record title and aside.                                       |
+| `menu.tsx`              | The only dropdown menu.                                                                                      |
+| `brand.tsx`             | `StudioMark`, `StudioBrand` (studio.oliumbi lockup) and the site-switcher `Brand`.                           |
+| `page-header.tsx`       | The top of every screen: kicker, screen name, supporting copy, actions.                                      |
+| `split.tsx`             | Page-level split: scenery panel + form panel.                                                                |
+| `atmosphere-panel.tsx`  | The single Signal-built atmosphere field, as login scenery or a contained site cover.                        |
+| `message-screen.tsx`    | Standalone panel for empty, not-found and failed screens.                                                    |
+| `loading.tsx`           | Structure-preserving skeleton rows with a polite status label.                                               |
+| `empty-state.tsx`       | Base-layer empty state: quiet mono label, title and next step/action.                                        |
+| `danger-zone.tsx`       | The destructive end of a record, behind a danger rule.                                                       |
 
 Add a leaf when the same look appears twice. Do not add a leaf to abstract a
 single one-off — a view can carry a layout utility instead.
@@ -82,9 +96,11 @@ single one-off — a view can carry a layout utility instead.
   `text-accent-text`. Status colors only with glyph + mono label + text.
 - Boundaries that must be found use opaque `border-line-control`; translucent
   `border-line` is a hairline divider only.
-- State changes never move anything. Active markers, error lines and alerts
-  reserve their space up front (`border-l-2 border-transparent`, the error slot
-  in `field`, the slot in `alert`).
+- State changes never move anything. Reserve space by measuring the longest
+  state: active markers (`border-l-2 border-transparent`), field error/status
+  slots (`min-h-5`), the Alert slot (`min-h-15`, 60px) and caller slots where a
+  message wraps or carries actions (login 7rem, content form rail 8.5rem).
+  Reserved space is invisible while empty.
 
 ## Shared `@oliumbi/ui`
 
@@ -94,8 +110,9 @@ styled leaves and does not import the shared styled components.
 **Why `alert.tsx` stays studio-local.** The shared `@oliumbi/ui/alert` carries
 the same `role="alert"`/`status` and error/success tone contract, but pins a
 `rounded-lg` public-site geometry that does not match Studio's callout shape.
-Studio reserves a 44px minimum slot, uses the design.oliumbi callout (square
+Studio reserves a 60px minimum slot, uses the design.oliumbi callout (square
 corners, 2px rule, status-subtle tint, glyph, mono label) and lets wrapped
-messages grow so feedback never clips. Re-exporting the shared component would
+messages grow inside caller-measured slots so feedback never clips and never
+moves surrounding content. Re-exporting the shared component would
 move Studio's visual detail out of this folder — the one rule this layer exists
 to enforce.

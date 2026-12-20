@@ -3,17 +3,25 @@
 The shared content and account administration app at `studio.oliumbi.ch`. It is
 the only site that authenticates users and can reach every site's data package.
 It uses `@oliumbi/identity` for sessions and accounts, `@oliumbi/assets` for
-uploads and `@oliumbi/messaging` for delivery history. Shared setup, environment
-and verification are in [web/README.md](../../README.md).
+uploads, `@oliumbi/messaging` for delivery history and
+`@oliumbi/notifications` for the account inbox and notification dispatch. Shared
+setup, environment and verification are in [web/README.md](../../README.md).
+
+The full design and workflow contract lives in [DESIGN.md](DESIGN.md): principle
+alignment, grouped navigation, common flows, the stable-space contract, the
+permissions/notification model, image and alt-text editing, Base UI adoption and
+the stack assessment, and known gaps.
 
 ## Design
 
-Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017):
+Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017 and 0018):
 
 - `src/styles.css` holds the three color roots and the dark semantic tokens as
   OKLCH formulas, mapped into Tailwind v4 through `@theme inline`. Raw hex lives
   only in the roots.
-- Base UI stays the interaction primitive layer; every visual detail lives in
+- Base UI stays the interaction primitive layer (Button, Form, Field/Fieldset,
+  Switch, NumberField, Select, Dialog/AlertDialog, Drawer, Menu, Popover,
+  Toolbar, Tooltip, Collapsible, Toggle); every visual detail lives in
   `src/components/ui/` (see [its README](src/components/ui/README.md)). Views
   arrange layout only.
 - The product is deliberately **dark-only** for now: fixed
@@ -21,7 +29,8 @@ Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017):
   later is a deliberate token-block change, not a per-component patch.
 - Controls are 44px with 4px corners; standalone panels, popovers and dialogs
   are 8px with a strong hairline and no shadows. Signal (`--accent`) marks the
-  single primary action per view; the sidebar active item uses neutral emphasis.
+  single primary action per view; the sidebar active item, switches and unread
+  counts use neutral emphasis.
 - The login scenery and the per-site overview cover use the one Signal-built
   atmosphere field (pools, blur, grain, optional 25% grid). Content on the field
   is a short display statement and ink chips only.
@@ -30,11 +39,56 @@ Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017):
   its standalone light-canvas SVG. The UI lockup is mark + `studio.oliumbi` in
   the sans + mono pairing.
 
-Navigation: one rail with the `studio.oliumbi` lockup, the site switcher, the
-current site's sections, the administration section for administrators, and the
-account/sign-out footer. The site overview opens with a contained atmosphere
-cover and a numbered index of the site's sections; lists and forms sit on the
-base canvas with hairline rules instead of boxed cards.
+## Navigation and work areas
+
+One fixed rail: the `studio.oliumbi` lockup, the site switcher (only manageable
+sites), the current site's sections grouped as **Inhalte**, **Angebot**,
+**Verein**, **Spenden**, **Kommunikation** and **Medien**, the administration
+group for administrators (Konten, Versandverlauf, Audit-Protokoll), and the
+fixed account/sign-out footer. The top bar carries only the context breadcrumb
+and the notification bell. The site overview opens with a contained atmosphere
+cover and a numbered, grouped index; lists and forms sit on the base canvas with
+hairline rules instead of boxed cards. Opening a record replaces the list with a
+record header (back control + actual record title); creating lives only in the
+list header.
+
+## Content, images and alt text
+
+Editing content is the main job, and images are treated as first-class: every
+asset carries one canonical alt text (`assets.image.alt`, ≤ 300 characters,
+migration V014). The Images view searches by alt text server-side and shows a
+responsive grid of tiles with inline alt editing (save on blur/Enter with a
+reserved status line), visibility switch, public/private caption and delete.
+The upload dialog collects file, local preview, alt text and visibility in one
+step; uploads from a content form are public immediately, library uploads start
+private. Content image fields show the preview, picker/search, upload action and
+an inline editor for the selected asset's alt text; gallery records keep their
+own per-usable alt in the existing `description` field.
+
+Public sites fetch alt metadata in bounded batches from the assets service's
+public `/image-meta` endpoint and fall back to the record title only when an
+image has no alt text yet.
+
+## Permissions and notifications
+
+- **Roles** (`src/model/permissions.ts`): **Administrator** (`studio.admin`)
+  covers every site plus accounts, delivery history and audit; **Redaktion
+  \<site\>** (`<site>.manage`) covers one site's content, media, submissions,
+  newsletter and traffic. The account workspace presents them as named role
+  switches with descriptions; server functions remain authoritative through
+  `mayManage`.
+- **Notifications are account-bound.** Events (`zelglihof.inquiry`,
+  `zelglihof.reservation`, `unclet.inquiry`, `jublawoma.donation`) resolve in the
+  submission's own transaction to enabled accounts with access to that site
+  (one row per account/site via `studio.notification_recipient`). Each account
+  chooses “Im Studio” and “Per E-Mail” per event in **Profil →
+  Benachrichtigungen** (an administrator may set them while editing an account);
+  absent preference rows default to both channels on. Inbox rows live in
+  `studio.notification`; the top-bar bell shows unread count, the notifications
+  view lists rows for still-permitted sites, marks a row read when opened and
+  deep-links to the record. Customer confirmations still reply to the site inbox
+  (`*_REQUESTS_EMAIL`), but fixed site mailboxes are no longer the team
+  notification recipient.
 
 ## Run it
 
@@ -59,14 +113,16 @@ pnpm --filter studio start
 ```
 
 Smoke check: sign in, open one site's overview, open one content list and one
-image, and sign out.
+image, upload/edit an image's alt text, open the notifications inbox, toggle a
+notification or role setting, and sign out.
 
 ## Markdown content
 
 The long-form body fields for Zelglihof articles and products, Unclet showcases
-and Jublawoma stories use `MarkdownField`. It offers a small toolbar (bold,
-italic, link, H2, H3, `-` list, quote, inline code), a live preview using the
-same renderer as the public sites, and a syntax help panel.
+and Jublawoma stories use `MarkdownField`: a Base UI Toolbar (one tab stop,
+arrow keys, 44px commands, `preserveFocus`, tooltip per icon), live preview
+using the same renderer as the public sites, and a Base UI Collapsible syntax
+help panel.
 
 The dialect has exactly one form per style: `*bold*`, `_italic_`, backtick
 code, `[label](href)`, `##`/`###`, `-` lists, `>` quotes and `---`. HTML,

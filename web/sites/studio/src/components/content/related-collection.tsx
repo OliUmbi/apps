@@ -1,10 +1,14 @@
+import { m } from "@oliumbi/i18n/messages";
 import { useState } from "react";
 import type { CollectionSelection } from "../../model/collection";
+import { RecordHeader } from "../ui/record-header";
 import { Title } from "../ui/text";
 import { Collection, type CollectionProps } from "./collection";
 
 // The related page type: an inline panel inside a detail page, with its own
-// local selection state and a subheading instead of the page header.
+// local selection state and a subheading instead of the page header. Editable
+// related forms keep Cancel in the form rail (with its discard confirmation);
+// read-only related details get the record header's back control.
 export function RelatedCollection<Row, Input = never>(
 	props: CollectionProps<Row, Input>,
 ) {
@@ -31,14 +35,34 @@ export function RelatedCollection<Row, Input = never>(
 					}),
 			}}
 			className="border-t border-line pt-8"
-			renderHeader={(title, actions) => (
-				<header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-					<Title as="h3" size="sm">
-						{title}
-					</Title>
-					<div className="flex flex-wrap gap-2">{actions}</div>
-				</header>
-			)}
+			renderHeader={(title, actions, state) => {
+				if (state.creating || state.record) {
+					return (
+						<RecordHeader
+							backLabel={m.studio_back_to_collection()}
+							onBack={
+								state.editable
+									? undefined
+									: () => setSelection({ mode: "list" })
+							}
+							kicker={title}
+							title={
+								state.creating
+									? m.studio_new_record()
+									: (state.label ?? m.studio_record())
+							}
+						/>
+					);
+				}
+				return (
+					<header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+						<Title as="h3" size="sm">
+							{title}
+						</Title>
+						<div className="flex flex-wrap gap-2">{actions}</div>
+					</header>
+				);
+			}}
 		/>
 	);
 }

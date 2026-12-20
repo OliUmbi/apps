@@ -2,15 +2,15 @@ import { Form } from "@base-ui/react/form";
 import { m } from "@oliumbi/i18n/messages";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { newAccountSchema } from "../../model/accounts";
 import { createAccount } from "../../server/accounts.functions";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { FormFooter } from "../ui/form-footer";
-import { PageHeader } from "../ui/page-header";
 import { Panel } from "../ui/panel";
-import { TextField } from "../ui/text-field";
+import { RecordHeader } from "../ui/record-header";
+import { TextField, validatePassword } from "../ui/text-field";
 
 export function CreateAccountForm({
 	onClose,
@@ -27,11 +27,10 @@ export function CreateAccountForm({
 		onSuccess: () => cache.invalidateQueries({ queryKey: ["accounts"] }),
 	});
 	return (
-		<div className="grid gap-6 w-full">
-			<Button variant="ghost" className="w-fit" onClick={() => onClose()}>
-				<ArrowLeft size={16} /> {m.studio_back_to_accounts()}
-			</Button>
-			<PageHeader
+		<div className="grid w-full gap-6">
+			<RecordHeader
+				backLabel={m.studio_back_to_accounts()}
+				onBack={onClose}
 				kicker={m.studio_account_workspace()}
 				title={m.studio_create_account()}
 				description={m.studio_create_account_help()}
@@ -54,7 +53,8 @@ export function CreateAccountForm({
 						<TextField
 							disabled={creation.isPending}
 							name="name"
-							label={m.name()}
+							label={m.username()}
+							minLength={2}
 							required
 						/>
 						<TextField
@@ -70,6 +70,7 @@ export function CreateAccountForm({
 							type="password"
 							autoComplete="new-password"
 							label={m.studio_new_password()}
+							validate={validatePassword}
 							required
 						/>
 						<FormFooter>
@@ -85,7 +86,7 @@ export function CreateAccountForm({
 								variant="primary"
 								disabled={creation.isPending}
 							>
-								{m.create()}
+								{creation.isPending ? m.studio_creating() : m.create()}
 							</Button>
 						</FormFooter>
 						<Alert>{creation.isError ? m.error_generic() : null}</Alert>

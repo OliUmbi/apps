@@ -4,6 +4,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.promotion",
 		site: "jublawoma",
+		group: "content",
 		label: m.studio_section_promotion,
 		description: m.studio_overview_promotion,
 		icon: "content",
@@ -11,6 +12,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.story",
 		site: "jublawoma",
+		group: "content",
 		label: m.studio_section_story,
 		description: m.studio_overview_story,
 		icon: "content",
@@ -18,6 +20,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.event",
 		site: "jublawoma",
+		group: "content",
 		label: m.studio_section_event,
 		description: m.studio_overview_event,
 		icon: "content",
@@ -25,6 +28,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.member",
 		site: "jublawoma",
+		group: "club",
 		label: m.studio_section_member,
 		description: m.studio_overview_member,
 		icon: "people",
@@ -32,6 +36,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.donation",
 		site: "jublawoma",
+		group: "donations",
 		label: m.studio_section_donation,
 		description: m.studio_overview_donation,
 		icon: "commerce",
@@ -39,6 +44,7 @@ export const contentSections = [
 	{
 		id: "jublawoma.donation_commitment",
 		site: "jublawoma",
+		group: "donations",
 		label: m.studio_section_donation_commitment,
 		description: m.studio_overview_donation_commitment,
 		icon: "commerce",
@@ -46,6 +52,7 @@ export const contentSections = [
 	{
 		id: "unclet.showcase",
 		site: "unclet",
+		group: "content",
 		label: m.studio_section_showcase,
 		description: m.studio_overview_showcase,
 		icon: "content",
@@ -53,6 +60,7 @@ export const contentSections = [
 	{
 		id: "unclet.review",
 		site: "unclet",
+		group: "content",
 		label: m.studio_section_review,
 		description: m.studio_overview_review,
 		icon: "people",
@@ -60,6 +68,7 @@ export const contentSections = [
 	{
 		id: "unclet.inquiry",
 		site: "unclet",
+		group: "communication",
 		label: m.studio_section_inquiry,
 		description: m.studio_overview_inbox,
 		icon: "inbox",
@@ -67,6 +76,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.promotion",
 		site: "zelglihof",
+		group: "content",
 		label: m.studio_section_promotion,
 		description: m.studio_overview_promotion,
 		icon: "content",
@@ -74,6 +84,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.article",
 		site: "zelglihof",
+		group: "content",
 		label: m.studio_section_article,
 		description: m.studio_overview_article,
 		icon: "content",
@@ -81,6 +92,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.product",
 		site: "zelglihof",
+		group: "offer",
 		label: m.studio_section_product,
 		description: m.studio_overview_product,
 		icon: "commerce",
@@ -88,6 +100,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.product_reservation",
 		site: "zelglihof",
+		group: "offer",
 		label: m.studio_section_product_reservation,
 		description: m.studio_overview_reservation,
 		icon: "commerce",
@@ -95,6 +108,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.subscriber",
 		site: "zelglihof",
+		group: "communication",
 		label: m.studio_section_subscriber,
 		description: m.studio_overview_subscriber,
 		icon: "people",
@@ -102,6 +116,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.campaign",
 		site: "zelglihof",
+		group: "communication",
 		label: m.studio_section_campaign,
 		description: m.studio_overview_campaign,
 		icon: "newsletter",
@@ -109,6 +124,7 @@ export const contentSections = [
 	{
 		id: "zelglihof.inquiry",
 		site: "zelglihof",
+		group: "communication",
 		label: m.studio_section_inquiry,
 		description: m.studio_overview_inbox,
 		icon: "inbox",

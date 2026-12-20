@@ -13,7 +13,7 @@ are in [database/README.md](../../database/README.md).
 | **Part** | An independently deployable unit: a site or a service. It gets its own directory. |
 | **Subsystem** | Shared code that is not independently deployed (packages, the shared Java module). It lives inside the workspace that builds it. |
 | **Editor** | A person with a site-scoped permission to manage content. |
-| **Role** | A permission string on an account (`studio.admin`, `<site>.manage`). There is no separate role catalog yet. |
+| **Role** | A permission string on an account (`studio.admin`, `<site>.manage`), presented in Studio's role catalog as **Administrator** or **Redaktion \<site\>**. Identity stores the strings; Studio owns the names and descriptions. |
 | **Actor** | The authenticated account on whose behalf a server function runs. |
 | **Submission** | A durable visitor request with a status, reference and retention rule. It is not a transient email. |
 | **Message job** | A notification instruction in the queue, independent of the domain data that caused it. |

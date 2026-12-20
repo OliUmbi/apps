@@ -3,6 +3,7 @@ import test, { after } from "node:test";
 import { count, eq } from "drizzle-orm";
 import { AppError } from "../../packages/contracts/src";
 import type { Transaction } from "../../packages/database/src";
+import { notification } from "../../packages/notifications/src";
 import { referenceFor } from "../../packages/queue/src/email";
 import { message as queuedMessage } from "../../packages/queue/src/schema";
 import { isConcurrentUpdateError } from "../../packages/zelglihof-data/src/content/errors";
@@ -24,6 +25,7 @@ import {
 	id,
 	type ProductSeed,
 	queuedEmails,
+	seedAccount,
 	seedProduct,
 	uniqueEmail,
 	variantQuantity,
@@ -127,13 +129,16 @@ async function seedReservation(
 	return { id: reservationId, updatedAt: row.updatedAt };
 }
 
-test("a reservation stores the row, decrements stock and queues both emails", {
+test("a reservation stores the row, decrements stock and notifies team accounts", {
 	skip,
 }, async () => {
 	assert.ok(admin);
 	await rolledBack(admin, async (transaction) => {
 		const sender = requests();
 		const customer = uniqueEmail("customer");
+		const team = await seedAccount(transaction, {
+			permissions: ["zelglihof.manage"],
+		});
 		const seed = await seedProduct(transaction, { quantity: 5 });
 		const submissionId = id();
 		const result = await createReservationService(
@@ -160,12 +165,18 @@ test("a reservation stores the row, decrements stock and queues both emails", {
 		assert.equal(row.email, customer);
 		assert.equal(row.note, null);
 
-		assert.equal(await queuedFrom(transaction, sender), 2);
-		assert.equal(await queuedEmails(transaction, sender), 1);
+		assert.equal(await queuedEmails(transaction, team.email), 1);
 		assert.equal(await queuedEmails(transaction, customer), 1);
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.equal(inboxRow?.event, "zelglihof.reservation");
+		assert.equal(inboxRow?.entityId, row.id);
+		assert.match(inboxRow?.title ?? "", /Review product/);
 
 		const reference = referenceFor(submissionId);
-		const [adminMail] = await messagesFor(transaction, sender);
+		const [adminMail] = await messagesFor(transaction, team.email);
 		assert.equal(adminMail?.subject, "Neue Reservation");
 		for (const value of [
 			"Ana Muster",

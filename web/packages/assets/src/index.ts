@@ -10,6 +10,11 @@ import type { ImageVariantSize } from "./sizes";
 
 export type * from "./types";
 
+export interface AssetListOptions {
+	visible?: boolean;
+	search?: string;
+}
+
 export function createAssetsClient(options: Omit<ServiceOptions, "name">) {
 	const http = createHttpClient({ ...options, name: "Assets" });
 
@@ -25,15 +30,25 @@ export function createAssetsClient(options: Omit<ServiceOptions, "name">) {
 		) =>
 			`/internal/${kind}${suffix}?${new URLSearchParams({ site, ...query })}`;
 		return {
-			list: (site: SiteId, page = 0, size = 30, visible?: boolean) =>
-				http.json(
+			list: (
+				site: SiteId,
+				page = 0,
+				size = 30,
+				listOptions: AssetListOptions = {},
+			) => {
+				const search = listOptions.search?.trim();
+				return http.json(
 					url(site, "", {
 						page: String(page),
 						size: String(size),
-						...(visible === undefined ? {} : { visible: String(visible) }),
+						...(listOptions.visible === undefined
+							? {}
+							: { visible: String(listOptions.visible) }),
+						...(search ? { search } : {}),
 					}),
 					pagedSchema(schema),
-				),
+				);
+			},
 			get: (site: SiteId, id: string) =>
 				http.json(url(site, `/${encodeURIComponent(id)}`), detail),
 			content: (site: SiteId, id: string, size: ImageVariantSize = "xl") =>
@@ -41,7 +56,7 @@ export function createAssetsClient(options: Omit<ServiceOptions, "name">) {
 			async upload(
 				site: SiteId,
 				file: File,
-				metadata: { visible: boolean; slug?: string },
+				metadata: { visible: boolean; slug?: string; alt?: string },
 			) {
 				const body = new FormData();
 				body.set(
@@ -55,6 +70,11 @@ export function createAssetsClient(options: Omit<ServiceOptions, "name">) {
 				http.json(url(site, `/${encodeURIComponent(id)}/visibility`), schema, {
 					method: "PATCH",
 					body: JSON.stringify({ visible }),
+				}),
+			alt: (site: SiteId, id: string, alt: string) =>
+				http.json(url(site, `/${encodeURIComponent(id)}`), schema, {
+					method: "PATCH",
+					body: JSON.stringify({ alt }),
 				}),
 			delete: (site: SiteId, id: string) =>
 				http.empty(url(site, `/${encodeURIComponent(id)}`), {

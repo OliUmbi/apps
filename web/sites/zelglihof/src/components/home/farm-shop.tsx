@@ -42,7 +42,7 @@ export function FarmShop({ products }: { products: ProductSummary[] }) {
 							<div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]">
 								<AssetImage
 									src={product.image}
-									alt={product.name}
+									alt={product.imageAlt || product.name}
 									sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
 									className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
 								/>

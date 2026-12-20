@@ -63,7 +63,7 @@ function showcaseImageCollection(
 			},
 			{
 				id: "description",
-				heading: m.description(),
+				heading: m.studio_image_alt_label(),
 				render: (record) => record.description,
 			},
 		],
@@ -82,6 +82,7 @@ function ShowcaseImageFields({
 	return (
 		<>
 			<ImageField
+				altMode="none"
 				onPendingChange={onPendingChange}
 				site="unclet"
 				value={values.imageId}
@@ -89,7 +90,8 @@ function ShowcaseImageFields({
 			/>
 			<TextField
 				name="description"
-				label={m.description()}
+				label={m.studio_image_alt_label()}
+				hint={m.studio_image_alt_hint()}
 				value={values.description}
 				required
 				onChange={(event) => onChange("description", event.target.value)}

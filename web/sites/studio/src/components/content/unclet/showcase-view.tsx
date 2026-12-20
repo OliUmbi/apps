@@ -17,7 +17,7 @@ import { DateField } from "../../ui/date-field";
 import { TextField } from "../../ui/text-field";
 import type { EditorFieldsProps } from "../content-form";
 import { ImageThumbnail } from "../display";
-import { CheckboxField, NumberField } from "../editor-controls";
+import { NumberField, ToggleField } from "../editor-controls";
 import { ImageField } from "../image-field";
 import { MarkdownField } from "../markdown-field";
 import { PageCollection } from "../page-collection";
@@ -138,7 +138,7 @@ function ShowcaseFields({
 				nullable
 				onChange={(value) => onChange("imageId", value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="published"
 				label={m.studio_field_published()}
 				value={values.published}

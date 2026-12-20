@@ -1,14 +1,18 @@
 import { m } from "@oliumbi/i18n/messages";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCollection } from "../../hooks/use-collection";
 import type {
 	CollectionNavigation,
 	CollectionSource,
 } from "../../model/collection";
+import { recordLabel } from "../../model/record-label";
 import { DeleteConfirmation } from "../delete-confirmation";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { DangerZone } from "../ui/danger-zone";
+import { EmptyState } from "../ui/empty-state";
+import { LoadingState } from "../ui/loading";
 import { CollectionList } from "./collection-list";
 import type { ContentColumn } from "./collection-table";
 import { type ContentEditor, ContentForm } from "./content-form";
@@ -65,13 +69,26 @@ export interface CollectionProps<Row, Input = never>
 	searchable?: boolean;
 }
 
-// The adapters own the context around the collection: where the selection
-// lives (URL search or local state) and which heading chrome frames it.
+/* The adapters own the context around the collection: where the selection
+ * lives (URL search or local state) and which heading chrome frames it. The
+ * header receives the record state so a workspace can title the actual record
+ * instead of repeating the collection list title. */
+export interface CollectionHeaderState<Row> {
+	creating: boolean;
+	record: Row | null;
+	label: string | null;
+	editable: boolean;
+}
+
 export interface CollectionFrame<Row> {
 	navigation: CollectionNavigation<Row>;
 	search: string;
 	onSearchChange: (search: string) => void;
-	renderHeader: (title: string, actions: ReactNode) => ReactNode;
+	renderHeader: (
+		title: string,
+		actions: ReactNode,
+		state: CollectionHeaderState<Row>,
+	) => ReactNode;
 }
 
 export function Collection<Row, Input = never>({
@@ -115,6 +132,7 @@ export function Collection<Row, Input = never>({
 		saveRecord,
 		conflict,
 		reload,
+		retryRecord,
 		deletion,
 		deleting,
 		confirmDelete,
@@ -139,15 +157,14 @@ export function Collection<Row, Input = never>({
 		(creating ||
 			(record !== null &&
 				(editing.fallback ? editing.fallback.canEdit(record) : true)));
-	const actions = inWorkspace ? (
-		<Button variant="secondary" disabled={save.isPending} onClick={close}>
-			{m.studio_back_to_collection()}
-		</Button>
-	) : capabilitySet.mode === "creatable" ? (
-		<Button variant="primary" onClick={startCreate}>
-			{m.create()}
-		</Button>
-	) : null;
+	const label = record ? (recordLabel(record) ?? m.studio_record()) : null;
+	const actions =
+		!inWorkspace && capabilitySet.mode === "creatable" ? (
+			<Button variant="primary" onClick={startCreate}>
+				<Plus size={16} aria-hidden="true" />
+				{m.create()}
+			</Button>
+		) : null;
 	const deleteAction =
 		record && remove && (!canDelete || canDelete(record)) ? (
 			<Button
@@ -159,16 +176,33 @@ export function Collection<Row, Input = never>({
 				{m.delete_record()}
 			</Button>
 		) : null;
+	const ready = !loadingRecord && !recordError && !recordMissing;
 
 	return (
 		<section className={["grid gap-6", className ?? ""].join(" ")}>
-			{renderHeader(title, actions)}
+			{renderHeader(title, actions, { creating, record, label, editable })}
 			{inWorkspace ? (
 				<>
-					{loadingRecord && <p role="status">{m.loading()}</p>}
-					{recordError ? <Alert>{m.error_generic()}</Alert> : null}
-					{recordMissing && <p>{m.empty()}</p>}
-					{editable && editing ? (
+					{loadingRecord ? <LoadingState rows={4} /> : null}
+					{recordError ? (
+						<Alert>
+							<span>{m.studio_record_load_error()}</span>
+							<Button size="sm" onClick={retryRecord}>
+								{m.retry()}
+							</Button>
+						</Alert>
+					) : null}
+					{recordMissing ? (
+						<EmptyState
+							title={m.studio_record_missing()}
+							action={
+								<Button variant="secondary" onClick={close}>
+									{m.studio_back_to_collection()}
+								</Button>
+							}
+						/>
+					) : null}
+					{ready && editable && editing ? (
 						<ContentForm
 							key={`${record ? rowKey(record) : "new"}:${editorVersion}`}
 							editor={editing.editor}
@@ -187,10 +221,10 @@ export function Collection<Row, Input = never>({
 							onReload={reload}
 							onClose={close}
 						/>
-					) : record ? (
+					) : ready && record ? (
 						renderDetails?.(record)
 					) : null}
-					{record && (
+					{ready && record ? (
 						<>
 							{renderActions?.(record)}
 							{renderRelated?.(record)}
@@ -202,7 +236,7 @@ export function Collection<Row, Input = never>({
 								/>
 							) : null}
 						</>
-					)}
+					) : null}
 				</>
 			) : (
 				<CollectionList
@@ -210,6 +244,7 @@ export function Collection<Row, Input = never>({
 					search={search}
 					onSearchChange={onSearchChange}
 					searchable={searchable}
+					creatable={capabilitySet.mode === "creatable"}
 					columns={columns}
 					rowKey={rowKey}
 					onOpen={open}

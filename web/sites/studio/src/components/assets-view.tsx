@@ -1,3 +1,4 @@
+import type { AssetDocument, AssetImage } from "@oliumbi/assets";
 import type { SiteId } from "@oliumbi/contracts";
 import { m } from "@oliumbi/i18n/messages";
 import {
@@ -6,18 +7,24 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { Upload } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
 	deleteAsset,
 	listAssets,
 	setAssetVisibility,
 } from "../server/assets.functions";
-import { AssetCard } from "./assets/asset-card";
-import { AssetUploadForm } from "./assets/asset-upload-form";
+import { DocumentAssetCard } from "./assets/document-asset-card";
+import { DocumentUploadDialog } from "./assets/document-upload-dialog";
+import { ImageAssetCard } from "./assets/image-asset-card";
+import { ImageUploadDialog } from "./assets/image-upload-dialog";
 import { DeleteConfirmation } from "./delete-confirmation";
 import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
+import { EmptyState } from "./ui/empty-state";
+import { LoadingState } from "./ui/loading";
 import { PageHeader } from "./ui/page-header";
+import { TextField } from "./ui/text-field";
 
 export function AssetsView({
 	site,
@@ -31,13 +38,33 @@ export function AssetsView({
 	const visibility = useServerFn(setAssetVisibility);
 	const remove = useServerFn(deleteAsset);
 	const [deleting, setDeleting] = useState<string | null>(null);
-	const key = ["assets", site, kind];
-	const refresh = () => cache.invalidateQueries({ queryKey: key });
+	const [uploadOpen, setUploadOpen] = useState(false);
+	const [search, setSearch] = useState("");
+	const [term, setTerm] = useState("");
+	useEffect(() => {
+		const timer = setTimeout(() => setTerm(search.trim()), 200);
+		return () => clearTimeout(timer);
+	}, [search]);
+	useEffect(() => {
+		setSearch("");
+		setTerm("");
+	}, [site, kind]);
+	const key = ["assets", site, kind, kind === "images" ? term : ""];
+	const refresh = () =>
+		cache.invalidateQueries({ queryKey: ["assets", site, kind] });
 	const query = useInfiniteQuery({
 		queryKey: key,
 		initialPageParam: 0,
 		queryFn: ({ pageParam }) =>
-			list({ data: { site, kind, page: pageParam, size: 30, search: "" } }),
+			list({
+				data: {
+					site,
+					kind,
+					page: pageParam,
+					size: 30,
+					search: kind === "images" ? term : "",
+				},
+			}),
 		getNextPageParam: (page) => page.nextPage,
 	});
 	const toggle = useMutation({ mutationFn: visibility, onSuccess: refresh });
@@ -48,52 +75,161 @@ export function AssetsView({
 			setDeleting(null);
 		},
 	});
+	const assets = (query.data?.pages ?? []).flatMap(
+		(page) => page.items as unknown as Array<AssetImage | AssetDocument>,
+	);
+	const title =
+		kind === "images"
+			? m.studio_section_images()
+			: m.studio_section_documents();
+
 	return (
 		<div className="grid gap-6">
 			<PageHeader
-				title={
+				kicker={m.studio_nav_media()}
+				title={title}
+				description={
 					kind === "images"
-						? m.studio_section_images()
-						: m.studio_section_documents()
+						? m.studio_images_description()
+						: m.studio_documents_description()
+				}
+				actions={
+					<Button variant="primary" onClick={() => setUploadOpen(true)}>
+						<Upload size={16} aria-hidden="true" />
+						{kind === "images"
+							? m.studio_image_upload_dialog_title()
+							: m.studio_document_upload_dialog_title()}
+					</Button>
 				}
 			/>
-			<AssetUploadForm site={site} kind={kind} onUploaded={refresh} />
+			{kind === "images" ? (
+				<div className="max-w-md">
+					<TextField
+						name="asset-search"
+						label={m.studio_image_search_label()}
+						placeholder={m.studio_image_search_placeholder()}
+						value={search}
+						onChange={(event) => setSearch(event.target.value)}
+					/>
+				</div>
+			) : null}
 			<Alert>
-				{query.isError || toggle.isError ? m.error_generic() : null}
+				{query.isError ? (
+					<>
+						<span>{m.error_generic()}</span>
+						<Button size="sm" onClick={() => void query.refetch()}>
+							{m.retry()}
+						</Button>
+					</>
+				) : toggle.isError ? (
+					<span>{m.error_generic()}</span>
+				) : null}
 			</Alert>
-			{query.isPending ? <p role="status">{m.loading()}</p> : null}
-			<div className="grid gap-3">
-				{query.data?.pages
-					.flatMap((page) => page.items)
-					.map((asset) => (
-						<AssetCard
-							key={asset.id}
-							asset={asset}
-							site={site}
-							kind={kind}
-							visibilityPending={toggle.isPending}
-							onToggleVisibility={() =>
-								toggle.mutate({
-									data: { site, kind, id: asset.id, visible: !asset.visible },
-								})
-							}
-							onDelete={() => {
-								deletion.reset();
-								setDeleting(asset.id);
-							}}
-						/>
-					))}
-			</div>
-			{query.hasNextPage && (
-				<Button
-					variant="secondary"
-					disabled={query.isFetchingNextPage}
-					onClick={() => {
-						void query.fetchNextPage();
+			{query.isPending ? <LoadingState rows={3} /> : null}
+			{!query.isPending && !query.isError && assets.length === 0 ? (
+				term ? (
+					<EmptyState title={m.studio_images_search_empty()} />
+				) : (
+					<EmptyState
+						title={
+							kind === "images"
+								? m.studio_image_empty()
+								: m.studio_documents_empty()
+						}
+						description={m.studio_assets_upload_privacy_description()}
+					/>
+				)
+			) : null}
+			{kind === "images" ? (
+				<div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+					{assets.map((asset) => {
+						const image = asset as AssetImage;
+						return (
+							<ImageAssetCard
+								key={image.id}
+								asset={image}
+								site={site}
+								visibilityPending={
+									toggle.isPending && toggle.variables?.data.id === image.id
+								}
+								onToggleVisibility={() =>
+									toggle.mutate({
+										data: {
+											site,
+											kind,
+											id: image.id,
+											visible: !image.visible,
+										},
+									})
+								}
+								onDelete={() => {
+									deletion.reset();
+									setDeleting(image.id);
+								}}
+							/>
+						);
+					})}
+				</div>
+			) : (
+				<div className="grid">
+					{assets.map((asset) => {
+						const document = asset as AssetDocument;
+						return (
+							<DocumentAssetCard
+								key={document.id}
+								asset={document}
+								site={site}
+								visibilityPending={
+									toggle.isPending && toggle.variables?.data.id === document.id
+								}
+								onToggleVisibility={() =>
+									toggle.mutate({
+										data: {
+											site,
+											kind,
+											id: document.id,
+											visible: !document.visible,
+										},
+									})
+								}
+								onDelete={() => {
+									deletion.reset();
+									setDeleting(document.id);
+								}}
+							/>
+						);
+					})}
+				</div>
+			)}
+			{query.hasNextPage ? (
+				<div>
+					<Button
+						variant="secondary"
+						disabled={query.isFetchingNextPage}
+						onClick={() => void query.fetchNextPage()}
+					>
+						{query.isFetchingNextPage ? m.loading() : m.load_more()}
+					</Button>
+				</div>
+			) : null}
+			{kind === "images" ? (
+				<ImageUploadDialog
+					open={uploadOpen}
+					onOpenChange={setUploadOpen}
+					site={site}
+					defaultVisible={false}
+					allowVisibility
+					onUploaded={async () => {
+						await refresh();
 					}}
-				>
-					{m.load_more()}
-				</Button>
+				/>
+			) : (
+				<DocumentUploadDialog
+					open={uploadOpen}
+					onOpenChange={setUploadOpen}
+					site={site}
+					onUploaded={refresh}
+				/>
 			)}
 			{deleting && (
 				<DeleteConfirmation

@@ -82,9 +82,13 @@ export function LoginView() {
 						>
 							{mutation.isPending ? m.studio_login_pending() : m.studio_login()}
 						</Button>
-						<Alert tone="error">
-							{mutation.isError ? m.studio_login_error() : null}
-						</Alert>
+						{/* Measured for the longest failure message at 320px: the form
+						    never moves when sign-in fails or the error clears. */}
+						<div className="min-h-[7rem]">
+							<Alert tone="error">
+								{mutation.isError ? m.studio_login_error() : null}
+							</Alert>
+						</div>
 					</div>
 				</Form>
 			</div>

@@ -14,7 +14,7 @@ export function ShowcaseCard({ showcase }: { showcase: ShowcaseSummary }) {
 			<div className="image-treatment aspect-[16/10] md:aspect-[16/9]">
 				<AssetImage
 					src={showcase.image?.src}
-					alt={showcase.title}
+					alt={showcase.image?.alt || showcase.title}
 					sizes="(min-width: 768px) 58vw, 100vw"
 					className="h-full w-full object-cover"
 				/>

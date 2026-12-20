@@ -14,6 +14,7 @@ import { AssetsView } from "./assets-view";
 import { AuditView } from "./audit-view";
 import { ContentView } from "./content/content-view";
 import { MessagesView } from "./messages-view";
+import { NotificationsView } from "./notifications-view";
 import { ProfileView } from "./profile-view";
 import { SiteOverview } from "./site-overview";
 
@@ -53,6 +54,7 @@ function WorkspaceContent({
 	onSelectSection: (section: StudioSectionId) => void;
 }) {
 	if (area === "profile") return <ProfileView />;
+	if (area === "notifications") return <NotificationsView />;
 	if (area === "administration") {
 		if (section === "messages") return <MessagesView />;
 		if (section === "audit") return <AuditView />;

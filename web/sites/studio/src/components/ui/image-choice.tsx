@@ -1,29 +1,33 @@
+import { m } from "@oliumbi/i18n/messages";
 import { Check } from "lucide-react";
 
 /*
- * One image in a picker grid. The thumbnail carries the recognition, the short
- * id is the handle shown in the assets view and the full id stays available to
- * assistive tech and on hover.
+ * One image in a picker grid. The thumbnail carries the recognition, the
+ * canonical alt text (or its missing marker) identifies the image for people
+ * who cannot see the preview, and the short id stays a quiet handle.
  */
 export function ImageChoice({
 	site,
 	id,
+	alt,
 	selected,
 	onSelect,
 }: {
 	site: string;
 	id: string;
+	alt: string;
 	selected: boolean;
 	onSelect: () => void;
 }) {
+	const trimmed = alt.trim();
 	return (
 		<button
 			type="button"
-			aria-label={id}
+			aria-label={trimmed || id}
 			aria-pressed={selected}
-			title={id}
+			title={trimmed || id}
 			onClick={onSelect}
-			className="group grid min-w-0 gap-1.5 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+			className="group grid min-w-0 content-start gap-1.5 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 		>
 			<span
 				className={[
@@ -49,6 +53,16 @@ export function ImageChoice({
 						<Check size={14} strokeWidth={2.5} aria-hidden="true" />
 					</span>
 				) : null}
+			</span>
+			<span
+				className={[
+					"line-clamp-2 text-xs leading-4",
+					trimmed
+						? "text-fg"
+						: "font-mono text-2xs uppercase tracking-label text-fg-muted",
+				].join(" ")}
+			>
+				{trimmed || m.studio_image_alt_missing_short()}
 			</span>
 			<span className="truncate font-mono text-2xs text-fg-muted">
 				{id.slice(0, 8)}

@@ -45,8 +45,9 @@ export function ProfileDetailsForm({ account }: { account: Account }) {
 				<TextField
 					disabled={saving.isPending}
 					name="name"
-					label={m.name()}
+					label={m.username()}
 					defaultValue={account.name}
+					minLength={2}
 					required
 				/>
 				<TextField

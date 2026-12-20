@@ -47,7 +47,7 @@ export function CampaignSend({ id }: { id: string }) {
 		<>
 			<Button
 				type="button"
-				variant="primary"
+				variant="secondary"
 				onClick={() => {
 					mutation.reset();
 					setOpen(true);

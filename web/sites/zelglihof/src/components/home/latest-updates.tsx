@@ -47,7 +47,7 @@ export function LatestUpdates({ updates }: { updates: UpdateSummary[] }) {
 						>
 							<AssetImage
 								src={update.image}
-								alt=""
+								alt={update.imageAlt}
 								sizes={
 									index === 0
 										? "(min-width: 768px) 66vw, 100vw"

@@ -5,3 +5,4 @@
 # and the password is supplied separately (DR-11).
 DATABASE_URL=postgresql://postgres:5432/{{ vault_postgres_db }}
 JUBLAWOMA_DATABASE_PASSWORD={{ vault_jublawoma_database_password }}
+MESSAGING_SENDER_EMAIL={{ vault_messaging_sender_email | default(vault_messaging_smtp_username) }}

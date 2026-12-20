@@ -4,9 +4,11 @@ import { Children, type ReactNode } from "react";
 /*
  * Status callouts follow design.oliumbi: subtler status tint, 2px left rule,
  * geometric glyph (square = error, circle = success), mono label and plain
- * sentence in --fg. The slot is reserved and stays invisible while empty, so
- * feedback never moves what is around it. `info` is not a status: it is a
- * quiet neutral note with no status hue.
+ * sentence in --fg. The slot reserves 60px — enough for the label and one
+ * sentence — and stays invisible while empty, so feedback never moves what is
+ * around it. Callers whose messages can wrap further (login failure, form
+ * conflict feedback) wrap the Alert in a slot measured for that longest state.
+ * `info` is not a status: it is a quiet neutral note with no status hue.
  */
 
 const tones = {
@@ -60,9 +62,11 @@ function CircleGlyph() {
 
 export function Alert({
 	tone = "error",
+	className,
 	children,
 }: {
 	tone?: keyof typeof tones;
+	className?: string;
 	children?: ReactNode;
 }) {
 	const content = Children.toArray(children);
@@ -71,11 +75,11 @@ export function Alert({
 		<div
 			role={tone === "error" ? "alert" : "status"}
 			aria-live={tone === "error" ? "assertive" : "polite"}
-			className="min-h-11"
+			className={["min-h-15", className ?? ""].join(" ")}
 		>
 			{content.length ? (
 				<div
-					className={`status-reveal flex min-h-11 items-start gap-3 border-l-2 px-3 py-2.5 text-sm ${style.box}`}
+					className={`status-reveal flex min-h-15 items-start gap-3 border-l-2 px-3 py-2.5 text-sm ${style.box}`}
 				>
 					{style.glyph ? (
 						<span className={`mt-1 shrink-0 ${style.label}`} aria-hidden="true">

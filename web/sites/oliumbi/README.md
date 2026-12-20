@@ -16,7 +16,9 @@ database use is the shared anonymous page counter, disclosed in the footer.
   versioned query strings and `font-display: swap`. Only Geist is preloaded.
 - One contained Signal-built atmosphere cover holds the chip and the `oliumbi`
   display title; the rest of the page stays monochrome on calm surfaces. A
-  numbered destination index uses instant full-row inversion on hover.
+  numbered destination index lists each family site and code destination with a
+  short description, domain and instant full-row inversion on hover; canonical
+  and `og:url` metadata point at `https://oliumbi.ch/`.
 - The mark is the generated `oliumbi` notation (`arc 3-4,1-2 !tr` · `sqr 1,1` ·
   `arc 1-2,3-4 !bl`) as an adaptive inline SVG; `public/favicon.svg` is its
   standalone light-canvas export. The wordmark is the one-word Newsreader 500

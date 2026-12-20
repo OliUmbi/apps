@@ -18,7 +18,7 @@ import { DateField } from "../../ui/date-field";
 import { TextField } from "../../ui/text-field";
 import type { EditorFieldsProps } from "../content-form";
 import { ImageThumbnail } from "../display";
-import { CheckboxField } from "../editor-controls";
+import { ToggleField } from "../editor-controls";
 import { ImageField } from "../image-field";
 import { MarkdownField } from "../markdown-field";
 import { PageCollection } from "../page-collection";
@@ -133,7 +133,7 @@ function ArticleFields({
 				required
 				onChange={(value) => onChange("body", value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="published"
 				label={m.studio_field_published()}
 				value={values.published}

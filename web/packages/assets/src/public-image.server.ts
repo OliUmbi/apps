@@ -1,7 +1,17 @@
 import { idSchema } from "@oliumbi/contracts";
+import { z } from "zod";
 import { type PublicImageSize, publicImageSizes } from "./sizes";
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const META_BATCH_SIZE = 100;
+
+function assetServiceBaseUrl() {
+	return (
+		process.env.ASSETS_SERVICE_URL ??
+		process.env.ASSETS_PUBLIC_URL ??
+		"http://localhost:8083"
+	);
+}
 
 function imageUrl(baseUrl: string, id: string, size: PublicImageSize = "xl") {
 	return new URL(`/images/${encodeURIComponent(id)}?size=${size}`, baseUrl)
@@ -17,13 +27,7 @@ export async function proxyPublicImage(request: Request, id: string) {
 	const validator = request.headers.get("If-None-Match");
 	if (validator) requestHeaders.set("If-None-Match", validator);
 	const response = await fetch(
-		imageUrl(
-			process.env.ASSETS_SERVICE_URL ??
-				process.env.ASSETS_PUBLIC_URL ??
-				"http://localhost:8083",
-			parsedId.data,
-			size,
-		),
+		imageUrl(assetServiceBaseUrl(), parsedId.data, size),
 		{
 			headers: requestHeaders,
 			signal: AbortSignal.any([
@@ -41,7 +45,61 @@ export async function proxyPublicImage(request: Request, id: string) {
 		return new Response(null, { status: 304, headers });
 	if (!response.ok) {
 		await response.body?.cancel();
-		return new Response(null, { status: response.status });
+		return new Response(null, { status: response.status, headers });
 	}
 	return new Response(response.body, { status: response.status, headers });
+}
+
+const metaSchema = z.array(
+	z.object({ id: idSchema, alt: z.string() }).transform((entry) => entry),
+);
+
+/*
+ * Canonical alt text for the images a page is about to render, fetched from
+ * the assets service's public metadata endpoint in bounded batches. Any
+ * failure degrades to an empty map so callers keep their record-title
+ * fallback instead of failing the page.
+ */
+export async function fetchPublicImageAlts(
+	ids: readonly (string | null | undefined)[],
+): Promise<Map<string, string>> {
+	const unique = [
+		...new Set(
+			ids.filter(
+				(id): id is string =>
+					typeof id === "string" && idSchema.safeParse(id).success,
+			),
+		),
+	];
+	const alts = new Map<string, string>();
+	const baseUrl = assetServiceBaseUrl();
+	for (let offset = 0; offset < unique.length; offset += META_BATCH_SIZE) {
+		const batch = unique.slice(offset, offset + META_BATCH_SIZE);
+		const url = new URL("/image-meta", baseUrl);
+		for (const id of batch) url.searchParams.append("ids", id);
+		try {
+			const response = await fetch(url, {
+				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			});
+			if (!response.ok) continue;
+			const parsed = metaSchema.safeParse(await response.json());
+			if (parsed.success) {
+				for (const entry of parsed.data) alts.set(entry.id, entry.alt);
+			}
+		} catch {
+			// The page still renders with titles as alt text.
+		}
+	}
+	return alts;
+}
+
+/** The asset's own alt text when present, otherwise the caller's fallback. */
+export function imageAlt(
+	alts: ReadonlyMap<string, string>,
+	id: string | null | undefined,
+	fallback = "",
+): string {
+	if (!id) return fallback;
+	const alt = alts.get(id)?.trim();
+	return alt ? alt : fallback;
 }

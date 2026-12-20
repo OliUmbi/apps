@@ -28,11 +28,16 @@ has no migration file and no table. V008–V010 define the three site schemas
 keys and unique indexes on the five public-submission tables. V011 adds the
 anonymous `analytics.view_daily` counter in the V001 `analytics` schema. V012
 adds the optional `list_unsubscribe` URL to the queue and delivery records, so
-subscriber mail can carry one-click unsubscribe headers. Every table carries
-`created_at` and `updated_at`, except the append-only `studio.audit_event`
-(`created_at` only) and the pre-aggregated `analytics.view_daily` (`day` is its
-date). A future Oliumbi table set starts after the last applied migration, not
-at a reserved number.
+subscriber mail can carry one-click unsubscribe headers. V013 adds account
+notification channel switches (`studio.account_notification.in_app`/`email`),
+the per-account `studio.notification` inbox and the `studio.notification_recipient`
+view with narrow site-role grants (SELECT on the view and preference table,
+INSERT on inbox rows). V014 adds the canonical `assets.image.alt` text (≤ 300
+characters, `image_alt_length` CHECK). Every table carries `created_at` and
+`updated_at`, except the append-only `studio.audit_event` (`created_at` only),
+the per-account `studio.notification` inbox (`created_at` and `read_at`) and the
+pre-aggregated `analytics.view_daily` (`day` is its date). A future Oliumbi
+table set starts after the last applied migration, not at a reserved number.
 
 V001 reserves the `oliumbi` content schema and creates its role, but there is no
 Oliumbi content migration and no table. The role is provisioned only for the
@@ -101,6 +106,10 @@ D4); shared spelling is not shared meaning.
 | `zelglihof.campaign` | `campaign_status_domain`: see vocabulary |
 | `zelglihof.inquiry` | `inquiry_status_domain`: see vocabulary; `inquiry_subject_domain`: `subject IN ('hofladen', 'reservation', 'hof', 'other')` |
 | `messaging.message` | `message_attempt_count_nonnegative`: `attempt_count >= 0`; `message_lifecycle`: each status requires its own `available_at`/`locked_at`/`finished_at`/`attempt_count` combination |
+| `assets.image` | `image_alt_length`: `char_length(alt) <= 300` |
+| `studio.notification` | `notification_title_length`: 1–240 characters; `notification_body_length`: ≤ 4000 characters |
+| `assets.image` | `image_alt_length`: `char_length(alt) <= 300` |
+| `studio.notification` | `notification_title_length`: 1–240 characters; `notification_body_length`: ≤ 4000 characters |
 | `messaging.message_attempt` | `message_attempt_number_positive`: `attempt_number > 0`; `message_attempt_lifecycle`: open attempts carry no result; finished attempts carry an outcome and its detail |
 
 Importing legacy data must validate against these rules. Known friction:

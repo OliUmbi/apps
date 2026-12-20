@@ -65,7 +65,10 @@ Recovery, invitations and MFA stay out of scope until public accounts exist.
   (against a fixed dummy hash for the unknown case) and return the same bare 401,
   so response shape and timing do not reveal whether an account exists.
 - **Permissions** are strings on accounts (`studio.admin`, `<site>.manage`, ...).
-  There is no separate role catalog yet. Grant and revoke are idempotent.
+  Identity stores and returns the strings; Studio owns the role catalog that
+  names and explains them (Administrator and per-site Redaktion). Grant and
+  revoke are idempotent. Account notification preferences and the inbox are
+  Studio data keyed by account id, not identity tables.
 - **Sessions** are random 256-bit tokens, valid for seven days. Identity stores
   only their SHA-256 hashes and revokes them server-side on password change or
   account disable. Revoking is idempotent; an unknown, expired or already-revoked

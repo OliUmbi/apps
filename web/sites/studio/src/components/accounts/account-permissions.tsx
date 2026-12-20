@@ -1,70 +1,105 @@
 import { m } from "@oliumbi/i18n/messages";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ShieldCheck } from "lucide-react";
-import { permissionSchema } from "../../model/accounts";
-import { studioSites } from "../../model/sites";
-import { getAccount, setPermission } from "../../server/accounts.functions";
+import { useEffect, useState } from "react";
+import { studioRoles } from "../../model/permissions";
+import { setPermission } from "../../server/accounts.functions";
 import { Alert } from "../ui/alert";
-import { Checkbox } from "../ui/checkbox";
 import { ListShell } from "../ui/list";
 import { Panel } from "../ui/panel";
+import { SwitchField } from "../ui/switch";
+import { Body } from "../ui/text";
 
-export function AccountPermissions({ accountId }: { accountId: string }) {
+/*
+ * Roles are a catalog, not a bag of strings: Administrator covers Studio and
+ * every site, each site editorship covers that one site's work (content,
+ * media, submissions, newsletter, traffic). Notification availability follows
+ * the same roles, so removing a site role also removes its notification rows
+ * from the preferences panel below.
+ */
+export function AccountPermissions({
+	accountId,
+	permissions,
+}: {
+	accountId: string;
+	permissions: string[];
+}) {
 	const cache = useQueryClient();
 	const router = useRouter();
-	const fetchAccount = useServerFn(getAccount);
-	const permission = useServerFn(setPermission);
-	const details = useQuery({
-		queryKey: ["account", accountId],
-		queryFn: () => fetchAccount({ data: accountId }),
-	});
-	const changePermission = useMutation({
-		mutationFn: permission,
-		onSuccess: async () => {
-			await cache.invalidateQueries({ queryKey: ["account", accountId] });
+	const grant = useServerFn(setPermission);
+	const [local, setLocal] = useState(permissions);
+	const [failed, setFailed] = useState(false);
+	useEffect(() => setLocal(permissions), [permissions]);
+	const change = useMutation({
+		mutationFn: (input: { permission: string; granted: boolean }) =>
+			grant({
+				data: {
+					id: accountId,
+					permission: input.permission as Parameters<
+						typeof grant
+					>[0]["data"]["permission"],
+					granted: input.granted,
+				},
+			}),
+		onMutate: () => setFailed(false),
+		onSuccess: async (_data, input) => {
+			setLocal((current) =>
+				input.granted
+					? [...new Set([...current, input.permission])]
+					: current.filter((permission) => permission !== input.permission),
+			);
+			await Promise.all([
+				cache.invalidateQueries({ queryKey: ["account", accountId] }),
+				cache.invalidateQueries({ queryKey: ["accounts"] }),
+				cache.invalidateQueries({
+					queryKey: ["notification-preferences", accountId],
+				}),
+			]);
 			await router.invalidate();
 		},
+		onError: (_error, input) => {
+			setLocal((current) =>
+				input.granted
+					? current.filter((permission) => permission !== input.permission)
+					: [...new Set([...current, input.permission])],
+			);
+			setFailed(true);
+		},
 	});
+
 	return (
 		<Panel
 			title={m.studio_permissions()}
 			description={m.studio_permissions_help()}
 			icon={ShieldCheck}
 		>
-			<ListShell>
-				{permissionSchema.options.map((value) => (
-					<div key={value} className="flex items-center gap-3 bg-bg px-3 py-1">
-						<Checkbox
-							label={permissionLabel(value)}
-							description={value}
-							checked={
-								details.data?.permissions.some(
-									(item) => item.permission === value,
-								) ?? false
-							}
-							disabled={!details.data || changePermission.isPending}
-							onChange={(granted) =>
-								changePermission.mutate({
-									data: { id: accountId, permission: value, granted },
-								})
-							}
-						/>
-					</div>
-				))}
-			</ListShell>
-			<Alert>
-				{details.isError || changePermission.isError ? m.error_generic() : null}
-			</Alert>
+			<div className="grid gap-4">
+				<ListShell>
+					{studioRoles.map((role) => (
+						<div key={role.id} className="bg-bg px-4 py-1">
+							<SwitchField
+								name={role.id}
+								label={role.label()}
+								description={role.description}
+								checked={local.includes(role.id)}
+								disabled={change.isPending}
+								onChange={(granted) => {
+									setLocal((current) =>
+										granted
+											? [...new Set([...current, role.id])]
+											: current.filter((item) => item !== role.id),
+									);
+									change.mutate({ permission: role.id, granted });
+								}}
+							/>
+						</div>
+					))}
+				</ListShell>
+				{local.length === 0 ? <Body>{m.studio_roles_empty()}</Body> : null}
+				<Alert>{failed ? m.studio_permissions_save_error() : null}</Alert>
+			</div>
 		</Panel>
-	);
-}
-
-function permissionLabel(permission: string) {
-	if (permission === "studio.admin") return m.studio_administrator();
-	return (
-		studioSites.find((site) => permission === `${site.id}.manage`)?.name ??
-		permission
 	);
 }

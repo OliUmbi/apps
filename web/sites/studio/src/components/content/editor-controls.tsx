@@ -1,7 +1,7 @@
 import { m } from "@oliumbi/i18n/messages";
-import type { ComponentProps } from "react";
-import { Checkbox } from "../ui/checkbox";
+import type { ReactNode } from "react";
 import { FieldLabel, FieldMessage, FieldRoot } from "../ui/field";
+import { NumberField as NumberFieldLeaf } from "../ui/number-field";
 import {
 	SelectItem,
 	SelectPanel,
@@ -9,44 +9,73 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "../ui/select";
-import { TextField } from "../ui/text-field";
+import { SwitchField } from "../ui/switch";
 import { displayStatus } from "./display";
 
-export function CheckboxField({
+/* Binary content settings are switches, not checkboxes: visible, published,
+ * reservable and leadership are on/off states that submit "on" when true. */
+export function ToggleField({
 	name,
 	label,
+	description,
 	value,
 	onChange,
 }: {
 	name: string;
 	label: string;
+	description?: string;
 	value: boolean;
 	onChange: (value: boolean) => void;
 }) {
 	return (
-		<Checkbox name={name} label={label} checked={value} onChange={onChange} />
+		<SwitchField
+			name={name}
+			label={label}
+			description={description}
+			checked={value}
+			onChange={onChange}
+		/>
 	);
 }
 
 export function NumberField({
+	name,
+	label,
+	hint,
 	value,
 	onChange,
 	nullable = false,
-	...props
-}: Omit<ComponentProps<typeof TextField>, "value" | "onChange" | "type"> & {
+	min,
+	max,
+	step,
+	required,
+	disabled,
+}: {
+	name: string;
+	label: string;
+	hint?: ReactNode;
 	value: number | null;
 	onChange: (value: number | null) => void;
 	nullable?: boolean;
+	min?: number;
+	max?: number;
+	step?: number;
+	required?: boolean;
+	disabled?: boolean;
 }) {
 	return (
-		<TextField
-			{...props}
-			type="number"
-			value={value === null || Number.isNaN(value) ? "" : value}
-			onChange={(event) => {
-				const input = event.target.value;
-				onChange(input === "" ? (nullable ? null : Number.NaN) : Number(input));
-			}}
+		<NumberFieldLeaf
+			name={name}
+			label={label}
+			hint={hint}
+			value={value}
+			onChange={onChange}
+			nullable={nullable}
+			min={min}
+			max={max}
+			step={step}
+			required={required}
+			disabled={disabled}
 		/>
 	);
 }

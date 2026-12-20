@@ -1,3 +1,4 @@
+import { Fieldset } from "@base-ui/react/fieldset";
 import { Form as BaseForm } from "@base-ui/react/form";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -30,18 +31,18 @@ export function FormFields({
 	children: ReactNode;
 }) {
 	return (
-		<fieldset
+		<Fieldset.Root
 			disabled={disabled}
 			className="grid w-full min-w-0 flex-1 content-start gap-5 py-2"
 		>
 			{children}
-		</fieldset>
+		</Fieldset.Root>
 	);
 }
 
 export function FormActions({ children }: { children: ReactNode }) {
 	return (
-		<aside className="grid w-full gap-3 max-lg:sticky max-lg:bottom-0 max-lg:z-[var(--z-subnav)] max-lg:border-y max-lg:border-line max-lg:bg-bg max-lg:py-4 lg:sticky lg:top-24 lg:w-64">
+		<aside className="grid w-full content-start gap-3 lg:sticky lg:top-24 lg:w-64">
 			{children}
 		</aside>
 	);

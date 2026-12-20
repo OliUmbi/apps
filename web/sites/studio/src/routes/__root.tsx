@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { NotFound } from "../components/not-found";
+import { TooltipProvider } from "../components/ui/tooltip";
 import "../styles.css";
 
 export const Route = createRootRoute({
@@ -33,8 +34,10 @@ function RootDocument({ children }: { children: ReactNode }) {
 				<HeadContent />
 			</head>
 			<body className="h-dvh min-h-full">
-				{children}
-				<Scripts />
+				<TooltipProvider>
+					{children}
+					<Scripts />
+				</TooltipProvider>
 			</body>
 		</html>
 	);

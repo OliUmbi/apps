@@ -314,6 +314,37 @@
 	}
 }
 
+.field-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+}
+
+.field-error::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin-top: 4px;
+	background: currentColor;
+}
+
+.field-success {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+}
+
+.field-success::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	margin-top: 4px;
+	border-radius: 9999px;
+	background: currentColor;
+}
+
 /* ---------- Atmosphere · one field, built from Signal only -----------------
    Recipe from design.oliumbi tokens/atmosphere.css. Always ink-based with
    paper text; scenery only — controls never sit directly on the field. */

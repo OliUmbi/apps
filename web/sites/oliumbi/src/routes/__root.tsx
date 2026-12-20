@@ -28,8 +28,12 @@ export const Route = createRootRoute({
 				content: "oliumbi — personal site and experiments.",
 			},
 			{ property: "og:type", content: "website" },
+			{ property: "og:url", content: "https://oliumbi.ch/" },
 		],
-		links: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+		links: [
+			{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+			{ rel: "canonical", href: "https://oliumbi.ch/" },
+		],
 	}),
 	component: RootComponent,
 	shellComponent: RootDocument,

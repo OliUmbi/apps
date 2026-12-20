@@ -6,7 +6,9 @@ import { listAccounts } from "../../server/accounts.functions";
 import { Alert } from "../ui/alert";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { EmptyState } from "../ui/empty-state";
 import { Avatar, ListRow, ListShell } from "../ui/list";
+import { LoadingState } from "../ui/loading";
 import { PageHeader } from "../ui/page-header";
 import { Body, Title } from "../ui/text";
 
@@ -31,37 +33,52 @@ export function AccountList({
 					</Button>
 				}
 			/>
-			<Alert>{query.isError ? m.error_generic() : null}</Alert>
-			{query.isPending && <p role="status">{m.loading()}</p>}
-			{query.isSuccess && query.data.length === 0 && <p>{m.empty()}</p>}
-			<ListShell>
-				{query.data?.map((account) => (
-					<ListRow
-						key={account.id}
-						leading={<Avatar>{account.name.slice(0, 1).toUpperCase()}</Avatar>}
-						trailing={
-							<>
-								<Badge tone="neutral">
-									{account.enabled
-										? m.studio_account_enabled()
-										: m.studio_account_disabled()}
-								</Badge>
-								<ArrowUpRight
-									size={18}
-									aria-hidden="true"
-									className="text-fg-muted"
-								/>
-							</>
-						}
-						onClick={() => onOpen(account.id)}
-					>
-						<Title as="h2" size="sm">
-							{account.name}
-						</Title>
-						<Body>{account.email}</Body>
-					</ListRow>
-				))}
-			</ListShell>
+			{query.isError ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
+					</Button>
+				</Alert>
+			) : query.isPending ? (
+				<LoadingState rows={4} />
+			) : query.data.length === 0 ? (
+				<EmptyState
+					title={m.studio_accounts_empty()}
+					description={m.studio_empty_create_hint()}
+				/>
+			) : (
+				<ListShell>
+					{query.data.map((account) => (
+						<ListRow
+							key={account.id}
+							leading={
+								<Avatar>{account.name.slice(0, 1).toUpperCase()}</Avatar>
+							}
+							trailing={
+								<>
+									<Badge tone={account.enabled ? "neutral" : "neutral"}>
+										{account.enabled
+											? m.studio_account_enabled()
+											: m.studio_account_disabled()}
+									</Badge>
+									<ArrowUpRight
+										size={18}
+										aria-hidden="true"
+										className="text-fg-muted"
+									/>
+								</>
+							}
+							onClick={() => onOpen(account.id)}
+						>
+							<Title as="h2" size="sm">
+								{account.name}
+							</Title>
+							<Body>{account.email}</Body>
+						</ListRow>
+					))}
+				</ListShell>
+			)}
 		</div>
 	);
 }

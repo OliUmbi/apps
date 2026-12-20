@@ -11,11 +11,10 @@ export const sendContactInquiry = createServerFn({ method: "POST" })
 	.handler(({ data }) => saveContactInquiry(data));
 
 function saveContactInquiry(input: ContactInput) {
-	const requestsEmail =
+	const inboxEmail =
 		process.env.ZELGLIHOF_REQUESTS_EMAIL ?? "hof@zelglihof-maegenwil.ch";
 	return createInquiryService(
 		database,
-		requestsEmail,
-		process.env.MESSAGING_SENDER_EMAIL ?? requestsEmail,
+		process.env.MESSAGING_SENDER_EMAIL ?? inboxEmail,
 	).submit(input);
 }

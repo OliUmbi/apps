@@ -34,5 +34,11 @@ export function useStudioNavigation(
 
 		openProfile: () =>
 			openSection({ site: site.id, area: "profile", section: "profile" }),
+		openNotifications: () =>
+			openSection({
+				site: site.id,
+				area: "notifications",
+				section: "notifications",
+			}),
 	};
 }

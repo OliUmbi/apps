@@ -35,9 +35,9 @@ export function FileInput({
 					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ")
 			: [
-					"flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm",
-					"border border-dashed border-line-control bg-transparent px-3 text-sm text-fg-muted",
-					"transition-colors hover:border-fg-muted hover:text-fg",
+					"flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm",
+					"border border-line-control bg-bg px-3 py-2 text-sm text-fg",
+					"transition-colors hover:border-fg-muted",
 					"focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
 					disabled ? "cursor-not-allowed opacity-40" : "",
 				].join(" ");
@@ -53,7 +53,17 @@ export function FileInput({
 					{hint ? <span className="text-xs text-fg-muted">{hint}</span> : null}
 				</>
 			) : (
-				<span>{label}</span>
+				<span className="grid min-w-0 gap-0.5">
+					<span className="flex items-center gap-2">
+						{icon}
+						{label}
+					</span>
+					{hint ? (
+						<span className="truncate text-xs font-normal text-fg-muted">
+							{hint}
+						</span>
+					) : null}
+				</span>
 			)}
 			<input
 				type="file"

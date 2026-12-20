@@ -2,7 +2,7 @@ import { m } from "@oliumbi/i18n/messages";
 import { LogOut, MenuIcon, UserRound } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { StudioNavigation, StudioWorkspace } from "../model/navigation";
-
+import { AccountNotificationBell } from "./notification-bell";
 import { StudioBrand } from "./ui/brand";
 import { Button, IconButton } from "./ui/button";
 import { Drawer, DrawerClose } from "./ui/drawer";
@@ -13,7 +13,8 @@ import { WorkspaceNavigation } from "./workspace-navigation";
 
 /*
  * The application frame: navigation rail on the left, context bar and content
- * on the right. Structure only; every visual detail is a leaf in `ui/`.
+ * on the right. Header and account footer stay fixed; only the navigation
+ * column scrolls. Structure only; every visual detail is a leaf in `ui/`.
  */
 export function AppShell({
 	workspace,
@@ -42,37 +43,33 @@ export function AppShell({
 		main.current?.focus({ preventScroll: true });
 	}, [viewKey]);
 
-	const navigation = (
-		<>
-			<WorkspaceNavigation
-				workspace={workspace}
-				navigation={actions}
-				onNavigate={() => setOpen(false)}
-			/>
-			<SidebarFooter>
-				<div className="grid gap-1">
-					<NavItem
-						icon={UserRound}
-						active={workspace.area === "profile"}
-						onClick={() => {
-							actions.openProfile();
-							setOpen(false);
-						}}
-					>
-						{actor.displayName}
-					</NavItem>
-					<Button
-						variant="ghost"
-						className="w-full justify-start"
-						onClick={onLogout}
-						disabled={logoutPending}
-					>
-						<LogOut size={16} aria-hidden="true" />
-						{logoutPending ? m.loading() : m.studio_sign_out()}
-					</Button>
-				</div>
-			</SidebarFooter>
-		</>
+	const accountFooter = (
+		<SidebarFooter>
+			<div className="grid gap-1">
+				<NavItem
+					icon={UserRound}
+					active={workspace.area === "profile"}
+					onClick={() => {
+						actions.openProfile();
+						setOpen(false);
+					}}
+				>
+					{actor.displayName}
+				</NavItem>
+				<Button
+					variant="ghost"
+					className="w-full justify-start"
+					onClick={() => {
+						setOpen(false);
+						onLogout();
+					}}
+					disabled={logoutPending}
+				>
+					<LogOut size={16} aria-hidden="true" />
+					{logoutPending ? m.loading() : m.studio_sign_out()}
+				</Button>
+			</div>
+		</SidebarFooter>
 	);
 
 	return (
@@ -90,14 +87,28 @@ export function AppShell({
 						onClick={() => actions.selectSite(workspace.site.id)}
 					/>
 				</SidebarHeader>
-				{navigation}
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<WorkspaceNavigation
+						workspace={workspace}
+						navigation={actions}
+						onNavigate={() => undefined}
+					/>
+				</div>
+				{accountFooter}
 			</Sidebar>
 
 			<Drawer open={open} onOpenChange={setOpen} title={m.navigation()}>
 				<SidebarHeader action={<DrawerClose label={m.close()} />}>
 					<StudioBrand compact />
 				</SidebarHeader>
-				{navigation}
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<WorkspaceNavigation
+						workspace={workspace}
+						navigation={actions}
+						onNavigate={() => setOpen(false)}
+					/>
+				</div>
+				{accountFooter}
 			</Drawer>
 
 			<div className="flex min-w-0 flex-1 flex-col">
@@ -113,6 +124,12 @@ export function AppShell({
 					}
 					label={context.label}
 					title={context.title}
+					trailing={
+						<AccountNotificationBell
+							active={workspace.area === "notifications"}
+							onClick={() => actions.openNotifications()}
+						/>
+					}
 				/>
 				<main
 					ref={main}
@@ -130,8 +147,13 @@ export function AppShell({
 function workspaceContext({ site, area, section }: StudioWorkspace) {
 	if (area === "profile")
 		return {
-			label: m.studio_personal_workspace(),
+			label: m.studio_account_area(),
 			title: m.studio_my_profile(),
+		};
+	if (area === "notifications")
+		return {
+			label: m.studio_account_area(),
+			title: m.studio_notifications(),
 		};
 	if (area === "administration")
 		return {

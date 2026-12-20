@@ -8,7 +8,10 @@ import { database } from "../server/database.server";
 export const submitCommitment = createServerFn({ method: "POST" })
 	.validator(commitmentSchema)
 	.handler(async ({ data }) => {
-		const result = await createDonationService(database).commit(data);
+		const result = await createDonationService(
+			database,
+			process.env.MESSAGING_SENDER_EMAIL ?? "scharleitung@jublawoma.ch",
+		).commit(data);
 		// The public form keeps its coarse "unavailable" bucket: a missing item,
 		// an inactive donation, and an oversold item all read the same to the
 		// donor. Callers that can act on the cause use the service union directly.

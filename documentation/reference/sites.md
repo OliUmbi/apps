@@ -102,10 +102,11 @@ Association site for members, parents and group leaders.
 
 ## Oliumbi
 
-The root page adopts `design.oliumbi` (design ADR 0017): an English one-page
-composition with a contained Signal-built atmosphere cover, an editorial intro,
-a numbered destination index (Jublawoma, Uncle T, Zelglihof Mägenwil, Studio,
-design.oliumbi, GitHub), dark and light modes, and the `oliumbi` mark. It has no
+The root page adopts `design.oliumbi` (design ADR 0017/0018): an English
+one-page composition with a contained Signal-built atmosphere cover, an editorial
+intro, a numbered destination index (Jublawoma, Uncle T, Zelglihof Mägenwil,
+Studio, design.oliumbi, GitHub) with a short description per destination,
+canonical metadata, dark and light modes, and the `oliumbi` mark. It has no
 content tables, no data package, no i18n package and no Java service; its only
 runtime dependency is the shared anonymous page counter. It builds as its own
 deployable image on `oliumbi.ch` (port 8004), not a Studio redirect; launch
@@ -132,8 +133,11 @@ field on sign-in and the site cover; dark-only for now. Scope:
   reviews, contact), with actor attribution;
 - clear empty/loading/error/conflict states; audit view for destructive actions.
 
-Roles describe actions (publish, media, private submissions), not one broad
-admin flag. It is not a page builder, analytics suite, CRM or marketing tool.
+Roles are a named catalog — Administrator (all sites, accounts, delivery
+history, audit) and per-site Redaktion (that site's content, media, submissions,
+newsletter, traffic) — with account-bound notification channel preferences and
+a per-account inbox. Finer per-action capabilities remain a later extension. It
+is not a page builder, analytics suite, CRM or marketing tool.
 
 ## Domain vocabulary
 

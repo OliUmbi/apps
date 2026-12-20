@@ -1,9 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
+import { Check } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 /*
  * The only dropdown. The trigger is a full-width slot so the sidebar row keeps
- * its height whether or not the menu is open.
+ * its height whether or not the menu is open. Single-choice menus use the
+ * RadioGroup / RadioItem parts so the selected option is announced as such.
  */
 
 export function MenuRoot({ children }: { children: ReactNode }) {
@@ -28,7 +30,7 @@ export function MenuPanel({ children }: { children: ReactNode }) {
 	return (
 		<Menu.Portal>
 			<Menu.Positioner className="z-[var(--z-modal)]" sideOffset={6}>
-				<Menu.Popup className="overlay-reveal w-60 rounded-md border border-line-strong bg-surface-raised p-1 text-fg">
+				<Menu.Popup className="overlay-reveal w-64 rounded-md border border-line-strong bg-surface-raised p-1 text-fg">
 					{children}
 				</Menu.Popup>
 			</Menu.Positioner>
@@ -47,5 +49,29 @@ export function MenuItem({
 		>
 			{children}
 		</Menu.Item>
+	);
+}
+
+export function MenuRadioGroup({
+	children,
+	...props
+}: ComponentProps<typeof Menu.RadioGroup> & { children: ReactNode }) {
+	return <Menu.RadioGroup {...props}>{children}</Menu.RadioGroup>;
+}
+
+export function MenuRadioItem({
+	children,
+	...props
+}: ComponentProps<typeof Menu.RadioItem> & { children: ReactNode }) {
+	return (
+		<Menu.RadioItem
+			className="grid min-h-11 cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 rounded-sm px-3 text-sm text-fg data-highlighted:bg-fg data-highlighted:text-bg"
+			{...props}
+		>
+			<Menu.RadioItemIndicator className="col-start-1">
+				<Check size={15} aria-hidden="true" />
+			</Menu.RadioItemIndicator>
+			<span className="col-start-2 truncate">{children}</span>
+		</Menu.RadioItem>
 	);
 }

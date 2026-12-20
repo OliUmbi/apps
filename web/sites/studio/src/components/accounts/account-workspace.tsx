@@ -1,14 +1,14 @@
 import { m } from "@oliumbi/i18n/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { deleteAccount, getAccount } from "../../server/accounts.functions";
 import { AccountEditor } from "../account-editor";
 import { DeleteConfirmation } from "../delete-confirmation";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
-import { Title } from "../ui/text";
+import { LoadingState } from "../ui/loading";
+import { RecordHeader } from "../ui/record-header";
 
 export function AccountWorkspace({
 	id,
@@ -32,38 +32,46 @@ export function AccountWorkspace({
 			await cache.invalidateQueries({ queryKey: ["accounts"] });
 		},
 	});
-	return (
-		<>
-			{query.data ? (
+	if (query.data) {
+		return (
+			<>
 				<AccountEditor
 					account={query.data.account}
+					permissions={query.data.permissions.map((entry) => entry.permission)}
 					onClose={onClose}
 					onDelete={() => {
 						deletion.reset();
 						setDeleting(true);
 					}}
 				/>
-			) : (
-				<div className="grid gap-6 w-full">
-					<Button variant="ghost" className="w-fit" onClick={onClose}>
-						<ArrowLeft size={16} aria-hidden="true" />{" "}
-						{m.studio_back_to_accounts()}
+				{deleting && (
+					<DeleteConfirmation
+						pending={deletion.isPending}
+						error={deletion.isError}
+						onConfirm={() => deletion.mutate(undefined, { onSuccess: onClose })}
+						onClose={() => setDeleting(false)}
+					/>
+				)}
+			</>
+		);
+	}
+	return (
+		<div className="grid w-full gap-6">
+			<RecordHeader
+				backLabel={m.studio_back_to_accounts()}
+				onBack={onClose}
+				kicker={m.studio_account_workspace()}
+				title={m.studio_account_workspace()}
+			/>
+			{query.isPending ? <LoadingState rows={4} /> : null}
+			{query.isError ? (
+				<Alert>
+					<span>{m.error_generic()}</span>
+					<Button size="sm" onClick={() => void query.refetch()}>
+						{m.retry()}
 					</Button>
-					<Title as="h1" size="lg">
-						{m.studio_accounts()}
-					</Title>
-					{query.isPending && <p role="status">{m.loading()}</p>}
-				</div>
-			)}
-			<Alert>{query.isError ? m.error_generic() : null}</Alert>
-			{deleting && (
-				<DeleteConfirmation
-					pending={deletion.isPending}
-					error={deletion.isError}
-					onConfirm={() => deletion.mutate(undefined, { onSuccess: onClose })}
-					onClose={() => setDeleting(false)}
-				/>
-			)}
-		</>
+				</Alert>
+			) : null}
+		</div>
 	);
 }

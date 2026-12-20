@@ -2,6 +2,7 @@ import { Button } from "@base-ui/react/button";
 import { m } from "@oliumbi/i18n/messages";
 import { ArrowRight } from "lucide-react";
 import type { StudioSectionId } from "../model/navigation";
+import { groupSections } from "../model/section-groups";
 import type { StudioSite } from "../model/sites";
 import { PublicSiteLink } from "./content/public-site-link";
 import { TrafficOverview } from "./traffic-view";
@@ -15,6 +16,10 @@ export function SiteOverview({
 	site: StudioSite;
 	onSelectSection: (section: StudioSectionId) => void;
 }) {
+	const groups = groupSections(
+		site.sections.filter((item) => item.id !== "overview"),
+	);
+	let row = 0;
 	return (
 		<div className="grid gap-8">
 			<AtmospherePanel layout="cover">
@@ -35,32 +40,41 @@ export function SiteOverview({
 				<PublicSiteLink site={site.id} />
 			</div>
 			<div className="grid border-t border-line">
-				{site.sections
-					.filter((item) => item.id !== "overview")
-					.map((item, index) => (
-						<Button
-							key={item.id}
-							className="group grid min-h-24 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-4 border-b border-line px-2 py-5 text-left hover:bg-fg hover:text-bg"
-							onClick={() => onSelectSection(item.id)}
-						>
-							<span className="pt-1 font-mono text-xs tabular-nums tracking-label text-fg-muted group-hover:text-bg">
-								{String(index + 1).padStart(2, "0")}
-							</span>
-							<span className="grid gap-1.5">
-								<span className="text-xl font-semibold tracking-title md:text-2xl">
-									{item.label()}
-								</span>
-								<span className="max-w-measure text-sm leading-6 text-fg-muted group-hover:text-bg">
-									{item.description()}
-								</span>
-							</span>
-							<ArrowRight
-								className="mt-1.5 shrink-0 text-fg-muted transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-bg"
-								size={18}
-								aria-hidden="true"
-							/>
-						</Button>
-					))}
+				{groups.map((group) => (
+					<section key={group.group} className="grid">
+						<h2 className="border-b border-line px-2 pb-2 pt-5 font-mono text-xs font-medium uppercase tracking-label text-fg-muted">
+							{group.label}
+						</h2>
+						{group.items.map((item) => {
+							row += 1;
+							const index = row;
+							return (
+								<Button
+									key={item.id}
+									className="group grid min-h-24 w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-4 border-b border-line px-2 py-5 text-left hover:bg-fg hover:text-bg"
+									onClick={() => onSelectSection(item.id)}
+								>
+									<span className="pt-1 font-mono text-xs tabular-nums tracking-label text-fg-muted group-hover:text-bg">
+										{String(index).padStart(2, "0")}
+									</span>
+									<span className="grid gap-1.5">
+										<span className="text-xl font-semibold tracking-title md:text-2xl">
+											{item.label()}
+										</span>
+										<span className="max-w-measure text-sm leading-6 text-fg-muted group-hover:text-bg">
+											{item.description()}
+										</span>
+									</span>
+									<ArrowRight
+										className="mt-1.5 shrink-0 text-fg-muted transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-bg"
+										size={18}
+										aria-hidden="true"
+									/>
+								</Button>
+							);
+						})}
+					</section>
+				))}
 			</div>
 			<TrafficOverview site={site.id} />
 		</div>

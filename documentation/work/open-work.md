@@ -544,8 +544,9 @@ Remaining product features are deliberately deferred until after launch; see
 - [ ] Zelglihof: use real farm photos. (placeholder farm counts and crop names
   remain owner-executed; see Z-04 in the
   [refactoring handoff](../history/refactoring-web-sites.md))
-- [ ] Studio: simplify mobile lists. (Unsaved-edit protection landed as TD-09,
-  resolved 2026-11; the list navigation itself is still a design task.)
+- [x] Studio: simplify mobile lists. (resolved 2026-12 in the Studio design
+  pass: stacked mobile collection rows, record headers, reserved states and a
+  fixed-rail drawer; verified at 320–1440px.)
 - [x] Oliumbi: finish the placeholder's rough edges. (implemented in PH-11 -
   `robots.txt`, a sitemap, branded 404 and error boundaries, and a file check
   regression test.)
@@ -557,8 +558,11 @@ Remaining product features are deliberately deferred until after launch; see
   Lighthouse accessibility is 100 on the Uncle-T inquiry, Jublawoma join,
   Zelglihof contact and Oliumbi home pages (2026-11). A 390px overflow audit is
   clean across the static pages of all four sites, including the long German
-  legal headings. Remaining: the manual keyboard, contrast, mobile-menu and
-  translation pass.
+  legal headings. Studio got a 2026-12 accessibility pass: axe 0 violations on
+  login/overview/images/profile/notifications, German Base UI validation, 0px
+  overflow at 320–1440 and a measured zero-shift login; Oliumbi's index gained
+  descriptions. Remaining: the manual keyboard, contrast, mobile-menu and
+  translation pass across the public sites.
 - [x] Contrast follow-up (2026-11 audit): Studio file-input, button and
   filter-chip borders, Zelglihof secondary CTA outlines, the Jublawoma success
   token and the Oliumbi skip-link focus ring are fixed. The remaining items are
@@ -606,6 +610,43 @@ Remaining product features are deliberately deferred until after launch; see
   notes and fold them into [sites](../reference/sites.md) and the migration
   inventory.
 
+## Studio design & workflow pass (2026-12)
+
+Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
+
+- [x] Login copy explains what Studio is and who assigns access; failure
+  message sits in a measured 7rem slot with 0px shift at 320/390/1440 (verified
+  in headless Chromium) and 0 axe violations on login/overview/images/profile/
+  notifications.
+- [x] Navigation rethought: grouped site rail (Inhalte, Angebot, Verein,
+  Spenden, Kommunikation, Medien), fixed header/nav-scroll/account footer, mobile
+  drawer mirror, record headers naming the actual record, create action only in
+  the list header, responsive stacked rows at 320–1440 with 0px overflow.
+- [x] Lists, records and forms define loading skeletons, empty states, retry
+  errors, missing-record states and reserved feedback; ContentForm fills German
+  Base UI field errors from the shared Zod schemas, reserves the conflict/reload
+  slot and guards dirty navigation; Base UI extended with Switch, NumberField,
+  Toolbar + Tooltip, Collapsible, Toggle, Fieldset and Form validation; native
+  constraint attributes stripped so browser-language messages never appear.
+- [x] Permissions: Studio role catalog (Administrator and per-site Redaktion)
+  shown as named switches with descriptions; server rule unchanged and tested
+  against the model helper.
+- [x] Notifications: account-bound event catalog, channel preferences, inbox
+  rows/read state/deep links, recipient view and transaction dispatch; see D39.
+- [x] Images & alt text: canonical `assets.image.alt` (V014), alt search,
+  upload-dialog alt collection, inline blur/Enter alt editing with reserved
+  status line, visibility switch, library tile grid; public sites consume
+  `/image-meta` with title fallback.
+- [x] Newsletter verified across an audience span: 150-address lifecycle test
+  (request/confirm/pending/unsubscribed, two campaigns across queue batches,
+  unique per-recipient unsubscribe links + one-click unsubscribe) plus existing
+  205 batch, 500 bound and concurrency suites; all green.
+- [x] `oliumbi.ch` root page refined with per-destination descriptions and
+  canonical/og:url metadata.
+- [x] Verification: `pnpm check`, `pnpm typecheck`, 208 unit tests, 98
+  PostgreSQL integration tests (with local Postgres; role override documented in
+  the session), Java assets tests, Studio build and Playwright/axe flows.
+
 ## Later
 
 - [x] Add Grafana dashboards for the service, queue, edge and Postgres series as
@@ -624,20 +665,24 @@ Remaining product features are deliberately deferred until after launch; see
   be a no-op. (resolved in PH-3 - a same-address correction writes nothing and
   sends nothing; Studio distinguishes unchanged, confirmation-sent and
   unsubscribed corrections.)
-- [ ] After launch by the go-live plan: connect notifications to users with site
-  access. Choose event names and initial subscribers, and add the Studio inbox
-  (in-app notification and read state) that replaces per-site request mail.
-  Jublawoma donation commitments need a notification path in the same round;
-  today they are visible in Studio only.
-  `studio.account_notification` has no event catalog or dispatch contract yet.
+- [x] Connect notifications to users with site access. (resolved 2026-12, D39:
+  event catalog in `@oliumbi/contracts/notifications.ts`; account-bound channel
+  preferences in `studio.account_notification`; per-account inbox and read state
+  in `studio.notification`; recipient view + site-role grants in V013; dispatch
+  inside the submission transaction for Zelglihof inquiry/reservation, Uncle-T
+  inquiry and Jublawoma donation commitments; profile/account switches and top-bar
+  bell inbox verified in Playwright. Future events still need to be added to the
+  catalog, Studio event definitions and the site service together.)
 - [ ] After launch by the go-live plan: show campaign delivery results per
   recipient. Agree retry rules for failed and uncertain sends, a suppression
   list for hard bounces, and provider-paced campaign sending so a large send
   cannot sit ahead of transactional mail.
 - [ ] After launch by the go-live plan: allowed senders and per-site SMTP. The
   current stack authenticates as `root@oliumbi.ch` and uses it as the single
-  `From`; `*_REQUESTS_EMAIL` / `*_NEWSLETTER_EMAIL` remain recipients/Reply-To,
-  and `List-Unsubscribe` one-click headers are implemented (2026-11-28). Add
+  `From`; `*_REQUESTS_EMAIL` remains Reply-To/site inbox for customer
+  confirmations (team notifications are account-bound since D39) and
+  `*_NEWSLETTER_EMAIL` is the newsletter identity; `List-Unsubscribe` one-click
+  headers are implemented (2026-11-28). Add
   per-site/per-purpose credentials and a mail-account selector before expanding
   the sender set. Set retention rules for messages, tokens and personal data.
 - [ ] After launch by the go-live plan: give the Zelglihof newsletter its own
@@ -651,7 +696,11 @@ Remaining product features are deliberately deferred until after launch; see
   `/documents/{slug}` route, no replace-file operation and no public URL in
   Studio, so the files remain static and are replaced by a deploy.
 - [ ] After launch by the go-live plan: clarify image publication and retention
-  when linked content outlives an image.
+  when linked content outlives an image. (2026-12: canonical alt text, library
+  search, upload-dialog alt collection and a usage-free delete guard exist; an
+  asset usage view and link-aware delete confirmation remain open.) (2026-12: canonical alt text, library
+  search, upload-dialog alt collection and a usage-free delete guard exist; an
+  asset usage view and link-aware delete confirmation remain open.)
 - [ ] After launch: let the Zelglihof owner edit the Kulturen page images and
   the Über uns farm details in Studio. The crops (name, body, season, photo,
   alt text, order) are hardcoded in
@@ -662,7 +711,8 @@ Remaining product features are deliberately deferred until after launch; see
   page still renders when a field is empty.
 - [ ] Extend the Oliumbi root page with real personal content (portfolio/CV,
   projects, writing, contact and legal pages) when it exists; the root page in
-  `design.oliumbi` and apex route are built.
+  `design.oliumbi` and apex route are built, and the 2026-12 pass added
+  per-destination descriptions and canonical metadata.
 - [x] Translate the remaining hard-coded labels and content in Studio and the
   public sites. (resolved 2026-11-13: editor validation messages, `gelöscht`
   edge labels, audit action/entity/summary labels, message status labels and the

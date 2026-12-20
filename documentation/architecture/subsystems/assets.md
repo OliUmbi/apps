@@ -9,7 +9,9 @@ Full behavior and limits: [services/assets/README.md](../../../services/assets/R
 
 Accept an upload, validate it, derive bounded renditions, store it immutably, and
 serve it with correct caching. Public reads are unauthenticated only for visible
-assets; every management operation requires the internal bearer token.
+assets; every management operation requires the internal bearer token. Every
+image also carries one canonical alt text (`alt`, up to 300 characters, default
+empty, migration V014) that content and the public sites use.
 
 ## Inside
 
@@ -58,12 +60,29 @@ tracking is process-local.
    management-only; current PDFs ship as static site files.
 2. A conditional request returns 304.
 3. Unknown ids and mismatched sites return 404 everywhere, including deletion.
+4. `GET /image-meta?ids=...` (public, unauthenticated) returns `{id, alt}` for
+   up to 100 visible images per request; unknown or hidden ids are omitted.
+   Site servers batch-fetch alt text per page and fall back to the record title
+   on missing alt or service failure. The path is `/image-meta` rather than
+   `/images/meta` because `/images/{id}` is a UUID route.
+
+## Management API additions
+
+- `PATCH /internal/images/{id}?site=...` with `{"alt": "..."}` updates and trims
+  the canonical alt text on the locked image row (≤ 300 chars; unknown/foreign
+  ids 404, like visibility).
+- `GET /internal/images?site=&visible=&search=&page=&size=` filters by
+  case-insensitive alt text when `search` is present; Studio uses it for the
+  library and picker search.
+- Upload metadata JSON accepts `alt` alongside `visible`; the response includes
+  `alt`. Documents do not carry alt text.
 
 ## Limits
 
 | Kind | Limit |
 | --- | --- |
 | image upload | 20 MiB, 40 megapixels, 12,000 px maximum side |
+| image alt text | 300 characters (`image_alt_length` CHECK) |
 | PDF | 50 MiB |
 | variants | configured widths, qualities and byte budgets |
 

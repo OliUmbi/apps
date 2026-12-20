@@ -55,7 +55,7 @@ export function SubscriberEmailForm({
 	return (
 		<>
 			<Form
-				className="flex items-end gap-3 max-md:flex-col"
+				className="grid gap-4"
 				onSubmit={(event) => {
 					event.preventDefault();
 					if (correction.isPending) return;
@@ -63,24 +63,24 @@ export function SubscriberEmailForm({
 					correction.mutate(email);
 				}}
 			>
-				<div className="grow">
-					<TextField
-						key={subscriber.email}
-						name="email"
-						label={m.email()}
-						type="email"
-						defaultValue={subscriber.email}
-						disabled={correction.isPending}
-						required
-					/>
-				</div>
-				<Button
-					type="submit"
-					variant="secondary"
+				<TextField
+					key={subscriber.email}
+					name="email"
+					label={m.email()}
+					type="email"
+					defaultValue={subscriber.email}
 					disabled={correction.isPending}
-				>
-					{correction.isPending ? m.saving() : m.save()}
-				</Button>
+					required
+				/>
+				<div className="flex flex-wrap items-start gap-2">
+					<Button
+						type="submit"
+						variant="secondary"
+						disabled={correction.isPending}
+					>
+						{correction.isPending ? m.saving() : m.save()}
+					</Button>
+				</div>
 			</Form>
 			<Alert tone={feedback === "corrected" ? "success" : "error"}>
 				{message}

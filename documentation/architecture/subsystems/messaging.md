@@ -48,7 +48,10 @@ and localization remain producer responsibilities. `list_unsubscribe` is an
 optional absolute URL for subscriber mail; the delivery layer wraps it in
 `List-Unsubscribe` and adds `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
 Messaging consumes `type = 'email'` only; other types stay untouched for a
-future consumer.
+future consumer. Team notifications (inquiries, reservations, donation
+commitments) now fan out through the same queue to subscribed account email
+addresses; the fixed site request mailbox remains only as Reply-To for customer
+confirmations.
 
 ## Flow
 

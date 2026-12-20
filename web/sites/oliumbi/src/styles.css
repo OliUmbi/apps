@@ -665,6 +665,14 @@ main:focus-visible {
 	text-wrap: balance;
 }
 
+.index-description {
+	max-width: var(--layout-measure);
+	font-size: var(--text-base);
+	line-height: var(--leading-body);
+	color: var(--fg-muted);
+	text-wrap: pretty;
+}
+
 .index-meta {
 	font-family: var(--font-mono);
 	font-size: var(--text-xs);
@@ -688,6 +696,7 @@ main:focus-visible {
 
 .index-row:hover .index-num,
 .index-row:hover .index-meta,
+.index-row:hover .index-description,
 .index-row:hover .index-arrow {
 	color: var(--bg);
 }

@@ -57,7 +57,7 @@ old one; do not silently rewrite history.
 | O-006 | **Ratified 2026-11.** Local password accounts: identity stores only BCrypt hashes, session tokens are random 256-bit values stored as SHA-256 hashes, and services use internal bearer tokens from the environment. Sessions last seven days and are revoked server-side on password change or account disable. No MFA, recovery or invitations until public accounts exist. The first administrator is a one-time Ansible playbook (`ansible/playbooks/first-admin.yml`), never a migration seed. Threat model under [launch decisions](#launch-decisions-2026-11). |
 | O-007 | Content is site-specific and custom-built; explicitly not a generic CMS. Scope in [sites](sites.md). |
 | O-008 | Private server, media on disk, no CDN; reasonable default limits; revisit when relevant. |
-| O-009 | Email via SMTP from the domain provider, deliberately simple now. Where a site sends mail, two identities: a **requests** inbox (`hof@`, `info@`) for form notifications and Reply-To, and a **newsletter@** sending identity for subscriber mail — separated so bulk mail cannot damage the deliverability of confirmations, and replies still reach a human. Jublawoma publishes `scharleitung@` as a contact address but sends no form notification today. Strategy reviewed later. |
+| O-009 | Email via SMTP from the domain provider, deliberately simple now. Where a site sends mail, two identities: a **requests** inbox (`hof@`, `info@`) for Reply-To and customer confirmations, and a **newsletter@** sending identity for subscriber mail — separated so bulk mail cannot damage the deliverability of confirmations, and replies still reach a human. *(2026-12, D39: team form notifications now go to subscribed accounts by email and Studio inbox; the requests address is no longer the recipient of team notifications.)* Strategy reviewed later. |
 | O-010 | **Ratified 2026-11.** Flyway owns schema and constraints; migrations live in `database/migrations`; one schema per capability as defined in V001. Pre-launch migration files are edited in place and the local database is recreated. Freeze the baseline at the first accepted production import; afterwards use expand → backfill → verify → contract. The one-shot migrator runs before the apps on every deploy, so no two migrators race. |
 | O-011 | Requirements were low (monthly backups, up to a day to recover); now superseded: daily backups, pull to workstation, restore drills ([operations](../operations/README.md)). |
 | O-012 | Low availability requirements; now superseded: monitoring + alerting exist ([operations](../operations/README.md)). |
@@ -126,12 +126,13 @@ Adopted to move the server off Docker Engine ([deployment plan](../history/deplo
   legacy rotation task remains; production still uses only unique vault secrets.
 - **D17 — The pre-launch Flyway baseline stays consolidated.** Owning migration
   files are edited in place until the first accepted production import, and local
-  volumes may be rebuilt from zero. The current head is V012: V001 owns the
+  volumes may be rebuilt from zero. The current head is V014: V001 owns the
   schemas, roles (including the read-only `monitoring` role) and default
   privileges; V006 is Studio (with the audit history), V007 is intentionally
   unused (no file, so a future Oliumbi table set starts at the then-current
   head, never as an out-of-order V007), V008 Jublawoma, V009 Uncle-T, V010
-  Zelglihof, V011 analytics and V012 the optional newsletter unsubscribe column.
+  Zelglihof, V011 analytics, V012 the optional newsletter unsubscribe column,
+  V013 account notifications and inbox, and V014 canonical image alt text.
   The Oliumbi content schema and role stay in
   V001; the role is provisioned only for the shared anonymous counter.
   Submission idempotency lives in V008–V010 with the tables it protects. Once
@@ -307,7 +308,30 @@ and set the recovery and cutover boundaries.
   `oliumbi.ch` is rebuilt as the root site with both modes, Geist / Geist Mono /
   Newsreader and the `oliumbi` mark. Full rationale and the open questions live
   in design.oliumbi ADR 0017.
-
+- **D39 — Studio workflow pass: account notifications, role catalog, canonical
+  image alt text and a tested newsletter audience.** Studio's design adoption
+  becomes a full workflow contract (`web/sites/studio/DESIGN.md`): grouped site
+  navigation, fixed chrome, record headers, loading/empty/error/retry states,
+  measured stable-space slots (login 7rem, form rail 8.5rem, field lines
+  1.25rem, Alert 60px), Base UI Form/Field validation with German messages and
+  Base UI Switch/NumberField/Toolbar/Collapsible/Toggle usage. **Permissions**
+  stay identity permission strings but Studio presents a role catalog:
+  Administrator (`studio.admin`) and per-site Redaktion (`<site>.manage`).
+  **Notifications are account-bound:** the event catalog lives in
+  `@oliumbi/contracts/notifications.ts`, per-account channel choices in
+  `studio.account_notification`, inbox rows in `studio.notification`, recipients
+  resolved through the owner-rights `studio.notification_recipient` view, and
+  dispatch happens inside the public submission's transaction (Zelglihof
+  inquiry/reservation, Uncle-T inquiry, Jublawoma donation commitment).
+  Profile/account settings expose per-event Studio/email switches; the top-bar
+  bell opens the inbox and deep-links to records. The fixed request addresses
+  remain Reply-To only. **Image alt text** becomes canonical `assets.image.alt`
+  (V014) with library search, inline editing, upload-dialog collection and
+  public `/image-meta` batch lookup (title fallback). **Newsletter** gains a
+  150-subscriber lifecycle integration test across two campaigns plus existing
+  batch/boundary/concurrency coverage. `oliumbi.ch` gains per-destination
+  descriptions and canonical metadata. Rationale and rules are also recorded in
+  design.oliumbi ADR 0018.
 ### O-006 threat model (accepted 2026-11)
 
 Fewer than ten known users, one origin and no public registration. Session

@@ -22,7 +22,15 @@ const visibilityInput = assetInput.extend({
 	visible: z.boolean(),
 });
 const deleteAssetInput = assetInput.extend({ id: idSchema });
+const imageInput = assetInput.extend({
+	kind: z.literal("images"),
+	id: idSchema,
+});
+const imageAltInput = imageInput.extend({
+	alt: z.string().trim().max(300),
+});
 
+// The site middleware reads site and kind from either JSON or FormData.
 function assetSite(data: unknown) {
 	const parsed = assetInput.safeParse(
 		data instanceof FormData ? Object.fromEntries(data) : data,
@@ -36,7 +44,9 @@ export const listAssets = createServerFn({ method: "GET" })
 	.middleware([studioAuthorization(assetSite)])
 	.validator(listAssetInput)
 	.handler(async ({ data }) => {
-		return assets[data.kind].list(data.site, data.page, data.size);
+		return assets[data.kind].list(data.site, data.page, data.size, {
+			search: data.kind === "images" ? data.search : undefined,
+		});
 	});
 export const setAssetVisibility = createServerFn({ method: "POST" })
 	.middleware([studioAuthorization(assetSite)])
@@ -78,9 +88,32 @@ export const uploadAsset = createServerFn({ method: "POST" })
 				input.kind === "documents"
 					? slugSchema.parse(data.get("slug"))
 					: undefined;
+			const alt =
+				input.kind === "images"
+					? z
+							.string()
+							.trim()
+							.max(300)
+							.parse(data.get("alt") ?? "")
+					: undefined;
 			return assets[input.kind].upload(input.site, file, {
 				visible: data.get("visible") === "true",
 				slug,
+				alt,
 			});
 		}),
 	);
+
+export const getImageAsset = createServerFn({ method: "GET" })
+	.middleware([studioAuthorization(assetSite)])
+	.validator(imageInput)
+	.handler(async ({ data }) => {
+		return (await assets.images.get(data.site, data.id)).image;
+	});
+
+export const updateImageAlt = createServerFn({ method: "POST" })
+	.middleware([studioAuthorization(assetSite)])
+	.validator(imageAltInput)
+	.handler(async ({ data }) => {
+		return assets.images.alt(data.site, data.id, data.alt);
+	});

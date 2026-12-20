@@ -6,8 +6,8 @@ import { Kicker } from "./text";
 /*
  * Sidebar navigation. Rows are 44px and carry a 2px leading marker that is
  * always present, transparent when idle, so switching state never shifts the
- * label. The active row uses neutral inversion emphasis, leaving Signal for
- * the primary action on the page.
+ * label. Groups order the work; the active row uses neutral inversion emphasis,
+ * leaving Signal for the primary action on the page.
  */
 
 export function Nav({
@@ -33,10 +33,10 @@ export function NavSection({
 }) {
 	return (
 		<div>
-			<div className="px-3 pb-2 pt-5">
+			<div className="px-3 pb-2 pt-4">
 				<Kicker>{title}</Kicker>
 			</div>
-			{children}
+			<div className="grid gap-1">{children}</div>
 		</div>
 	);
 }

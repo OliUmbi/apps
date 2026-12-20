@@ -19,7 +19,7 @@ export function UpdatesList({ updates }: { updates: UpdateSummary[] }) {
 					>
 						<AssetImage
 							src={update.image}
-							alt=""
+							alt={update.imageAlt}
 							sizes="(min-width: 768px) 52vw, 100vw"
 							className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
 						/>

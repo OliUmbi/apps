@@ -5,25 +5,43 @@ export const Route = createFileRoute("/")({
 });
 
 const destinations = [
-	{ title: "Jublawoma", domain: "jublawoma.ch", href: "https://jublawoma.ch" },
-	{ title: "Uncle T", domain: "uncle-t.ch", href: "https://uncle-t.ch" },
+	{
+		title: "Jublawoma",
+		description:
+			"Jungwacht Blauring WOMA: club life, events, stories and the annual calendar.",
+		domain: "jublawoma.ch",
+		href: "https://jublawoma.ch",
+	},
+	{
+		title: "Uncle T",
+		description: "Private chef, catering and events in and around Aargau.",
+		domain: "uncle-t.ch",
+		href: "https://uncle-t.ch",
+	},
 	{
 		title: "Zelglihof Mägenwil",
+		description:
+			"Farm shop, seasonal crops, harvest news and product reservations.",
 		domain: "zelglihof-maegenwil.ch",
 		href: "https://zelglihof-maegenwil.ch",
 	},
 	{
 		title: "Studio",
+		description:
+			"Shared administration for content, media, submissions and accounts.",
 		domain: "studio.oliumbi.ch",
 		href: "https://studio.oliumbi.ch",
 	},
 	{
 		title: "design.oliumbi",
+		description:
+			"The design language, tokens, marks and rules behind every site.",
 		domain: "github.com/OliUmbi/design",
 		href: "https://github.com/OliUmbi/design",
 	},
 	{
 		title: "GitHub",
+		description: "Code, commits and everything between.",
 		domain: "github.com/OliUmbi",
 		href: "https://github.com/OliUmbi",
 	},
@@ -129,6 +147,7 @@ function HomePage() {
 							</span>
 							<span className="index-body">
 								<span className="index-title">{item.title}</span>
+								<span className="index-description">{item.description}</span>
 								<span className="index-meta">
 									{item.domain}
 									<span className="visually-hidden"> (opens in a new tab)</span>

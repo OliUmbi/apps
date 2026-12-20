@@ -16,7 +16,7 @@ import {
 import { TextField } from "../../ui/text-field";
 import type { EditorFieldsProps } from "../content-form";
 import { ImageThumbnail } from "../display";
-import { CheckboxField } from "../editor-controls";
+import { ToggleField } from "../editor-controls";
 import { ImageField } from "../image-field";
 import { PageCollection } from "../page-collection";
 
@@ -104,7 +104,7 @@ function MemberFields({
 				required
 				onChange={(event) => onChange("groupName", event.target.value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="leadership"
 				label={m.studio_field_leadership()}
 				value={values.leadership}

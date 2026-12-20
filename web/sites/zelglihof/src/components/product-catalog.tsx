@@ -20,7 +20,7 @@ export function ProductCatalog({ products }: { products: ProductSummary[] }) {
 					>
 						<AssetImage
 							src={product.image}
-							alt={product.name}
+							alt={product.imageAlt || product.name}
 							sizes="(min-width: 768px) 50vw, 100vw"
 							className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"
 						/>

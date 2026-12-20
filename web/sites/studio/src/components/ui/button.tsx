@@ -1,5 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps, ReactNode } from "react";
+import { Tooltip } from "@base-ui/react/tooltip";
+import type { ComponentProps, ReactNode, Ref } from "react";
+import { TooltipContent } from "./tooltip";
 
 /*
  * The only button in the app. Variants follow design.oliumbi: Signal is the
@@ -48,32 +50,46 @@ export function Button({
 	);
 }
 
+const iconButtonClass = [
+	"inline-flex size-11 shrink-0 items-center justify-center rounded-sm",
+	"text-fg-muted [transition:color,background-color_var(--duration-fast)_var(--ease-out)]",
+	"enabled:hover:bg-bg-subtle enabled:hover:text-fg data-popup-open:bg-bg-subtle data-popup-open:text-fg",
+	"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active) disabled:cursor-not-allowed disabled:opacity-40",
+].join(" ");
+
 /*
- * Square 44px icon control. The label is required because the button carries
- * no visible text.
+ * Square 44px icon control with an accessible name and a Base UI tooltip.
  */
 export function IconButton({
 	label,
 	className,
 	children,
 	...props
-}: ComponentProps<typeof BaseButton> & {
+}: Omit<ComponentProps<"button">, "ref"> & {
 	label: string;
 	children: ReactNode;
 }) {
 	return (
-		<BaseButton
-			aria-label={label}
-			className={[
-				"inline-flex size-11 shrink-0 items-center justify-center rounded-sm",
-				"text-fg-muted [transition:color,background-color_var(--duration-fast)_var(--ease-out)]",
-				"enabled:hover:bg-bg-subtle enabled:hover:text-fg",
-				"enabled:active:translate-y-px enabled:active:opacity-(--opacity-active) disabled:cursor-not-allowed disabled:opacity-40",
-				className ?? "",
-			].join(" ")}
-			{...props}
-		>
-			{children}
-		</BaseButton>
+		<Tooltip.Root>
+			<Tooltip.Trigger
+				render={(triggerProps) => {
+					const { ref, style: _style, ...rest } = triggerProps;
+					return (
+						<BaseButton
+							{...(rest as ComponentProps<typeof BaseButton>)}
+							ref={ref as Ref<HTMLButtonElement>}
+							aria-label={label}
+							className={[iconButtonClass, className ?? ""].join(" ")}
+						/>
+					);
+				}}
+				{...props}
+			>
+				{children}
+			</Tooltip.Trigger>
+			<TooltipContent>{label}</TooltipContent>
+		</Tooltip.Root>
 	);
 }
+
+export { iconButtonClass };

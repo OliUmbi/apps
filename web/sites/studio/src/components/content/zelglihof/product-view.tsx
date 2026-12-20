@@ -19,7 +19,7 @@ import { TextField } from "../../ui/text-field";
 import { ArchiveAction } from "../archive-action";
 import type { EditorFieldsProps } from "../content-form";
 import { ImageThumbnail } from "../display";
-import { CheckboxField } from "../editor-controls";
+import { ToggleField } from "../editor-controls";
 import { ImageField } from "../image-field";
 import { MarkdownField } from "../markdown-field";
 import { PageCollection } from "../page-collection";
@@ -160,13 +160,13 @@ function ProductFields({
 				nullable
 				onChange={(value) => onChange("imageId", value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="visible"
 				label={m.studio_field_visible()}
 				value={values.visible}
 				onChange={(value) => onChange("visible", value)}
 			/>
-			<CheckboxField
+			<ToggleField
 				name="reservable"
 				label={m.studio_field_reservable()}
 				value={values.reservable}
