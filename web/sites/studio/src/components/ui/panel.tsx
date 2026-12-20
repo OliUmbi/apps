@@ -17,6 +17,7 @@ export function Panel({
 	description,
 	icon: Icon,
 	aside,
+	headingAs = "h2",
 	className,
 	subgrid = false,
 	children,
@@ -26,6 +27,7 @@ export function Panel({
 	description?: ReactNode;
 	icon?: LucideIcon;
 	aside?: ReactNode;
+	headingAs?: "h2" | "h3";
 	className?: string;
 	subgrid?: boolean;
 	children: ReactNode;
@@ -41,7 +43,7 @@ export function Panel({
 			<header className="flex items-start justify-between gap-4 border-b border-line pb-4">
 				<div className="grid min-w-0 flex-1 gap-2">
 					{kicker ? <Kicker>{kicker}</Kicker> : null}
-					<Title as="h2" size="sm">
+					<Title as={headingAs} size="sm">
 						{title}
 					</Title>
 					{description ? <Body>{description}</Body> : null}

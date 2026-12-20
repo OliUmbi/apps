@@ -43,18 +43,28 @@ function logRecordFailure(error: unknown) {
 	console.error("analytics view not recorded", error);
 }
 
+export type RouteAllowlist = readonly string[] | (() => readonly string[]);
+
 export function createAnalytics(
 	database: DatabasePool,
 	site: AnalyticsSite,
-	allowed: readonly string[],
+	allowed: RouteAllowlist,
 ) {
+	// A site's route module imports the generated route tree, which imports the
+	// route modules back. Resolve the allowlist on the first request, after the
+	// module graph has finished evaluating, instead of during that cycle.
+	let resolved: readonly string[] | undefined;
+	function normalize(route: string) {
+		resolved ??= typeof allowed === "function" ? allowed() : allowed;
+		return normalizedRoute(route, resolved);
+	}
 	async function record(route: string): Promise<void> {
 		await database.db
 			.insert(viewDaily)
 			.values({
 				site,
 				day: sql`current_date`,
-				route: normalizedRoute(route, allowed),
+				route: normalize(route),
 				views: 1,
 			})
 			.onConflictDoUpdate({
@@ -93,23 +103,49 @@ export interface TrafficSummary {
 	total: number;
 	days: TrafficDay[];
 	routes: TrafficRoute[];
+	/** Routes beyond the displayed top list, aggregated into one bucket. */
+	remaining: { routes: number; views: number } | null;
+	today: number;
+	last7: number;
+	previousTotal: number;
+	peak: TrafficDay | null;
 }
 
 export async function trafficSummary(
 	database: DatabasePool,
 	site: string,
 	days = 30,
+	topRoutes = 5,
 ): Promise<TrafficSummary> {
 	const window = sql`${viewDaily.day} >= current_date - make_interval(days => ${days - 1})`;
-	const dayRows = await database.db
+	// Zero-fill the window so a quiet day keeps its place on the chart.
+	const dayResult = await database.db.execute(sql`
+		select to_char(series.day, 'YYYY-MM-DD') as day,
+			coalesce(sum(${viewDaily.views}), 0)::int as views
+		from generate_series(
+			current_date - make_interval(days => ${days - 1}),
+			current_date,
+			interval '1 day'
+		) as series(day)
+		left join ${viewDaily}
+			on ${viewDaily.site} = ${site} and ${viewDaily.day} = series.day
+		group by series.day
+		order by series.day
+	`);
+	const filledDays: TrafficDay[] = dayResult.rows.map((row) => ({
+		day: String(row.day),
+		views: Number(row.views),
+	}));
+	const [previous] = await database.db
 		.select({
-			day: viewDaily.day,
-			views: sql<number>`sum(${viewDaily.views})::int`,
+			views: sql<number>`coalesce(sum(${viewDaily.views}), 0)::int`,
 		})
 		.from(viewDaily)
-		.where(sql`${viewDaily.site} = ${site} and ${window}`)
-		.groupBy(viewDaily.day)
-		.orderBy(viewDaily.day);
+		.where(
+			sql`${viewDaily.site} = ${site}
+				and ${viewDaily.day} >= current_date - make_interval(days => ${days * 2 - 1})
+				and ${viewDaily.day} < current_date - make_interval(days => ${days - 1})`,
+		);
 	const routeRows = await database.db
 		.select({
 			route: viewDaily.route,
@@ -118,11 +154,30 @@ export async function trafficSummary(
 		.from(viewDaily)
 		.where(sql`${viewDaily.site} = ${site} and ${window}`)
 		.groupBy(viewDaily.route)
-		.orderBy(sql`sum(${viewDaily.views}) desc`)
-		.limit(25);
+		.orderBy(sql`sum(${viewDaily.views}) desc`);
+	const limit = Math.max(1, topRoutes);
+	const routes = routeRows.slice(0, limit);
+	const rest = routeRows.slice(limit);
+	const remaining = rest.length
+		? {
+				routes: rest.length,
+				views: rest.reduce((sum, row) => sum + row.views, 0),
+			}
+		: null;
+	const total = filledDays.reduce((sum, row) => sum + row.views, 0);
+	const peak = filledDays.reduce<TrafficDay | null>(
+		(best, row) =>
+			row.views > 0 && (!best || row.views > best.views) ? row : best,
+		null,
+	);
 	return {
-		total: dayRows.reduce((sum, row) => sum + row.views, 0),
-		days: dayRows,
-		routes: routeRows,
+		total,
+		days: filledDays,
+		routes,
+		remaining,
+		today: filledDays[filledDays.length - 1]?.views ?? 0,
+		last7: filledDays.slice(-7).reduce((sum, row) => sum + row.views, 0),
+		previousTotal: previous?.views ?? 0,
+		peak,
 	};
 }

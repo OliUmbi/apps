@@ -15,8 +15,8 @@ import { WorkspaceNavigation } from "./workspace-navigation";
 /*
  * The application frame: navigation rail on the left, context bar and content
  * on the right. The rail holds navigation only; the top bar carries the
- * breadcrumb trail plus the account menu and notification bell. Structure
- * only; every visual detail is a leaf in `ui/`.
+ * breadcrumb trail plus the notification bell, account and sign-out controls.
+ * Structure only; every visual detail is a leaf in `ui/`.
  */
 export function AppShell({
 	workspace,

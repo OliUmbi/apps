@@ -643,7 +643,17 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   205 batch, 500 bound and concurrency suites; all green.
 - [x] `oliumbi.ch` root page refined with per-destination descriptions and
   canonical/og:url metadata.
-- [x] Verification: `pnpm check`, `pnpm typecheck`, 208 unit tests, 98
+- [x] Overview rework, hover padding & traffic fix: analytics beacons record
+  real route ids again (the allowlist resolves lazily on first request instead
+  of during the route-tree module cycle; verified `/` and `/latest/` end to
+  end), traffic zero-fills 30 days, compares the previous period and caps the
+  top-pages list at five routes plus one remainder row; the overview leads with
+  four traffic stats, a fixed-height monochrome 30-day bar chart and the capped
+  top pages above a compact two-column directory, with the public-site link as
+  the cover's Signal primary action; hoverable list rows, table rows and
+  directory links keep content on the page edge and bleed 12–16px into the
+  gutter so hover fills have horizontal padding.
+- [x] Verification: `pnpm check`, `pnpm typecheck`, 210 unit tests, 99
   PostgreSQL integration tests (with local Postgres; role override documented in
   the session), Java assets tests, Studio build and Playwright/axe flows.
 

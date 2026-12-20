@@ -24,9 +24,7 @@ export function ListShell({
 	children: ReactNode;
 }) {
 	return (
-		<Tag className="grid gap-px overflow-hidden border-y border-line bg-line">
-			{children}
-		</Tag>
+		<Tag className="grid gap-px border-y border-line bg-line">{children}</Tag>
 	);
 }
 
@@ -35,7 +33,10 @@ type RowAlign = "center" | "start";
 
 function rowClass(layout: RowLayout, align: RowAlign, interactive: boolean) {
 	return [
-		"grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 bg-bg py-4 text-left",
+		"grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 bg-bg py-4 text-left",
+		// Content stays on the page edge; the row bleeds into the gutter so the
+		// hover surface has breathing room on both sides.
+		"-mx-3 px-3 md:-mx-4 md:px-4",
 		interactive ? "transition-colors enabled:hover:bg-surface" : "",
 		layout === "columns"
 			? "items-center md:grid-cols-[10rem_minmax(0,1fr)_auto] md:items-baseline md:gap-y-0"

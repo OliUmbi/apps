@@ -31,6 +31,48 @@ test("route ids are collected from the nested route tree", () => {
 	]);
 });
 
+test("route ids also follow the generated route tree's array children", () => {
+	// `_addFileChildren` stores children as an array, not an id-keyed object.
+	const tree = {
+		id: "__root__",
+		children: [
+			{ id: "/" },
+			{ id: "/latest/", children: [{ id: "/latest/$slug" }] },
+		],
+	};
+	assert.deepEqual(routeIds(tree).sort(), [
+		"/",
+		"/latest/",
+		"/latest/$slug",
+		"__root__",
+	]);
+});
+
+test("a lazy allowlist is resolved on the first write, not at module load", async () => {
+	const recorded: string[] = [];
+	const database = {
+		db: {
+			insert: () => ({
+				values: (value: { route: string }) => ({
+					onConflictDoUpdate: async () => {
+						recorded.push(value.route);
+					},
+				}),
+			}),
+		},
+	} as unknown as Parameters<typeof createAnalytics>[0];
+	let resolved = false;
+	const analytics = createAnalytics(database, "zelglihof", () => {
+		resolved = true;
+		return ["/latest/"];
+	});
+	assert.equal(resolved, false);
+	await analytics.record("/latest/");
+	await analytics.record("/not-in-tree");
+	assert.deepEqual(recorded, ["/latest/", "other"]);
+	assert.equal(resolved, true);
+});
+
 test("a route outside the allowlist is counted as other", () => {
 	const allowed = ["/", "/products", "/products/$productId"];
 	assert.equal(

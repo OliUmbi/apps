@@ -11,7 +11,7 @@ import {
 /*
  * Anchored panel. The trigger reuses the text control shape so a date field is
  * the same height as a text field next to it; the surface uses the shared
- * overlay geometry and a 12px inner padding.
+ * overlay geometry and a 16px inner padding.
  */
 
 export function PopoverRoot({

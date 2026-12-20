@@ -35,7 +35,8 @@ Studio adopts `design.oliumbi` as **studio.oliumbi** (design ADR 0017 and 0018):
   emphasis.
 - Layout seams come from shared leaves, not per-view styling: the top bar and
   `main` share one max width and gutter; `PageStack` owns the 24px page rhythm;
-  rows and tables align to the page edge with 16px gutters; paired `Panel`s use
+  rows and tables align to the page edge with 16px gutters and hover surfaces
+  bleed into the page gutter for breathing room; paired `Panel`s use
   subgrid so headers and bodies share rows; switches show a compact 36×20 track
   inside a 44×44 target; modals share one `px-6` header/body/footer grid and
   `sm`–`xl` size scale; menus and selects match their trigger width and edge;
@@ -63,10 +64,12 @@ row scrolls into view. The top bar carries the interactive breadcrumb trail
 the account button (profile) and the sign-out icon. Record headers place the
 destination-named back control on the kicker row (“Zurück zu «Aktuelles»”) and
 contribute the record label to the breadcrumb. The site overview opens with a
-contained atmosphere cover and a numbered, grouped index; lists and forms sit on
-the base canvas with hairline rules instead of boxed cards. Opening a record
-replaces the list with a record header (back control + actual record title);
-creating lives only in the list header.
+contained atmosphere cover, then the traffic dashboard (four stats, a fixed
+30-day bar chart and a capped top-pages list), followed by a compact two-column
+directory grouped by workflow; lists and forms sit on the base canvas with
+hairline rules instead of boxed cards. Opening a record replaces the list with a
+record header (back control + actual record title); creating lives only in the
+list header.
 
 ## Content, images and alt text
 

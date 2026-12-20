@@ -22,11 +22,13 @@ export function PublicSiteLink({
 	site,
 	path = "/",
 	label,
+	variant = "secondary",
 	className,
 }: {
 	site: SiteId;
 	path?: string;
 	label?: string;
+	variant?: "primary" | "secondary";
 	className?: string;
 }) {
 	const [origin, setOrigin] = useState<string | null>(null);
@@ -43,7 +45,7 @@ export function PublicSiteLink({
 			target="_blank"
 			rel="noreferrer"
 			className={buttonClassName({
-				variant: "secondary",
+				variant,
 				size: "md",
 				className: className ?? "",
 			})}

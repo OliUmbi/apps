@@ -3,7 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { routeTree } from "../routeTree.gen";
 import { database } from "../server/database.server";
 
-const analytics = createAnalytics(database, "jublawoma", routeIds(routeTree));
+const analytics = createAnalytics(database, "jublawoma", () =>
+	routeIds(routeTree),
+);
 
 export const Route = createFileRoute("/api/analytics/view")({
 	server: {

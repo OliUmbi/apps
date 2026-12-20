@@ -45,13 +45,17 @@ The seams and overlays are governed by shared leaves, not per-view styling:
 - **Rows & tables.** Content aligns to the page edge: list rows, table cells,
   empty states, loading skeletons, overview rows and record fields carry no
   horizontal cell padding; columns are separated by a 16px gutter (`gap-4` /
-  `pr-4`, last column `pr-0`). `ListRow` / `StaticListRow` share one responsive
-  anatomy: on small screens the leading cell and trailing meta share a top row
-  and content spans full width below; on desktop it is a three-column grid
-  (`auto` for marker/avatar/badge, `columns` = fixed 10rem leading column for
-  audit actions and message statuses so every row's main content starts on the
-  same x). `CollectionTable` and traffic tables share `ui/table.tsx`; tables
-  switch to stacked rows below `lg` (1024px).
+  `pr-4`, last column `pr-0`). Hoverable rows keep their content on the page
+  edge at rest and bleed into the page gutter so the hover surface has breathing
+  room on both sides: `ListRow` bleeds 12px (16px from `md` up), desktop
+  `CollectionTable` rows bleed 16px inside a padded scroll wrapper, and
+  overview directory links bleed 12px. `ListRow` / `StaticListRow` share one
+  responsive anatomy: on small screens the leading cell and trailing meta share
+  a top row and content spans full width below; on desktop it is a three-column
+  grid (`auto` for marker/avatar/badge, `columns` = fixed 10rem leading column
+  for audit actions and message statuses so every row's main content starts on
+  the same x). `CollectionTable` uses `ui/table.tsx`; tables switch to stacked
+  rows below `lg` (1024px).
 - **Forms & record editors.** A record create/edit view is a two-column grid on
   wide screens (`xl`): the field column (`max-w-3xl` when stacked) and a 17rem
   action rail separated by a hairline and a 32px gutter. Both columns start on
@@ -139,10 +143,25 @@ areas: **site**, **account** (`profile`, `notifications`) and **administration**
   grouped navigation, filter-free and full-height, mirroring the rail width;
   the top bar keeps the menu trigger, the current breadcrumb item, the
   notification bell, account button and sign-out control.
-- **Site overview:** one contained static atmosphere cover (domain chip, site
-  monogram, display title), one description line with the public-site link, a
-  numbered directory grouped by the same six groups, and the traffic summary.
-  The overview is the single index of a site; no second navigation list exists.
+- **Site overview:** one contained static atmosphere cover (domain chip, display
+  title) carrying the public-site link as its one Signal
+  primary action at the top right, then the traffic dashboard first: the section
+  header, four base-layer stats (30-day total with period trend, last 7 days
+  share, today, peak day), a fixed-height monochrome 30-day bar chart with the
+  peak day in the strong ink step, and a top-pages list capped at five routes
+  plus one aggregated “Weitere Seiten” bucket (rank, readable page name, route
+  path, proportional bar, count). Below it sits the quieter two-column directory
+  grouped by the same six workflow groups with compact label + description rows
+  and instant full-row inversion hover. The overview is the single index of a
+  site; no second navigation list exists.
+- **Traffic data:** the public sites send one first-party route-id beacon per
+  resolved navigation (no cookie, identifier or referrer); unknown routes fall
+  back to `other`. Each site's route allowlist is resolved lazily on the first
+  request from the generated route tree, so importing the route module does not
+  read the still-uninitialised tree during the module cycle. The summary
+  zero-fills the 30-day window, compares the previous 30 days, and folds routes
+  beyond the top five into one remainder row so the overview never grows
+  without bound.
 - **Record workspaces:** opening or creating a record replaces the list inside
   the same section route with a `RecordHeader` — the kicker row carries the
   destination-named back control on its trailing edge (“Zurück zu «Aktuelles»”,
@@ -412,13 +431,13 @@ does not motivate changing primitives.
 ## 6. Design pass checks & evidence
 
 - TypeScript: `pnpm typecheck` passes all packages/sites/tests.
-- Unit tests: 208 passing (including role catalog, notification event mapping,
+- Unit tests: 210 passing (including role catalog, notification event mapping,
   password validation, image alt fallback/batch/failure handling, navigation
-  deep links).
-- Integration tests (PostgreSQL): 98 passing, including 4 notification suites
+  deep links, lazy analytics allowlist and route-id collection).
+- Integration tests (PostgreSQL): 99 passing, including 4 notification suites
   (recipient expansion, channel preferences, dispatch, production grants), the
-  150-subscriber newsletter audience lifecycle and updated inquiry/reservation/
-  donation notification assertions.
+  150-subscriber newsletter audience lifecycle, the zero-filled/capped traffic
+  summary and updated inquiry/reservation/donation notification assertions.
 - Java assets tests: `mvn -pl assets -am test` green (alt update, search,
   public metadata deduplication, authorization endpoint coverage).
 - Playwright (headless Chromium, local stack with PostgreSQL + identity +
@@ -458,6 +477,21 @@ does not motivate changing primitives.
   control on the kicker row, fields column 288–1104 and sticky rail 1136–1408
   both starting at y=246; mobile create view has 0px overflow with the 4×2
   toolbar grid and current-item-only breadcrumb.
+- Overview, traffic & hover pass: the analytics beacon records real route ids
+  (`/` and `/latest/` verified end to end after resolving each site's route
+  allowlist lazily on the first request; unknown routes still collapse to
+  `other`), the summary zero-fills the 30-day window and compares the previous
+  period; the overview places the traffic dashboard above the directory with
+  four base-layer stats (30-day total + trend, 7-day share, today, peak),
+  a fixed-height monochrome 30-day bar chart (peak in the strong ink step) and
+  a top-pages list capped at five routes plus one `Weitere Seiten` bucket;
+  the public-site link is the cover's one Signal primary action at the top
+  right; the directory is a compact two-column grouped index. Hoverable list
+  rows, desktop table rows and directory links keep content on the page edge
+  while their hover fill bleeds into the gutter with 12–16px padding (account
+  row 272–1424 with avatar at 288; table row 272–1424 with text at 288;
+  directory row 276–840 with label at 288); 0px overflow at 320/390/768/1440
+  and 0 axe violations on the overview, including the empty state.
 
 ## 7. `oliumbi.ch` root page
 

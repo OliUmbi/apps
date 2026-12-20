@@ -9,6 +9,7 @@ import {
 	tableFrameClass,
 	tableHeadCellClass,
 	tableHeadRowClass,
+	tableScrollClass,
 } from "../ui/table";
 import { Meta, Title } from "../ui/text";
 
@@ -49,57 +50,68 @@ export function CollectionTable<Row>({
 
 	return (
 		<>
-			<div className={`hidden lg:block ${tableFrameClass}`}>
-				<table className={tableClass}>
-					<thead>
-						<tr className={tableHeadRowClass}>
-							{columns.map((column) => (
-								<th key={column.id} scope="col" className={tableHeadCellClass}>
-									{column.heading}
-								</th>
-							))}
-							<th scope="col" className={`${tableHeadCellClass} text-right`}>
-								<span className="sr-only">{m.studio_record_actions()}</span>
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{rows.map((record) => (
-							<tr
-								key={rowKey(record)}
-								className="cursor-pointer border-t border-line hover:bg-surface"
-								onClick={() => onOpen(record)}
-							>
-								{columns.map((column) => {
-									const content = column.render(record);
-									const numeric = typeof content === "number";
-									return (
-										<td
+			<div className="hidden lg:block">
+				<div className={tableFrameClass}>
+					<div className={tableScrollClass}>
+						<table className={tableClass}>
+							<thead>
+								<tr className={tableHeadRowClass}>
+									{columns.map((column) => (
+										<th
 											key={column.id}
-											className={`${tableCellClass} max-w-sm whitespace-normal ${numeric ? "text-right" : ""}`}
+											scope="col"
+											className={tableHeadCellClass}
 										>
-											{cellText(content)}
-										</td>
-									);
-								})}
-								<td className={`${tableCellClass} text-right`}>
-									<Button
-										variant="link"
-										size="sm"
-										aria-label={`${m.studio_open_record()}: ${labelOf(record)}`}
-										onClick={(event) => {
-											event.stopPropagation();
-											onOpen(record);
-										}}
+											{column.heading}
+										</th>
+									))}
+									<th
+										scope="col"
+										className={`${tableHeadCellClass} text-right`}
 									>
-										{m.studio_open_record()}
-										<ArrowRight size={16} aria-hidden="true" />
-									</Button>
-								</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
+										<span className="sr-only">{m.studio_record_actions()}</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{rows.map((record) => (
+									<tr
+										key={rowKey(record)}
+										className="cursor-pointer border-t border-line hover:bg-surface"
+										onClick={() => onOpen(record)}
+									>
+										{columns.map((column) => {
+											const content = column.render(record);
+											const numeric = typeof content === "number";
+											return (
+												<td
+													key={column.id}
+													className={`${tableCellClass} max-w-sm whitespace-normal ${numeric ? "text-right" : ""}`}
+												>
+													{cellText(content)}
+												</td>
+											);
+										})}
+										<td className={`${tableCellClass} text-right`}>
+											<Button
+												variant="link"
+												size="sm"
+												aria-label={`${m.studio_open_record()}: ${labelOf(record)}`}
+												onClick={(event) => {
+													event.stopPropagation();
+													onOpen(record);
+												}}
+											>
+												{m.studio_open_record()}
+												<ArrowRight size={16} aria-hidden="true" />
+											</Button>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
 			</div>
 			<div className="grid border-y border-line lg:hidden">
 				{rows.map((record) => {

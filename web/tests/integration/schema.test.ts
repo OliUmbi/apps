@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test, { after } from "node:test";
 import { eq, type SQL, sql } from "drizzle-orm";
 import { viewDaily } from "../../packages/analytics/src/schema";
-import { createAnalytics } from "../../packages/analytics/src/server";
+import {
+	createAnalytics,
+	trafficSummary,
+} from "../../packages/analytics/src/server";
 import { createDonationCommitmentRepository } from "../../packages/jublawoma-data/src/content/donation-commitment.repository";
 import { createQueueClient } from "../../packages/queue/src";
 import { emailMessage } from "../../packages/queue/src/email";
@@ -459,6 +462,38 @@ test("a site role can upsert its counter and Studio can read it", {
 			});
 			assert.equal(views, 2, site);
 		}
+	});
+});
+
+test("traffic summary zero-fills days, tracks the period and caps routes", {
+	skip,
+}, async () => {
+	assert.ok(admin);
+	await rolledBack(admin, async (transaction) => {
+		await transaction.delete(viewDaily).where(eq(viewDaily.site, "oliumbi"));
+		await transaction.execute(sql`
+			INSERT INTO analytics.view_daily (site, day, route, views) VALUES
+			('oliumbi', current_date, '/', 6),
+			('oliumbi', current_date, '/about', 3),
+			('oliumbi', current_date - 1, '/about', 2),
+			('oliumbi', current_date - 30, '/', 4)
+		`);
+		const summary = await trafficSummary(
+			joinedDatabase(transaction),
+			"oliumbi",
+			30,
+			1,
+		);
+		assert.equal(summary.days.length, 30);
+		assert.equal(summary.days[28]?.views, 2);
+		assert.equal(summary.days[29]?.views, 9);
+		assert.equal(summary.total, 11);
+		assert.equal(summary.today, 9);
+		assert.equal(summary.last7, 11);
+		assert.equal(summary.previousTotal, 4);
+		assert.deepEqual(summary.peak, { day: summary.days[29]?.day, views: 9 });
+		assert.deepEqual(summary.routes, [{ route: "/", views: 6 }]);
+		assert.deepEqual(summary.remaining, { routes: 1, views: 5 });
 	});
 });
 

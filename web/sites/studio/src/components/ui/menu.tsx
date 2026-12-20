@@ -2,16 +2,15 @@ import { Menu } from "@base-ui/react/menu";
 import { Check } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
-	overlayItemClass,
 	overlayOffset,
 	overlayPopupClass,
 	overlayPositionerClass,
 } from "./overlay";
 
 /*
- * The only dropdown. `row` is the full-width sidebar trigger (site switcher)
- * so the rail keeps its height whether or not the menu is open; `compact` is
- * the top-bar account trigger. Single-choice menus use the RadioGroup /
+ * The only dropdown: the full-width sidebar trigger (site switcher) so the rail
+ * keeps its height whether or not the menu is open. The popup matches the
+ * trigger width and left edge. Single-choice menus use the RadioGroup /
  * RadioItem parts so the selected option is announced as such.
  */
 
@@ -54,21 +53,6 @@ export function MenuPanel({ children }: { children: ReactNode }) {
 				</Menu.Popup>
 			</Menu.Positioner>
 		</Menu.Portal>
-	);
-}
-
-export function MenuItem({
-	children,
-	className,
-	...props
-}: ComponentProps<typeof Menu.Item>) {
-	return (
-		<Menu.Item
-			className={[overlayItemClass, className ?? ""].join(" ")}
-			{...props}
-		>
-			{children}
-		</Menu.Item>
 	);
 }
 
