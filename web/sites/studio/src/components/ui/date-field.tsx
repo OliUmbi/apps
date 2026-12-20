@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from "react";
 import {
 	changeDateInputDay,
 	changeDateInputTime,
+	isValidTime,
 	parseDateInput,
 } from "../../model/date-input";
 import { studioTimeZone } from "../../model/dates";
@@ -66,9 +67,14 @@ export function DateField({
 			return;
 		}
 		const dayValue = changeDateInputDay(next, includeTime, selected);
+		const effectiveTime = isValidTime(timeDraft)
+			? timeDraft
+			: selected
+				? format(selected, "HH:mm")
+				: "09:00";
 		onChange(
 			includeTime
-				? changeDateInputTime(timeDraft, parseDateInput(dayValue, true))
+				? changeDateInputTime(effectiveTime, parseDateInput(dayValue, true))
 				: dayValue,
 		);
 		if (!includeTime) setOpen(false);
@@ -76,7 +82,7 @@ export function DateField({
 
 	const selectTime = (time: string) => {
 		setTimeDraft(time);
-		if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
+		if (!isValidTime(time)) return;
 		if (selected) onChange(changeDateInputTime(time, selected));
 	};
 

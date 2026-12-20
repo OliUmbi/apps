@@ -4,32 +4,25 @@ import {
 	notificationEventSchema,
 	notificationEventSite,
 	notificationEvents,
-	siteIds,
 } from "@oliumbi/contracts";
 import { accountNotification, notification } from "@oliumbi/notifications";
 import { createServerFn } from "@tanstack/react-start";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { canManageSite } from "../model/permissions";
+import { canManageSite, visibleSites } from "../model/permissions";
 import { database } from "./database.server";
 import { identity } from "./identity.server";
 import { authenticatedAuthorization } from "./studio-authorization";
 
-const allowedSiteIds = new Set<string>(siteIds);
-
-function visibleSite(rowSite: string, permissions: readonly string[]) {
-	return (
-		allowedSiteIds.has(rowSite) &&
-		canManageSite(permissions, rowSite as (typeof siteIds)[number])
-	);
-}
-
 // The signed-in account's own inbox, limited to sites it can still manage so
-// revoking a role does not leave old submissions readable.
+// revoking a role does not leave old submissions readable. The site filter is
+// in SQL so hidden rows cannot crowd out visible ones before LIMIT.
 export const listNotifications = createServerFn({ method: "GET" })
 	.middleware([authenticatedAuthorization()])
 	.handler(async ({ context }) => {
-		const rows = await database.db
+		const sites = visibleSites(context.actor.permissions);
+		if (sites.length === 0) return [];
+		return database.db
 			.select({
 				id: notification.id,
 				site: notification.site,
@@ -42,37 +35,40 @@ export const listNotifications = createServerFn({ method: "GET" })
 				readAt: notification.readAt,
 			})
 			.from(notification)
-			.where(eq(notification.accountId, context.actor.id))
+			.where(
+				and(
+					eq(notification.accountId, context.actor.id),
+					inArray(notification.site, sites),
+				),
+			)
 			.orderBy(desc(notification.createdAt), desc(notification.id))
 			.limit(100);
-		return rows.filter((row) =>
-			visibleSite(row.site, context.actor.permissions),
-		);
 	});
 
 export const getNotificationSummary = createServerFn({ method: "GET" })
 	.middleware([authenticatedAuthorization()])
 	.handler(async ({ context }) => {
-		const unread = await database.db
-			.select({ site: notification.site })
+		const sites = visibleSites(context.actor.permissions);
+		if (sites.length === 0) return { unread: 0 };
+		const [row] = await database.db
+			.select({ unread: count() })
 			.from(notification)
 			.where(
 				and(
 					eq(notification.accountId, context.actor.id),
 					isNull(notification.readAt),
+					inArray(notification.site, sites),
 				),
 			);
-		return {
-			unread: unread.filter((row) =>
-				visibleSite(row.site, context.actor.permissions),
-			).length,
-		};
+		return { unread: row?.unread ?? 0 };
 	});
 
 export const markNotificationRead = createServerFn({ method: "POST" })
 	.middleware([authenticatedAuthorization()])
 	.validator(idSchema)
 	.handler(async ({ data, context }) => {
+		const sites = visibleSites(context.actor.permissions);
+		if (sites.length === 0) return;
 		await database.db
 			.update(notification)
 			.set({ readAt: new Date().toISOString() })
@@ -80,6 +76,7 @@ export const markNotificationRead = createServerFn({ method: "POST" })
 				and(
 					eq(notification.id, data),
 					eq(notification.accountId, context.actor.id),
+					inArray(notification.site, sites),
 					isNull(notification.readAt),
 				),
 			);
@@ -88,12 +85,15 @@ export const markNotificationRead = createServerFn({ method: "POST" })
 export const markAllNotificationsRead = createServerFn({ method: "POST" })
 	.middleware([authenticatedAuthorization()])
 	.handler(async ({ context }) => {
+		const sites = visibleSites(context.actor.permissions);
+		if (sites.length === 0) return;
 		await database.db
 			.update(notification)
 			.set({ readAt: new Date().toISOString() })
 			.where(
 				and(
 					eq(notification.accountId, context.actor.id),
+					inArray(notification.site, sites),
 					isNull(notification.readAt),
 				),
 			);

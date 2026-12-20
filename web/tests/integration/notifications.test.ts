@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
 	accountNotification,
 	dispatchNotification,
 	notification,
+	notificationRecipient,
 	resolveNotificationRecipients,
 } from "../../packages/notifications/src";
 import { message as queuedMessage } from "../../packages/queue/src/schema";
@@ -13,6 +14,7 @@ import {
 	asRole,
 	databaseEnabled,
 	rolledBack,
+	sqlErrorOf,
 } from "../support/database";
 import { id, seedAccount } from "../support/fixtures";
 
@@ -338,5 +340,162 @@ test("site roles may resolve, write inbox rows and queue through production gran
 			.from(queuedMessage)
 			.where(eq(queuedMessage.recipient, team.email));
 		assert.equal(mail?.recipient, team.email);
+	});
+});
+
+test("oversized notification text is bounded instead of failing the transaction", {
+	skip,
+}, async () => {
+	assert.ok(admin);
+	await rolledBack(admin, async (transaction) => {
+		const team = await seedAccount(transaction, {
+			permissions: ["unclet.manage"],
+		});
+		await dispatchNotification(
+			transaction,
+			{
+				event: "unclet.inquiry",
+				site: "unclet",
+				entity: "inquiry",
+				entityId: id(),
+				title: `T${"i".repeat(299)}`,
+				body: `B${"o".repeat(4999)}`,
+			},
+			(recipient) => ({
+				id: id(),
+				site: "unclet",
+				sender: "root@oliumbi.ch",
+				recipient: recipient.email,
+				replyTo: null,
+				subject: "Neue Anfrage",
+				text: "Details",
+				html: "<p>Details</p>",
+				listUnsubscribe: null,
+			}),
+		);
+		const [row] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.ok(row);
+		assert.equal(row.title.length, 240);
+		assert.ok(row.title.startsWith("T"));
+		assert.ok(row.title.endsWith("…"));
+		assert.equal(row.body.length, 4000);
+		assert.ok(row.body.startsWith("B"));
+		assert.ok(row.body.endsWith("…"));
+	});
+});
+
+test("dispatch logs a rate-limited warning when no eligible recipient exists", {
+	skip,
+}, async (context) => {
+	assert.ok(admin);
+	const warnings: unknown[][] = [];
+	context.mock.method(console, "warn", (...args: unknown[]) => {
+		warnings.push(args);
+	});
+	await rolledBack(admin, async (transaction) => {
+		await transaction.execute(sql`UPDATE identity.account SET enabled = false`);
+		const content = {
+			event: "unclet.inquiry" as const,
+			site: "unclet" as const,
+			entity: "inquiry",
+			entityId: null,
+			title: "Neue Anfrage",
+			body: "Test",
+		};
+		const email = () => {
+			throw new Error("no recipient should receive mail");
+		};
+		await dispatchNotification(transaction, content, email);
+		await dispatchNotification(transaction, content, email);
+	});
+	assert.equal(warnings.length, 1);
+	assert.equal(
+		warnings[0]?.[0],
+		"notification skipped: no eligible recipients",
+	);
+	assert.deepEqual(warnings[0]?.[1], {
+		site: "unclet",
+		event: "unclet.inquiry",
+		entity: "inquiry",
+		entityId: null,
+	});
+});
+
+test("site roles see and insert only their own site's notifications", {
+	skip,
+}, async () => {
+	assert.ok(admin);
+	await rolledBack(admin, async (transaction) => {
+		const zelglihofTeam = await seedAccount(transaction, {
+			permissions: ["zelglihof.manage"],
+		});
+		const uncletTeam = await seedAccount(transaction, {
+			permissions: ["unclet.manage"],
+		});
+		const now = new Date().toISOString();
+		await transaction.insert(accountNotification).values([
+			{
+				accountId: zelglihofTeam.accountId,
+				event: "zelglihof.inquiry",
+				inApp: true,
+				email: true,
+				createdAt: now,
+				updatedAt: now,
+			},
+			{
+				accountId: uncletTeam.accountId,
+				event: "unclet.inquiry",
+				inApp: true,
+				email: true,
+				createdAt: now,
+				updatedAt: now,
+			},
+		]);
+		await asRole(transaction, "zelglihof", async () => {
+			const recipients = await transaction
+				.select({ site: notificationRecipient.site })
+				.from(notificationRecipient);
+			assert.ok(recipients.length > 0);
+			assert.ok(recipients.every((row) => row.site === "zelglihof"));
+			const preferences = await transaction
+				.select({ event: accountNotification.event })
+				.from(accountNotification);
+			assert.ok(preferences.length > 0);
+			assert.ok(preferences.every((row) => row.event.startsWith("zelglihof.")));
+		});
+		// Cross-site and non-recipient inserts are rejected by row-level security.
+		await asRole(transaction, "zelglihof", async () => {
+			const rejected = async (work: () => Promise<unknown>) => {
+				await transaction.execute(sql`SAVEPOINT rls_check`);
+				let caught: unknown;
+				try {
+					await work();
+				} catch (error) {
+					caught = error;
+				}
+				await transaction.execute(sql`ROLLBACK TO SAVEPOINT rls_check`);
+				await transaction.execute(sql`RELEASE SAVEPOINT rls_check`);
+				assert.ok(caught, "expected the insert to be rejected");
+				assert.equal(sqlErrorOf(caught).code, "42501");
+			};
+			await rejected(() =>
+				transaction.execute(sql`
+					INSERT INTO studio.notification (account_id, site, event, entity, title, body)
+					VALUES (${uncletTeam.accountId}, 'unclet', 'unclet.inquiry', 'inquiry', 'Test', 'Test')`),
+			);
+			await rejected(() =>
+				transaction.execute(sql`
+					INSERT INTO studio.notification (account_id, site, event, entity, title, body)
+					VALUES (${zelglihofTeam.accountId}, 'zelglihof', 'unclet.inquiry', 'inquiry', 'Test', 'Test')`),
+			);
+			await rejected(() =>
+				transaction.execute(sql`
+					INSERT INTO studio.notification (account_id, site, event, entity, title, body)
+					VALUES (${uncletTeam.accountId}, 'zelglihof', 'zelglihof.inquiry', 'inquiry', 'Test', 'Test')`),
+			);
+		});
 	});
 });

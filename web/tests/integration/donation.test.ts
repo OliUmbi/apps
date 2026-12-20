@@ -197,6 +197,35 @@ test("an unknown item is not-found and writes nothing", { skip }, async () => {
 	});
 });
 
+test("a long legal item name is bounded in the inbox row without rolling back the commitment", {
+	skip,
+}, async () => {
+	assert.ok(admin);
+	await rolledBack(admin, async (transaction) => {
+		const team = await seedAccount(transaction, {
+			permissions: ["jublawoma.manage"],
+		});
+		const longName = "H".repeat(240);
+		const seed = await seedDonation(transaction, {
+			quantity: "10",
+			itemName: longName,
+		});
+		const submissionId = id();
+		const result = await createDonationService(
+			joinedDatabase(transaction),
+		).commit(commitmentFor(seed, "1", submissionId));
+		assert.equal(result.outcome, "committed");
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.ok(inboxRow);
+		assert.ok(inboxRow.title.length <= 240);
+		assert.ok(inboxRow.title.endsWith("…"));
+		assert.ok(inboxRow.body.length <= 4000);
+	});
+});
+
 test("the jublawoma role may commit through the production grants", {
 	skip,
 }, async () => {

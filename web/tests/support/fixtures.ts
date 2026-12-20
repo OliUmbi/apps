@@ -63,6 +63,7 @@ export async function seedDonation(
 		startsAt?: Date;
 		endsAt?: Date;
 		title?: string;
+		itemName?: string;
 	} = { quantity: "10" },
 ): Promise<DonationSeed> {
 	const donationId = id();
@@ -82,7 +83,7 @@ export async function seedDonation(
 	await transaction.insert(donationItem).values({
 		id: itemId,
 		donationId,
-		name: "Review item",
+		name: options.itemName ?? "Review item",
 		quantity: options.quantity,
 		step: options.step ?? "0.1",
 		unit: "kg",
@@ -111,13 +112,14 @@ export async function seedProduct(
 		startsAt?: Date | null;
 		endsAt?: Date | null;
 		archived?: boolean;
+		productName?: string;
 	} = { quantity: 5 },
 ): Promise<ProductSeed> {
 	const productId = id();
 	const variantId = id();
 	await transaction.insert(product).values({
 		id: productId,
-		name: "Review product",
+		name: options.productName ?? "Review product",
 		description: "Review description",
 		body: "Review body",
 		visible: options.visible ?? true,

@@ -451,6 +451,34 @@ test("only open reservations cancel and a stale token writes nothing", {
 	}
 });
 
+test("a long legal product name is bounded in the inbox row without rolling back the reservation", {
+	skip,
+}, async () => {
+	assert.ok(admin);
+	await rolledBack(admin, async (transaction) => {
+		const team = await seedAccount(transaction, {
+			permissions: ["zelglihof.manage"],
+		});
+		const seed = await seedProduct(transaction, {
+			quantity: 5,
+			productName: "P".repeat(240),
+		});
+		const result = await createReservationService(
+			joinedDatabase(transaction),
+			requests(),
+		).reserve(reservationFor(seed, { quantity: 1 }));
+		assert.equal(result.outcome, "reserved");
+		const [inboxRow] = await transaction
+			.select()
+			.from(notification)
+			.where(eq(notification.accountId, team.accountId));
+		assert.ok(inboxRow);
+		assert.ok(inboxRow.title.length <= 240);
+		assert.ok(inboxRow.title.endsWith("…"));
+		assert.ok(inboxRow.body.length <= 4000);
+	});
+});
+
 test("a reservation without a live tracked variant cancels without stock", {
 	skip,
 }, async () => {

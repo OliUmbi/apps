@@ -22,6 +22,7 @@
       TEXTFILE_DIR={{ textfile_dir }}
       QUEUE_RETENTION_DAYS={{ queue_retention_days }}
       MESSAGE_RETENTION_DAYS={{ message_retention_days }}
+      NOTIFICATION_RETENTION_DAYS={{ notification_retention_days }}
       AUDIT_RETENTION_DAYS={{ audit_retention_days }}
       ANALYTICS_RETENTION_DAYS={{ analytics_retention_days }}
 

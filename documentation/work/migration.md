@@ -12,10 +12,11 @@ Oliumbi is now a static placeholder on `:8004` with its apex route, so it is no
 longer a missing site. The complete launch gate includes deployment/bootstrap,
 application P1 debt, restore and import rehearsals, and content/legal approval;
 see [open work](open-work.md) and the
-[remediation plan](go-live-remediation-plan.md). Migrations end at V012 (V008
-Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics and V012 the newsletter
-unsubscribe column; the monitoring role is in V001); V007 is intentionally
-unused, and the old empty Oliumbi placeholder migration is removed with its
+[remediation plan](go-live-remediation-plan.md). Migrations in the repository
+end at V014 (V008 Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012
+the newsletter unsubscribe column, V013 account notifications and V014 image alt
+text; the monitoring role is in V001); production is still on V012 and the next
+release applies V013 and V014. V007 is intentionally unused, and the old empty Oliumbi placeholder migration is removed with its
 schema/role reserved in V001. Deploy mechanics are in
 [deployment](../operations/deployment.md); the cutover sequence is below.
 
@@ -32,8 +33,9 @@ schema/role reserved in V001. Deploy mechanics are in
 ## Data migration method
 
 Use the [owner-led manual migration checklist](manual-migration-checklist.md)
-(D16); no importer will be built. The replacement schema is at the V012 baseline
-until the first accepted production import freezes it.
+(D16); no importer will be built. The replacement schema in the repository is at
+the V014 baseline (production applies V013 and V014 on the next release) until
+the first accepted production import freezes it.
 
 - **Discover**: row counts, invalid references, status values, duplicates,
   timestamps, encodings, orphaned media; identify personal data.

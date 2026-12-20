@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type PublicImageSize, publicImageSizes } from "./sizes";
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const META_REQUEST_TIMEOUT_MS = 2_000;
 const META_BATCH_SIZE = 100;
 
 function assetServiceBaseUrl() {
@@ -50,9 +51,7 @@ export async function proxyPublicImage(request: Request, id: string) {
 	return new Response(response.body, { status: response.status, headers });
 }
 
-const metaSchema = z.array(
-	z.object({ id: idSchema, alt: z.string() }).transform((entry) => entry),
-);
+const metaSchema = z.array(z.object({ id: idSchema, alt: z.string() }));
 
 /*
  * Canonical alt text for the images a page is about to render, fetched from
@@ -73,23 +72,30 @@ export async function fetchPublicImageAlts(
 	];
 	const alts = new Map<string, string>();
 	const baseUrl = assetServiceBaseUrl();
+	const batches: string[][] = [];
 	for (let offset = 0; offset < unique.length; offset += META_BATCH_SIZE) {
-		const batch = unique.slice(offset, offset + META_BATCH_SIZE);
-		const url = new URL("/image-meta", baseUrl);
-		for (const id of batch) url.searchParams.append("ids", id);
-		try {
-			const response = await fetch(url, {
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-			});
-			if (!response.ok) continue;
-			const parsed = metaSchema.safeParse(await response.json());
-			if (parsed.success) {
-				for (const entry of parsed.data) alts.set(entry.id, entry.alt);
-			}
-		} catch {
-			// The page still renders with titles as alt text.
-		}
+		batches.push(unique.slice(offset, offset + META_BATCH_SIZE));
 	}
+	// Batches run together with a short timeout: an unavailable assets service
+	// must not stack 10-second waits in front of server-rendered pages.
+	await Promise.all(
+		batches.map(async (batch) => {
+			const url = new URL("/image-meta", baseUrl);
+			for (const id of batch) url.searchParams.append("ids", id);
+			try {
+				const response = await fetch(url, {
+					signal: AbortSignal.timeout(META_REQUEST_TIMEOUT_MS),
+				});
+				if (!response.ok) return;
+				const parsed = metaSchema.safeParse(await response.json());
+				if (parsed.success) {
+					for (const entry of parsed.data) alts.set(entry.id, entry.alt);
+				}
+			} catch {
+				// The page still renders with titles as alt text.
+			}
+		}),
+	);
 	return alts;
 }
 

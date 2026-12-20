@@ -54,11 +54,17 @@ web/sites/studio/src/
   choices (absence = both on); `studio.notification` stores the per-account
   inbox row (`site`, `event`, `entity`, `entity_id`, title, body, `read_at`);
   `studio.notification_recipient` resolves enabled accounts with `studio.admin`
-  or `<site>.manage` once per site. `@oliumbi/notifications` resolves
-  recipients and dispatches inside the public submission's transaction. Studio's
-  `notifications.functions.ts` serves the actor's inbox, unread count,
-  mark-read/mark-all and preference get/set (self or admin). Profile and account
-  workspace share `NotificationPreferences`; the inbox view deep-links to records.
+  or `<site>.manage` once per site; the view, `studio.account_notification` and
+  `studio.notification` are scoped by row-level security so a site role sees
+  only its own recipients and preferences and can insert only its own eligible
+  inbox rows. `@oliumbi/notifications` resolves recipients and dispatches inside
+  the public submission's transaction, bounds inbox title/body to the table
+  limits (never rolling back a submission for a long legal name or note) and
+  logs a rate-limited warning when no eligible recipient exists. Studio's
+  `notifications.functions.ts` filters the actor's visible sites in SQL before
+  the 100-row inbox limit and marks read only visible rows; profile and account
+  workspace share `NotificationPreferences`, and the inbox view deep-links to
+  records.
 - **Content editing:** collections are explicit capabilities (read-only,
   editable, creatable) rendered by the collection machinery; per-type
   `*-view.tsx` files keep record contracts in the owning `*-data` package.
@@ -142,10 +148,13 @@ server-side; Studio clears the cookie only after identity confirms success.
    Jublawoma donation commitment).
 2. Inside the submission transaction, the site service calls
    `dispatchNotification`: `studio.notification_recipient` expands enabled
-   accounts with site access (admin or site role), `studio.account_notification`
-   supplies channel choices (default both), inbox rows are inserted into
-   `studio.notification` and one email per email-subscribed account is queued
-   with the site's template and sender. Customer confirmations (if any) still go
+   accounts with site access (admin or site role) scoped to the calling site,
+   `studio.account_notification` supplies channel choices (default both), inbox
+   rows are inserted into `studio.notification` with title/body bounded to the
+   table limits (row-level security allows only the calling site's eligible
+   recipients) and one email per email-subscribed account is queued with the
+   site's template and sender. A zero-recipient dispatch logs a rate-limited
+   warning and accepts the submission. Customer confirmations (if any) still go
    to the customer with the site request mailbox as Reply-To.
 3. Studio's bell polls the unread count; the Notifications view lists rows for
    sites the actor can still manage; opening marks a row read and navigates to

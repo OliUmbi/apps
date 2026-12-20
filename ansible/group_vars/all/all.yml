@@ -52,6 +52,7 @@ housekeep_day: sun
 # worker has not taken up is never deleted by age.
 queue_retention_days: 30
 message_retention_days: 365
+notification_retention_days: 365
 audit_retention_days: 548 # 18 months
 analytics_retention_days: 760 # 25 months
 

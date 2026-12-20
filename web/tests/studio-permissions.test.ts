@@ -17,6 +17,7 @@ import {
 	STUDIO_ADMIN,
 	sitePermission,
 	studioRoles,
+	visibleSites,
 } from "../sites/studio/src/model/permissions";
 import { mayManage } from "../sites/studio/src/server/roles";
 
@@ -55,6 +56,19 @@ test("the model's site-access rule matches the server authorization rule", () =>
 			`${permissions.join(",")} @ ${site ?? "cross-site"}`,
 		);
 	}
+});
+
+test("visible sites follow the actor's site roles for inbox SQL filtering", () => {
+	assert.deepEqual(visibleSites([STUDIO_ADMIN]), [...siteIds]);
+	assert.deepEqual(visibleSites([sitePermission("zelglihof")]), ["zelglihof"]);
+	assert.deepEqual(
+		visibleSites([
+			sitePermission("zelglihof"),
+			sitePermission("unclet"),
+		]).sort(),
+		["unclet", "zelglihof"],
+	);
+	assert.deepEqual(visibleSites([]), []);
 });
 
 test("notification events cover the contract catalog and open real workspace records", () => {

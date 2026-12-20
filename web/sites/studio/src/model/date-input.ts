@@ -31,9 +31,20 @@ export function changeDateInputDay(
 	return new Date(date.getTime()).toISOString();
 }
 
+const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+export function isValidTime(value: string) {
+	return timePattern.test(value);
+}
+
 export function changeDateInputTime(time: string, previous?: Date) {
-	const [hours, minutes] = time.split(":").map(Number);
 	const date = new TZDate(previous?.getTime() ?? Date.now(), studioTimeZone);
+	if (!isValidTime(time)) {
+		if (!previous) date.setHours(9, 0, 0, 0);
+		else date.setSeconds(0, 0);
+		return new Date(date.getTime()).toISOString();
+	}
+	const [hours, minutes] = time.split(":").map(Number);
 	date.setHours(hours, minutes, 0, 0);
 	return new Date(date.getTime()).toISOString();
 }

@@ -30,7 +30,8 @@ CREATE INDEX notification_account_unread_idx ON studio.notification (account_id,
 -- Effective recipients per site: every enabled account with studio.admin or
 -- the site's manage permission, exactly once per site. The view runs with its
 -- owner's rights so site roles can resolve recipients without reading
--- identity.account (which holds password hashes) directly.
+-- identity.account (which holds password hashes) directly. Each site role sees
+-- only its own site's recipients; studio (and superusers) see every site.
 CREATE VIEW studio.notification_recipient AS
 SELECT a.id AS account_id,
        a.name,
@@ -46,12 +47,38 @@ WHERE a.enabled
     OR EXISTS (SELECT 1
                FROM identity.account_permission p
                WHERE p.account_id = a.id
-                 AND p.permission = s.site || '.manage'));
+                 AND p.permission = s.site || '.manage'))
+  AND (pg_has_role(current_user, 'studio', 'MEMBER') OR current_user = s.site);
 
 -- Site services resolve recipients and record notifications in the same
--- transaction as the submission that caused them. They may read their own
--- recipients' channel preferences and insert inbox rows, nothing more.
-GRANT USAGE ON SCHEMA studio TO jublawoma, unclet, zelglihof, oliumbi;
-GRANT SELECT ON studio.notification_recipient TO studio, jublawoma, unclet, zelglihof, oliumbi;
+-- transaction as the submission that caused them. Row-level security scopes
+-- every grant to the calling site: a site role reads only its own recipients'
+-- preferences and inserts inbox rows only for its own site, event prefix and
+-- eligible recipients. Studio keeps full access to its own inbox table.
+GRANT USAGE ON SCHEMA studio TO jublawoma, unclet, zelglihof;
+GRANT SELECT ON studio.notification_recipient TO studio, jublawoma, unclet, zelglihof;
 GRANT SELECT ON studio.account_notification TO jublawoma, unclet, zelglihof;
 GRANT INSERT ON studio.notification TO jublawoma, unclet, zelglihof;
+
+ALTER TABLE studio.account_notification ENABLE ROW LEVEL SECURITY;
+CREATE POLICY account_notification_studio ON studio.account_notification
+    FOR ALL TO studio USING (true) WITH CHECK (true);
+CREATE POLICY account_notification_site_read ON studio.account_notification
+    FOR SELECT TO jublawoma, unclet, zelglihof
+    USING (event LIKE current_user || '.%');
+
+ALTER TABLE studio.notification ENABLE ROW LEVEL SECURITY;
+CREATE POLICY notification_studio ON studio.notification
+    FOR ALL TO studio USING (true) WITH CHECK (true);
+CREATE POLICY notification_site_insert ON studio.notification
+    FOR INSERT TO jublawoma, unclet, zelglihof
+    WITH CHECK (
+        site = current_user
+        AND event LIKE current_user || '.%'
+        AND EXISTS (
+            SELECT 1
+            FROM studio.notification_recipient r
+            WHERE r.account_id = notification.account_id
+              AND r.site = notification.site
+        )
+    );

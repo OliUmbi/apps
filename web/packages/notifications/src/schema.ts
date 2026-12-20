@@ -2,8 +2,9 @@ import { isoTimestamp } from "@oliumbi/database/columns";
 import { sql } from "drizzle-orm";
 import { boolean, pgSchema, text, uuid } from "drizzle-orm/pg-core";
 
-// Flyway V013 owns these tables/views and their grants. Declarations exist for
-// query types; a missing preference row means both channels are enabled.
+// Flyway V013 owns these tables/views, their row-level security policies and
+// grants. Declarations exist for query types; a missing preference row means
+// both channels are enabled.
 const studio = pgSchema("studio");
 
 export const notificationRecipient = studio.table("notification_recipient", {

@@ -346,10 +346,17 @@ entity, entity_id, title, body, created_at, read_at). The
 `studio.notification_recipient` view resolves enabled accounts with
 `studio.admin` or `<event site>.manage` — one row per account/site — and runs
 with owner rights so site services can read recipients without access to
-`identity.account`.
+`identity.account`. The view and both notification tables are scoped by
+row-level security: a site role sees only its own site's recipients and
+preference rows and may insert inbox rows only for its own site, event prefix
+and eligible recipients. The `oliumbi` static role has no notification access.
 
 Each public submission service resolves recipients and dispatches inside the
-same transaction as the submission:
+same transaction as the submission. `dispatchNotification` bounds the inbox
+title (240 characters) and body (4000 characters) before inserting — a long
+legal item or product name is truncated with an ellipsis instead of failing the
+CHECK and rolling back the customer's submission — and logs a rate-limited
+warning when no enabled account is eligible for an event:
 
 - Zelglihof inquiry/reservation, Uncle-T inquiry and Jublawoma donation
   commitment insert inbox rows for recipients with the inbox channel enabled and
@@ -370,12 +377,15 @@ invalidates the preferences query so events appear/disappear immediately.
 
 **Inbox.** The bell in the top bar polls every 60s, on window focus and after
 actions, shows a neutral unread count and opens `area=notifications`. The inbox
-lists the account’s notifications for sites it can still manage; opening a row
-marks it read and deep-links to the record (`zelglihof.inquiry`,
+lists the account’s notifications for sites it can still manage — the visible
+site filter runs in SQL before the 100-row limit — and opening a row marks it
+read and deep-links to the record (`zelglihof.inquiry`,
 `zelglihof.product_reservation`, `unclet.inquiry`,
-`jublawoma.donation_commitment`). “Alle als gelesen markieren” marks the
-account’s unread rows read. Everything has loading/empty/error/retry states and
-focus returns to the content area on route change.
+`jublawoma.donation_commitment`). “Alle als gelesen markieren” marks only the
+account’s unread rows in visible sites read. Everything has loading/empty/error/
+retry states and focus returns to the content area on route change. Inbox rows
+age out after 365 days in `housekeep.sh`; the latest 100 visible rows are
+shown without paging.
 
 ## 4. Stable-space contract
 
@@ -436,13 +446,16 @@ does not motivate changing primitives.
 ## 6. Design pass checks & evidence
 
 - TypeScript: `pnpm typecheck` passes all packages/sites/tests.
-- Unit tests: 210 passing (including role catalog, notification event mapping,
+- Unit tests: 213 passing (including role catalog, notification event mapping,
   password validation, image alt fallback/batch/failure handling, navigation
-  deep links, lazy analytics allowlist and route-id collection).
-- Integration tests (PostgreSQL): 99 passing, including 4 notification suites
-  (recipient expansion, channel preferences, dispatch, production grants), the
+  deep links, lazy analytics allowlist and route-id collection, visible-site
+  filtering and invalid date/time drafts).
+- Integration tests (PostgreSQL): 104 passing, including 4 notification suites
+  (recipient expansion, channel preferences, dispatch, production grants,
+  max-length bounding, zero-recipient logging and site-role RLS scoping), the
   150-subscriber newsletter audience lifecycle, the zero-filled/capped traffic
-  summary and updated inquiry/reservation/donation notification assertions.
+  summary, max-length legal item/product names and updated inquiry/reservation/
+  donation notification assertions.
 - Java assets tests: `mvn -pl assets -am test` green (alt update, search,
   public metadata deduplication, authorization endpoint coverage).
 - Playwright (headless Chromium, local stack with PostgreSQL + identity +
@@ -524,7 +537,7 @@ hint). Root metadata includes canonical and `og:url` for `https://oliumbi.ch/`.
   events yet; adding one means extending the contract catalog, Studio event
   definitions and the site service dispatch together.
 - **Inbox** keeps the latest 100 visible rows per account without paging; older
-  rows remain in the database until notification retention is defined.
+  rows remain in the database until the 365-day housekeeping delete.
 - **Gallery alt text** lives per gallery entry, while single-image fields use
   the canonical asset alt. There is no usage view showing where an asset is
   referenced and no link-aware delete guard; deletion still removes metadata and

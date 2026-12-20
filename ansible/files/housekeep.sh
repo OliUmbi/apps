@@ -6,6 +6,7 @@ set -eu
 : "${TEXTFILE_DIR:=/var/lib/node-exporter-textfile}"
 : "${QUEUE_RETENTION_DAYS:=30}"
 : "${MESSAGE_RETENTION_DAYS:=365}"
+: "${NOTIFICATION_RETENTION_DAYS:=365}"
 : "${AUDIT_RETENTION_DAYS:=548}"
 : "${ANALYTICS_RETENTION_DAYS:=760}"
 
@@ -13,9 +14,9 @@ set -eu
 # images for rollback, what nothing references, and a capped journald.
 #
 # Retention is deliberately conservative: product data (inquiries, reservations,
-# subscribers, donations) is never deleted here. Only the transport copies and
-# the audit trail age out. Revisit this as a scheduled job inside a service if
-# the table list or the policy grows.
+# subscribers, donations) is never deleted here. Only the transport copies, the
+# derived notification inbox and the audit trail age out. Revisit this as a
+# scheduled job inside a service if the table list or the policy grows.
 
 # One run at a time: a manual invocation must not interleave with the timer.
 exec 9> /run/apps-housekeep.lock
@@ -41,6 +42,7 @@ podman exec postgres psql -v ON_ERROR_STOP=1 \
 	-c "DELETE FROM messaging.message WHERE status IN ('SENT', 'FAILED') AND created_at < now() - interval '${MESSAGE_RETENTION_DAYS} days';" \
 	-c "DELETE FROM queue.message q WHERE q.created_at < now() - interval '${QUEUE_RETENTION_DAYS} days' AND EXISTS (SELECT 1 FROM messaging.message m WHERE m.queue_id = q.id AND m.status IN ('SENT', 'FAILED'));" \
 	-c "DELETE FROM studio.audit_event WHERE created_at < now() - interval '${AUDIT_RETENTION_DAYS} days';" \
+	-c "DELETE FROM studio.notification WHERE created_at < now() - interval '${NOTIFICATION_RETENTION_DAYS} days';" \
 	-c "DELETE FROM analytics.view_daily WHERE day < current_date - make_interval(days => ${ANALYTICS_RETENTION_DAYS});"
 
 echo "housekeep: podman image gc (keep 7 days)"

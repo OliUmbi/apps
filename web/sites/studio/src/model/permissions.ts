@@ -1,4 +1,4 @@
-import type { SiteId } from "@oliumbi/contracts";
+import { type SiteId, siteIds } from "@oliumbi/contracts";
 import { m } from "@oliumbi/i18n/messages";
 import { siteName } from "./site-name";
 
@@ -60,6 +60,10 @@ export function canManageSite(
 	return (
 		isAdministrator(permissions) || permissions.includes(sitePermission(site))
 	);
+}
+
+export function visibleSites(permissions: readonly string[]): SiteId[] {
+	return siteIds.filter((site) => canManageSite(permissions, site));
 }
 
 export function roleLabel(permission: string): string {

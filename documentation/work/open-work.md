@@ -434,10 +434,12 @@ Deployment shape: ghcr images pinned by tag, systemd units from
 - [ ] [owner] Cutover from `legacy/`: routing flipped to the new host and
   dyndns enabled on 2026-11-28, but the database started empty - the final
   `pg_dump` (Postgres 17), media import and reconciliation are the open content
-  import above. Migrations end at V012 (V007 intentionally unused, V008
-  Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics and V012 the
-  newsletter unsubscribe column; the monitoring role is in V001); the baseline
-  freezes at the first accepted import. The `api.*`/`admin.*` retirement stays
+  import above. Migrations end at V014 (V007 intentionally unused, V008
+  Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 newsletter
+  unsubscribe, V013 account notifications and V014 image alt text; the
+  monitoring role is in V001); production is still on V012 until the next
+  release applies V013 and V014; the baseline freezes at the first accepted
+  import. The `api.*`/`admin.*` retirement stays
   open above. Follow [migration](migration.md#cutover-playbook).
 - [x] Check whether 5432/8080/8000 on the current server are reachable from the
   internet (legacy exposure). (checked 2026-11-11 - not reachable; the new stack
@@ -654,7 +656,16 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   table rows and directory links keep content on the page edge and bleed
   12–16px into the gutter so hover fills have horizontal padding while rules
   stay on the page grid.
-- [x] Verification: `pnpm check`, `pnpm typecheck`, 210 unit tests, 99
+- [x] Review fixes: notification dispatch bounds title/body before insert (long
+  legal item/product names and notes no longer roll back submissions) and logs a
+  rate-limited warning when no eligible recipient exists; V013 scopes
+  `notification_recipient`, `account_notification` and notification inserts to
+  the calling site with row-level security and revokes `oliumbi` access; Studio
+  inbox queries filter visible sites in SQL before LIMIT and mark only visible
+  rows read; `housekeep.sh` expires notification inbox rows after 365 days;
+  date/time picker validates the time draft before applying a day; public alt
+  metadata uses a 2s timeout with parallel batches; migration/docs cleanup.
+- [x] Verification: `pnpm check`, `pnpm typecheck`, 213 unit tests, 104
   PostgreSQL integration tests (with local Postgres; role override documented in
   the session), Java assets tests, Studio build and Playwright/axe flows.
 
@@ -679,7 +690,8 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
 - [x] Connect notifications to users with site access. (resolved 2026-12, D39:
   event catalog in `@oliumbi/contracts/notifications.ts`; account-bound channel
   preferences in `studio.account_notification`; per-account inbox and read state
-  in `studio.notification`; recipient view + site-role grants in V013; dispatch
+  in `studio.notification`; scoped recipient view + row-level security and
+  site-role grants in V013; dispatch
   inside the submission transaction for Zelglihof inquiry/reservation, Uncle-T
   inquiry and Jublawoma donation commitments; profile/account switches and top-bar
   bell inbox verified in Playwright. Future events still need to be added to the
@@ -696,6 +708,9 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   headers are implemented (2026-11-28). Add
   per-site/per-purpose credentials and a mail-account selector before expanding
   the sender set. Set retention rules for messages, tokens and personal data.
+  (2026-12: Studio notification inbox rows age out after 365 days in
+  `housekeep.sh`; the broader token/personal-data retention policy remains
+  open.)
 - [ ] After launch by the go-live plan: give the Zelglihof newsletter its own
   sender identity and SMTP connection (for example `newsletter@…` with its own
   mailbox password). This needs a per-message mail-account selector in
@@ -708,8 +723,6 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   Studio, so the files remain static and are replaced by a deploy.
 - [ ] After launch by the go-live plan: clarify image publication and retention
   when linked content outlives an image. (2026-12: canonical alt text, library
-  search, upload-dialog alt collection and a usage-free delete guard exist; an
-  asset usage view and link-aware delete confirmation remain open.) (2026-12: canonical alt text, library
   search, upload-dialog alt collection and a usage-free delete guard exist; an
   asset usage view and link-aware delete confirmation remain open.)
 - [ ] After launch: let the Zelglihof owner edit the Kulturen page images and
