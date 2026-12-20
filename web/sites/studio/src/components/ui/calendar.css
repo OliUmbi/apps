@@ -59,6 +59,7 @@
 
 .studio-calendar .rdp-outside {
 	opacity: var(--rdp-outside-opacity);
+	color: var(--fg-muted);
 }
 
 .studio-calendar .rdp-selected {

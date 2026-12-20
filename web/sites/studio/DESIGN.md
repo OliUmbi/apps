@@ -48,8 +48,9 @@ The seams and overlays are governed by shared leaves, not per-view styling:
   `pr-4`, last column `pr-0`). Hoverable rows keep their content on the page
   edge at rest and bleed into the page gutter so the hover surface has breathing
   room on both sides: `ListRow` bleeds 12px (16px from `md` up), desktop
-  `CollectionTable` rows bleed 16px inside a padded scroll wrapper, and
-  overview directory links bleed 12px. `ListRow` / `StaticListRow` share one
+  `CollectionTable` rows extend their surface 16px through `ui/table.css`
+  pseudo-elements while rules and text stay on the page grid, and overview
+  directory links bleed 12px inside a column-width hairline wrapper. `ListRow` / `StaticListRow` share one
   responsive anatomy: on small screens the leading cell and trailing meta share
   a top row and content spans full width below; on desktop it is a three-column
   grid (`auto` for marker/avatar/badge, `columns` = fixed 10rem leading column
@@ -82,10 +83,11 @@ The seams and overlays are governed by shared leaves, not per-view styling:
   `border-t px-6 py-4` with right-aligned actions; sizes `sm` 28rem (confirm),
   `md` 32rem (upload form / document upload), `lg` 48rem (image picker / image
   upload), `xl` 64rem; 16px viewport gutter. Menus, selects, popovers and
-  tooltips share the same surface and 6px trigger offset. Anchored popups match
-  their trigger width (`--anchor-width`) and edge with no horizontal drift:
-  menus align start (site switcher 255px trigger → 255px menu at x=0), selects
-  open below the trigger at trigger width. The mobile drawer mirrors the rail
+  tooltips share the same surface and 6px trigger offset. Menus and selects
+  match their trigger width (`--anchor-width`) and edge with no horizontal
+  drift: menus align start (site switcher 255px trigger → 255px menu at x=0),
+  selects open below the trigger at trigger width; the dense date popover stays
+  compact at the trigger's leading edge. The mobile drawer mirrors the rail
   (16rem, base canvas, 64px header). Top-bar account controls are direct buttons
   (account opens profile, icon button signs out) — no dropdown sits between a
   trigger and its action.
@@ -144,8 +146,9 @@ areas: **site**, **account** (`profile`, `notifications`) and **administration**
   the top bar keeps the menu trigger, the current breadcrumb item, the
   notification bell, account button and sign-out control.
 - **Site overview:** one contained static atmosphere cover (domain chip, display
-  title) carrying the public-site link as its one Signal
-  primary action at the top right, then the traffic dashboard first: the section
+  title) carrying the public-site link as its one Signal primary action at the
+  top right, placed on a solid `--bg` plate so the control never sits directly
+  on scenery; then the traffic dashboard first: the section
   header, four base-layer stats (30-day total with period trend, last 7 days
   share, today, peak day), a fixed-height monochrome 30-day bar chart with the
   peak day in the strong ink step, and a top-pages list capped at five routes
@@ -277,10 +280,12 @@ Studio treats editing content and its images as the main job:
 value, and the popover holds a dense 36px calendar grid (no cell lattice, 16px
 popover padding, 36px month/year selects and nav buttons, compact weekday row,
 six fixed weeks) plus, when `includeTime` is set, a time row inside the same
-overlay (`UHRZEIT` input + `Fertig`). A date-only pick closes on selection; a
-nullable date offers `Datum entfernen`. Choosing a day applies the drafted time
-so date and time never drift apart; there is no second time field beside the
-date.
+overlay (`UHRZEIT` input + `Fertig`) whose input and footer actions stay 44px.
+Outside days use `--fg-muted` at full opacity so adjacent-month dates stay
+readable. A date-only pick closes on selection; a nullable date offers
+`Datum entfernen`. Choosing a day applies the drafted time so date and time
+never drift apart; the time draft re-syncs from the value whenever the popover
+closes; there is no second time field beside the date.
 
 ### File uploads
 
@@ -470,8 +475,10 @@ does not motivate changing primitives.
   darker `--surface-overlay` (measured oklch lightness 0.215 ≈ `#1a1918` on
   confirm dialogs, menus, selects and popovers); site-switcher trigger and menu
   both 255px wide at x=0 (no offset), status select trigger and popup both 816px
-  wide at x=288 opening below the trigger; date picker popover 286×322 with
-  36px day cells and 36px header, date + time footer in the same popover; image
+  wide at x=288 opening below the trigger; date picker popover 286×322
+  (date-only) and 286×391 (date + time) with 36px day cells and 36px header,
+  44px time input/footer actions and the date + time row in the same popover;
+  image
   upload dialog 768×538 with a 369×283 fixed preview frame that does not change
   height when a file is chosen; record editor header 117px tall with the back
   control on the kicker row, fields column 288–1104 and sticky rail 1136–1408
@@ -486,11 +493,13 @@ does not motivate changing primitives.
   a fixed-height monochrome 30-day bar chart (peak in the strong ink step) and
   a top-pages list capped at five routes plus one `Weitere Seiten` bucket;
   the public-site link is the cover's one Signal primary action at the top
-  right; the directory is a compact two-column grouped index. Hoverable list
-  rows, desktop table rows and directory links keep content on the page edge
-  while their hover fill bleeds into the gutter with 12–16px padding (account
-  row 272–1424 with avatar at 288; table row 272–1424 with text at 288;
-  directory row 276–840 with label at 288); 0px overflow at 320/390/768/1440
+  right on a solid ink plate; the directory is a compact two-column grouped
+  index. Hoverable list rows, desktop table rows and directory links keep
+  content on the page edge while their hover fill bleeds into the gutter with
+  12–16px padding (account row 272–1424 with avatar at 288; table hover surface
+  272–1424 with text at 288 while table and rules stay 288–1408; directory
+  hover 276–840 with label at 288 and hairline wrapper 288–828) while frame
+  and separator rules stay on the page grid; 0px overflow at 320/390/768/1440
   and 0 axe violations on the overview, including the empty state.
 
 ## 7. `oliumbi.ch` root page

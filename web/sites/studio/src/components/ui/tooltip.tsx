@@ -14,7 +14,7 @@ export function TooltipContent({ children }: { children: ReactNode }) {
 				collisionPadding={overlayCollisionPadding}
 				className="z-[var(--z-tooltip)]"
 			>
-				<Tooltip.Popup className="rounded-md border border-line-strong bg-surface-raised px-3 py-1.5 text-xs leading-4 text-fg">
+				<Tooltip.Popup className="rounded-md border border-line-strong bg-surface-overlay px-3 py-1.5 text-xs leading-4 text-fg">
 					{children}
 				</Tooltip.Popup>
 			</Tooltip.Positioner>

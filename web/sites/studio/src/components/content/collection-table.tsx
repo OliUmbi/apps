@@ -9,6 +9,7 @@ import {
 	tableFrameClass,
 	tableHeadCellClass,
 	tableHeadRowClass,
+	tableRowClass,
 	tableScrollClass,
 } from "../ui/table";
 import { Meta, Title } from "../ui/text";
@@ -33,7 +34,8 @@ function cellText(content: ReactNode) {
  * title on small screens; remaining columns are labelled by their headings.
  * Numeric cells right-align in mono with tabular figures. Headers and cells
  * share the page edge with every other block; columns are separated by their
- * right gutter, never by cell padding.
+ * right gutter, never by cell padding. Hoverable desktop rows extend their
+ * surface 16px into the page gutter while rules and text stay on the grid.
  */
 export function CollectionTable<Row>({
 	rows,
@@ -77,7 +79,7 @@ export function CollectionTable<Row>({
 								{rows.map((record) => (
 									<tr
 										key={rowKey(record)}
-										className="cursor-pointer border-t border-line hover:bg-surface"
+										className={tableRowClass}
 										onClick={() => onOpen(record)}
 									>
 										{columns.map((column) => {

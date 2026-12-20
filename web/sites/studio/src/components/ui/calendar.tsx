@@ -24,7 +24,7 @@ const theme = {
 	"--rdp-nav-button-width": "36px",
 	"--rdp-nav-button-height": "36px",
 	"--rdp-nav-height": "36px",
-	"--rdp-outside-opacity": "0.45",
+	"--rdp-outside-opacity": "1",
 	"--rdp-weekday-opacity": "1",
 	"--rdp-weekday-padding": "0 0 6px",
 } as CSSProperties;

@@ -15,12 +15,14 @@ export function BarChart({
 	startLabel,
 	middleLabel,
 	endLabel,
+	formatValue = String,
 }: {
 	points: BarChartPoint[];
 	ariaLabel: string;
 	startLabel: string;
 	middleLabel: string;
 	endLabel: string;
+	formatValue?: (value: number) => string;
 }) {
 	const max = points.reduce(
 		(highest, point) => Math.max(highest, point.value),
@@ -30,7 +32,7 @@ export function BarChart({
 		<figure className="grid gap-3" role="img" aria-label={ariaLabel}>
 			<div className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-2">
 				<span className="text-right font-mono text-2xs text-fg-muted tabular-nums">
-					{max}
+					{formatValue(max)}
 				</span>
 				<div
 					className="flex h-44 items-end gap-0.5 border-b border-line-strong sm:h-56 sm:gap-1"

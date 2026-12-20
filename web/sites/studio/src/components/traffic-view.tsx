@@ -131,6 +131,7 @@ export function TrafficOverview({ site }: { site: SiteId }) {
 							description={m.studio_traffic_chart_description()}
 						>
 							<BarChart
+								formatValue={formatNumber}
 								ariaLabel={m.studio_traffic_chart_aria({
 									total: formatNumber(summary.total),
 									days: String(days.length),

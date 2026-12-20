@@ -1,9 +1,9 @@
 /*
  * Shared overlay geometry. Every floating surface uses the same overlay
  * panel: --surface-overlay (darker than raised cards in dark mode), a strong
- * hairline, 8px corners, no shadow. Menus, selects, popovers and tooltips
- * share the same 6px trigger offset; anchored popups match trigger width and
- * edge, and selects open below the trigger.
+ * hairline, 8px corners, no shadow. Menus and selects match their trigger
+ * width and edge; dense picker popovers stay compact at the trigger's leading
+ * edge; selects open below the trigger.
  */
 
 export const overlayPopupClass =

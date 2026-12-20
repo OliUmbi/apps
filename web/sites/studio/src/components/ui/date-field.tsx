@@ -2,7 +2,7 @@ import { m } from "@oliumbi/i18n/messages";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { CalendarDays } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
 	changeDateInputDay,
 	changeDateInputTime,
@@ -46,6 +46,11 @@ export function DateField({
 	const [timeDraft, setTimeDraft] = useState(() =>
 		selected ? format(selected, "HH:mm") : "09:00",
 	);
+	useEffect(() => {
+		if (open) return;
+		const parsed = parseDateInput(value, includeTime);
+		setTimeDraft(parsed ? format(parsed, "HH:mm") : "09:00");
+	}, [open, value, includeTime]);
 	const displayLabel = selected
 		? format(selected, includeTime ? "dd. MMMM yyyy, HH:mm" : "dd. MMMM yyyy", {
 				locale: de,
@@ -120,7 +125,7 @@ export function DateField({
 										placeholder="09:00"
 										value={timeDraft}
 										onChange={(event) => selectTime(event.target.value)}
-										className="h-9 w-20 rounded-sm border border-line-control bg-bg px-2 text-center font-mono text-sm tabular-nums text-fg placeholder:text-fg-subtle transition-colors hover:border-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-focus"
+										className="h-11 w-20 rounded-sm border border-line-control bg-bg px-2 text-center font-mono text-sm tabular-nums text-fg placeholder:text-fg-subtle transition-colors hover:border-fg-muted focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-focus"
 									/>
 								</label>
 							) : (
@@ -134,7 +139,7 @@ export function DateField({
 											onChange(null);
 											setOpen(false);
 										}}
-										className="h-9 rounded-sm px-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg"
+										className="h-11 rounded-sm px-2 text-xs text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg"
 									>
 										{m.studio_date_clear()}
 									</button>
@@ -143,7 +148,7 @@ export function DateField({
 									<button
 										type="button"
 										onClick={() => setOpen(false)}
-										className="h-9 rounded-sm px-2 text-xs font-medium text-fg transition-colors hover:bg-bg-subtle"
+										className="h-11 rounded-sm px-2 text-xs font-medium text-fg transition-colors hover:bg-bg-subtle"
 									>
 										{m.studio_date_done()}
 									</button>

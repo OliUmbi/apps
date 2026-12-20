@@ -5,8 +5,9 @@ import { Meta } from "./text";
  * List chrome shared by the account, message, audit, notification and attempt
  * lists. Rows sit on the base canvas in a hairline-separated stack: a
  * top/bottom frame around square rows, not a card. Row content aligns with the
- * page edge (no horizontal inset) so lists, tables and page headers share one
- * vertical grid line.
+ * page edge at rest; the hover surface bleeds into the gutter so it carries
+ * horizontal padding while lists, tables and page headers keep one vertical
+ * grid line.
  *
  * Responsive anatomy: on small screens the leading and trailing cells share
  * a top meta row and the content spans the full width below it, so titles

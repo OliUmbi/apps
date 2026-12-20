@@ -650,9 +650,10 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   top-pages list at five routes plus one remainder row; the overview leads with
   four traffic stats, a fixed-height monochrome 30-day bar chart and the capped
   top pages above a compact two-column directory, with the public-site link as
-  the cover's Signal primary action; hoverable list rows, table rows and
-  directory links keep content on the page edge and bleed 12–16px into the
-  gutter so hover fills have horizontal padding.
+  the cover's Signal primary action on a solid ink plate; hoverable list rows,
+  table rows and directory links keep content on the page edge and bleed
+  12–16px into the gutter so hover fills have horizontal padding while rules
+  stay on the page grid.
 - [x] Verification: `pnpm check`, `pnpm typecheck`, 210 unit tests, 99
   PostgreSQL integration tests (with local Postgres; role override documented in
   the session), Java assets tests, Studio build and Playwright/axe flows.

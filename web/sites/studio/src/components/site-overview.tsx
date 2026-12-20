@@ -26,7 +26,9 @@ export function SiteOverview({
 				<div className="flex w-full flex-col justify-between gap-10">
 					<div className="flex flex-wrap items-start justify-between gap-3">
 						<p className="ink-chip">{site.domain}</p>
-						<PublicSiteLink site={site.id} variant="primary" />
+						<div className="rounded-md bg-bg p-1">
+							<PublicSiteLink site={site.id} variant="primary" />
+						</div>
 					</div>
 					<h1 className="max-w-[14ch] text-3xl font-semibold leading-[0.95] tracking-display md:text-4xl">
 						{m.studio_overview_title({ site: site.name })}
@@ -51,25 +53,26 @@ export function SiteOverview({
 								{group.label}
 							</h3>
 							{group.items.map((item) => (
-								<Button
-									key={item.id}
-									className="group -mx-3 grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line px-3 py-3 text-left hover:bg-fg hover:text-bg"
-									onClick={() => onSelectSection(item.id)}
-								>
-									<span className="grid gap-0.5">
-										<span className="text-base font-semibold tracking-title">
-											{item.label()}
+								<div key={item.id} className="grid border-b border-line">
+									<Button
+										className="group -mx-3 grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-3 py-3 text-left hover:bg-fg hover:text-bg"
+										onClick={() => onSelectSection(item.id)}
+									>
+										<span className="grid gap-0.5">
+											<span className="text-base font-semibold tracking-title">
+												{item.label()}
+											</span>
+											<span className="text-sm leading-5 text-fg-muted group-hover:text-bg">
+												{item.description()}
+											</span>
 										</span>
-										<span className="text-sm leading-5 text-fg-muted group-hover:text-bg">
-											{item.description()}
-										</span>
-									</span>
-									<ArrowRight
-										className="shrink-0 text-fg-muted transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-bg"
-										size={16}
-										aria-hidden="true"
-									/>
-								</Button>
+										<ArrowRight
+											className="shrink-0 text-fg-muted transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-bg"
+											size={16}
+											aria-hidden="true"
+										/>
+									</Button>
+								</div>
 							))}
 						</section>
 					))}
