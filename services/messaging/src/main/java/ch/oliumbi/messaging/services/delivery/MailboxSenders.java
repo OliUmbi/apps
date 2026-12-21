@@ -1,6 +1,7 @@
 package ch.oliumbi.messaging.services.delivery;
 
 import ch.oliumbi.messaging.configurations.MessagingProperties;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ public class MailboxSenders {
 
     private final Map<String, Sender> senders;
 
+    @Autowired
     public MailboxSenders(MessagingProperties properties) {
         this(create(properties));
     }
