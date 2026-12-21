@@ -22,20 +22,20 @@ This directory holds the interface-first assessment artifacts for splitting `app
 | A1 | [Web server surface](A1-web-surface.md) | First pass complete | 163 server functions extracted/classified by auth + candidate module; exact endpoint grouping in A11 |
 | A2 | [Java services](A2-java-services.md) | Started | Controller endpoint map recorded; DTO/config/storage map pending |
 | A3 | [Database usage & schema](A3-database.md) | Started | Table list, V017 snapshot and per-use-case transaction/lock/side-effect map recorded; full column/role map pending |
-| A4 | Shared package & dependency map | Pending | Package dispositions not yet classified |
+| A4 | [Shared package & dependency map](A4-shared-packages.md) | Started | Package reference counts, consumers and target dispositions recorded |
 | A5 | [Auth, session & cross-cutting](A5-auth-cross-cutting.md) | Started | Current cookie/token/roles/error/idempotency notes recorded; target contract still to confirm |
 | A6 | [Infrastructure & operations](A6-infrastructure-operations.md) | Started | High-level runtime/deploy/backup/cleanup/monitoring map recorded; full env/secret/route matrix pending |
 | A7 | [API & tooling](A7-api-tooling.md) | Started | Current service conventions and target questions recorded |
 | A8 | Target schema & domain model | Blocked until split checkpoint | Schema cleanup is a later project |
 | A9 | Risk register & test baseline | Pending | Use plan risk register and A12 initially |
-| A10 | Repo split & developer workflow | Pending | Workspace/local-dev decision still open |
-| A11 | [Interface contract & candidate endpoints](A11-interface-contract.md) | Draft v0 | 92 candidate endpoints/endpoint groups in [A11-endpoint-candidates.csv](A11-endpoint-candidates.csv); contract review and three slice spikes next |
+| A10 | [Repo split & workspace](A10-repo-workspace.md) | Started | Target repo map, workspace options, extraction/release/agent workflow recorded; owner decisions open |
+| A11 | [Interface contract & candidate endpoints](A11-interface-contract.md) | Draft v0 | 92 candidate endpoints/groups in [A11-endpoint-candidates.csv](A11-endpoint-candidates.csv); detailed draft in [A11-contract-v0.md](A11-contract-v0.md); owner review and slice spikes next |
 | A12 | [Workaround-risk register](A12-workaround-risks.md) | Started | Risks from plan D-P18 captured with design/test/stop owners |
 
 ## Next actions
 
 1. Review A11 candidate endpoint grouping/schema for the three vertical slices and resolve open contract details.
-2. Finish A4 shared package/dependency dispositions and A10 repo/workspace/local-dev plan.
+2. Decide A10 workspace option and repo naming/CI ownership; draft minimal standards/handbook skeleton.
 3. Complete A3 full column/role/constraint map and A2 DTO/config/storage map.
 4. Build the three slice spikes/walking-skeleton proof once A11 v0 is accepted.
-5. Draft minimal standards/handbook skeleton and workspace map (Phase 0).
+5. Review A4 package splits (`contracts`, `assets`, `analytics`, `http-client`/service clients) against the contract.

@@ -1,6 +1,6 @@
 # A11 — Platform/web interface contract (draft)
 
-**Status:** Draft v0 skeleton — candidate endpoints to be derived from A1/A3/A5/A7  
+**Status:** Draft v0 skeleton — candidate endpoints derived from A1/A3/A5/A7; detailed draft in [A11-contract-v0.md](A11-contract-v0.md)  
 **Snapshot:** production tag `2026.12.21.3` (`ec597ce`), schema `V017`  
 **Rule:** interface contract comes before implementation; browser → TanStack → platform; no DB access in web after split; schema frozen through split.
 
