@@ -18,6 +18,12 @@ What is unfinished, and where each kind of unfinished thing lives.
   [decisions](../reference/decisions.md), plus the remaining content, photo and
   deliverability items under **Owner decisions** in [open work](open-work.md).
   O-006 and O-010 are ratified.
+- **Platform migration** - split `apps` into `platform` (shared multi-project
+  backend, database inside platform), `web` (thin TanStack SSR/BFF), and later
+  `infrastructure`, with lightweight `standards` and evolving `design`; archive
+  `apps` after the split checkpoint. The interface contract and inventory are
+  the next step; plan, locked decisions and work packages:
+  [backend platform migration plan](backend-platform-migration-plan.md).
 
 | Register | Holds | Use it when |
 | --- | --- | --- |
