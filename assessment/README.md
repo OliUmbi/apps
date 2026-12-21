@@ -19,23 +19,23 @@ This directory holds the interface-first assessment artifacts for splitting `app
 
 | ID | Artifact | Status | Notes |
 | --- | --- | --- | --- |
-| A1 | [Web server surface](A1-web-surface.md) | Started | 163 server functions extracted to [A1-web-surface.csv](A1-web-surface.csv); auth/target/classification still to fill |
-| A2 | Java services inventory | Pending | Existing endpoints/controllers known; full DTO/config/storage map next |
-| A3 | [Database usage & schema](A3-database.md) | Started | Table list and V017 snapshot recorded; per-use-case read/write/transaction map next |
+| A1 | [Web server surface](A1-web-surface.md) | First pass complete | 163 server functions extracted/classified by auth + candidate module; exact endpoint grouping in A11 |
+| A2 | [Java services](A2-java-services.md) | Started | Controller endpoint map recorded; DTO/config/storage map pending |
+| A3 | [Database usage & schema](A3-database.md) | Started | Table list, V017 snapshot and per-use-case transaction/lock/side-effect map recorded; full column/role map pending |
 | A4 | Shared package & dependency map | Pending | Package dispositions not yet classified |
 | A5 | [Auth, session & cross-cutting](A5-auth-cross-cutting.md) | Started | Current cookie/token/roles/error/idempotency notes recorded; target contract still to confirm |
-| A6 | Infrastructure & operations inventory | Pending | Compose/Quadlet/env/secrets/backup map next |
+| A6 | [Infrastructure & operations](A6-infrastructure-operations.md) | Started | High-level runtime/deploy/backup/cleanup/monitoring map recorded; full env/secret/route matrix pending |
 | A7 | [API & tooling](A7-api-tooling.md) | Started | Current service conventions and target questions recorded |
 | A8 | Target schema & domain model | Blocked until split checkpoint | Schema cleanup is a later project |
 | A9 | Risk register & test baseline | Pending | Use plan risk register and A12 initially |
 | A10 | Repo split & developer workflow | Pending | Workspace/local-dev decision still open |
-| A11 | [Interface contract & candidate endpoints](A11-interface-contract.md) | Draft | Three vertical slices defined; candidate endpoint table next |
+| A11 | [Interface contract & candidate endpoints](A11-interface-contract.md) | Draft v0 | 92 candidate endpoints/endpoint groups in [A11-endpoint-candidates.csv](A11-endpoint-candidates.csv); contract review and three slice spikes next |
 | A12 | [Workaround-risk register](A12-workaround-risks.md) | Started | Risks from plan D-P18 captured with design/test/stop owners |
 
 ## Next actions
 
-1. Finish A1 classification: auth/role, inputs, DB reads/writes, transactions, side effects, errors, target endpoint or web-only.
-2. Build A3 per-use-case write/transaction map from the data packages and Studio server functions.
-3. Confirm A5 target session/token flow (platform-issued opaque token in TanStack cookie) and degraded-mode contract.
-4. Draft A11 candidate endpoints for the three vertical slices: SSR read page, transactional public form, Studio/asset/document flow.
-5. Create the first walking-skeleton proof only after the A11 contract review.
+1. Review A11 candidate endpoint grouping/schema for the three vertical slices and resolve open contract details.
+2. Finish A4 shared package/dependency dispositions and A10 repo/workspace/local-dev plan.
+3. Complete A3 full column/role/constraint map and A2 DTO/config/storage map.
+4. Build the three slice spikes/walking-skeleton proof once A11 v0 is accepted.
+5. Draft minimal standards/handbook skeleton and workspace map (Phase 0).

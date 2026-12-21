@@ -50,19 +50,22 @@ Route files: 48 route modules across the five sites (includes `__root`, sitemap,
 - **Messaging/newsletter:** message list/detail, campaign send/test/delivery summary, subscriber confirmation/unsubscribe/correction.
 - **Notifications/traffic:** list/summary/mark read/preferences, traffic list.
 
-## Classification fields still to fill
+## Classification
 
-For each CSV row:
+First-pass classification is filled in [A1-web-surface.csv](A1-web-surface.csv):
 
-- `auth`: anonymous, authenticated, site manager (`<site>.manage`), `studio.admin`, public token, etc.
-- `target`: `platform` endpoint/read model, `web` presentation, `web`-only, or `retire`.
-- `notes`: transaction/idempotency/locks, side effects (email/queue/notification/assets/analytics), error cases, template needs, asset/document URLs, call-budget/aggregation notes.
+- `auth`: anonymous, anonymous + honeypot/idempotency, anonymous + token (confirm/unsubscribe), authenticated account, `studio.admin`, `<site>.manage or studio.admin`, asset-site manager, request-site manager.
+- `target`: candidate platform module (`platform:identity`, `platform:assets`, `platform:documents`, `platform:messaging`, `platform:notifications`, `platform:analytics`, `platform:zelglihof-newsletter`, `platform:<site>-content`, `platform:<site>-submissions`). Exact endpoint grouping belongs in A11.
+- `notes`: first-pass use-case hints (transaction/idempotency/template/asset/audit); exact read/write and side-effect map is in A3/A11.
+
+Auth distribution (163 rows): anonymous 17; anonymous + honeypot/idempotency 5; anonymous + token 3; anonymous/authenticated session 2; authenticated account 9; asset-site manager 7; request-site manager 1; studio.admin 10; jublawoma manager 40; unclet manager 19; zelglihof manager 50.
 
 ## Unmapped items
 
-- Per-row auth/role and target classification: **pending** (163 rows).
+- Per-row inputs/outputs, DB tables/queries and exact error cases: mapped at module level in CSV; detailed per-use-case tables belong in A3/A11.
 - Client-only fetches/loaders not represented as `createServerFn`: **pending**.
 - Server handlers beyond the known list: **pending spot-check**.
+- Exact endpoint grouping/aggregation: A11 candidate endpoints.
 
 ## Risks found
 

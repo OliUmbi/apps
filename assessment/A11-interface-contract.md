@@ -10,11 +10,21 @@
 2. **Transactional public form** — e.g. reservation/inquiry/donation: validation, idempotency, row locks/stock, notification/email template, error mapping.
 3. **Studio/asset/document flow** — platform-issued session/token, upload, alt/usage checks, deletion guard, public document URL.
 
-## Candidate endpoint table (to complete)
+## Candidate endpoint inventory
 
-Columns for `A11-endpoint-candidates.csv`:
+Draft v0: [A11-endpoint-candidates.csv](A11-endpoint-candidates.csv) — 92 candidate endpoints/endpoint groups covering:
 
-`Endpoint ID | Method/path | Use case | Consumer | Auth/role/project | Inputs | Response/read model | Validation/errors | Transaction/idempotency | Side effects/templates | Assets | Cache/degraded | Call budget | Version/deprecation | Source IDs | Notes`
+- public site read models and submissions (Jublawoma/Uncle-T/Zelglihof),
+- analytics beacon and public asset/document/slot routes,
+- platform-issued auth/session and account profile/notifications,
+- Studio accounts/audit/traffic/messages,
+- assets/images/documents and Jublawoma document slots,
+- newsletter subscribers/campaign send/test/delivery,
+- Studio content CRUD groups for Jublawoma, Uncle-T and Zelglihof.
+
+Columns: `Endpoint ID | Method | Path | UseCase | Consumer | Auth | Inputs | Response | ValidationErrors | TransactionIdempotency | SideEffectsTemplates | Assets | CacheDegraded | CallBudget | VersionDeprecation | SourceIds | Notes`.
+
+This is a draft for contract review, not an accepted API. Grouping/aggregation and exact schemas still need owner review and parity spikes.
 
 ## Contract sections to draft
 
@@ -47,10 +57,10 @@ Columns for `A11-endpoint-candidates.csv`:
 
 ## Unmapped items
 
-- Candidate endpoint CSV rows: pending.
+- Endpoint schema details/parity spikes: pending for the three slices.
 - Contract v0 review with owner: pending.
-- Three slice spikes: pending.
-- Error/validation/template/asset/session contract details: pending.
+- Error/validation/template/asset/session contract details: pending (draft sections below).
+- Mobile-specific endpoints beyond shared auth/identity: intentionally deferred; mobile mostly different use cases.
 
 ## Risks found
 

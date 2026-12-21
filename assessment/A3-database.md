@@ -29,17 +29,26 @@ Migrations: `V001`–`V017` (V007 intentionally unused). Current production head
 - **Retention/cleanup:** `ansible/files/housekeep.sh` currently deletes operational rows; target moves cleanup jobs into platform. Backup/restore/monitoring/migrations are explicit DB-access exceptions.
 - **Multi-project isolation:** platform is one shared deployment; project/site scoping and shared-data ownership rules must be explicit (current schemas are site-scoped; future personal projects need project scoping).
 
-## Per-use-case map to complete
+## Per-use-case map (initial pass)
 
 | Use case | Reads/writes | Transaction/lock/idempotency | Side effects | Source |
 | --- | --- | --- | --- | --- |
-| Public content reads | TBD | TBD | TBD | `web/sites/*/src/data/*`, `web/packages/*-data` |
-| Donation commitment | TBD | TBD | queue/email/notification | `web/packages/jublawoma-data` |
-| Reservation | TBD | TBD | queue/email/notification | `web/packages/zelglihof-data` |
-| Inquiry/review | TBD | TBD | queue/email/notification | `web/packages/unclet-data`, `zelglihof-data` |
-| Newsletter signup/confirm/unsubscribe/campaign | TBD | TBD | queue/email/templates | `web/packages/zelglihof-data`, `web/sites/studio/src/server/newsletter.functions.ts` |
-| Studio CRUD/assets/documents/notifications/traffic | TBD | TBD | assets/audit/queue | `web/sites/studio/src/server/**` |
-| Analytics counter | TBD | upsert/counter | none | `web/packages/analytics` |
+| Public content reads | Public read repositories for events, stories, members, promotions, products, articles, showcases, reviews, donations | Read-only; pagination/limits | None | `web/sites/*/src/data/*`, `web/packages/*-data/public.repository.ts` |
+| Donation commitment | Insert `jublawoma.donation_commitment`; lock `donation_item`; compute committed quantity with exact decimal arithmetic | `database.transaction`; `lockItem` (`FOR UPDATE`); unique submission id absorbs race; honeypot silently accepts without write; replayed submission returns original outcome without writes | `dispatchNotification` (inbox + email queue) inside transaction; no customer confirmation in service | `web/packages/jublawoma-data/src/donation.service.ts`, `donation.repository.ts` |
+| Product reservation | Lock `product_variant`; insert `product_reservation`; decrement stock | `database.transaction`; `lockVariant` (`FOR UPDATE`); `findBySubmissionId` replay check; unique submission id absorbs race; insert before decrement; honeypot | `dispatchNotification` + optional customer confirmation queued inside transaction | `web/packages/zelglihof-data/src/reservation.service.ts`, `reservation.repository.ts` |
+| Inquiry (Uncle-T / Zelglihof) | Insert `unclet.inquiry` / `zelglihof.inquiry` | `database.transaction`; `findBySubmissionId` replay check; unique submission index; honeypot | `dispatchNotification`; Uncle-T queues customer confirmation; templates/mailbox | `web/packages/unclet-data/src/inquiry.service.ts`, `zelglihof-data/src/inquiry.service.ts` |
+| Review (Uncle-T) | Insert `unclet.review` hidden for moderation | No explicit transaction in service; single insert; honeypot; outcome always accepted | None in service (moderation in Studio) | `web/packages/unclet-data/src/review.service.ts` |
+| Newsletter signup | Lock subscriber by email; request/update pending subscriber; hash confirmation token; keep unsubscribe token | `database.transaction`; `lockEmail`; status/resend-delay decision; honeypot | Queue confirmation email inside transaction (mailbox/template) | `web/packages/zelglihof-data/src/newsletter.subscribe.ts` |
+| Newsletter confirm | Find subscriber by hashed token; confirm pending; token expiry check | `database.transaction`; idempotent `already-confirmed`; invalid/expired outcomes | Queue welcome email inside transaction | `web/packages/zelglihof-data/src/newsletter.confirm.ts` |
+| Newsletter unsubscribe | Find subscriber by unsubscribe token; mark unsubscribed | `database.transaction`; idempotent `already-unsubscribed`; invalid outcome | None | `web/packages/zelglihof-data/src/newsletter.unsubscribe.ts` |
+| Campaign send/test | Lock campaign; read saved version; count recipients; queue per recipient batches of 100; mark queued | `database.transaction`; `lock` campaign; optimistic `updatedAt` token; recipient limit 500; only draft; over-limit leaves draft unchanged | Queue campaign emails/templates/mailbox; audit in Studio | `web/packages/zelglihof-data/src/campaign.service.ts` |
+| Studio content CRUD | Per-entity repositories/tables (Jublawoma/Uncle-T/Zelglihof); pagination/search; archive/delete rules | Mutations generally per repository; audit written after mutation; asset usage/delete guards; reservation cancel locks variant/row | Audit event; asset usage links; queue for campaign test/send; identity/messaging clients | `web/sites/studio/src/server/**`, `web/packages/*-data/content/**` |
+| Studio assets/documents | `assets.image`, `image_variant`, `document`, `jublawoma.document_slot` | Upload/visibility/alt/delete; usage-aware delete guard; restrictive FKs V017; document slot assignment requires public doc | Asset service HTTP calls; audit; asset/document proxy routes | `web/sites/studio/src/server/assets.functions.ts`, `document-slots.functions.ts` |
+| Studio accounts/session/profile/notifications | `identity.*`, `studio.notification`, `studio.account_notification`, `studio.audit_event` | Identity service sessions; account CRUD/permissions; notification read/preferences; audit append-only | Identity service HTTP calls; notification inbox/email dispatch already from submissions | `web/sites/studio/src/server/accounts.functions.ts`, `notifications.functions.ts`, `auth.server.ts` |
+| Analytics counter | `analytics.view_daily` upsert | Anonymous best-effort counter write per page view | None | `web/packages/analytics/src/server.ts`, `web/sites/*/src/routes/api.analytics.view.ts` |
+| Operational retention | Housekeeping deletes terminal queue/delivery/inbox/audit/analytics/closed submissions etc. | `ansible/files/housekeep.sh` today; target platform scheduled job/CLI with idempotency/locking | Cleanup metrics/logs; no cleanup while platform down | `ansible/files/housekeep.sh`, `documentation/operations/housekeeping.md` |
+
+**Key findings:** public submission services already encode idempotency via `submissionId` + unique indexes, row locks via `FOR UPDATE` repositories, honeypot silent-drop behavior, and notification/email queueing inside the same transaction. These must be preserved exactly in platform use cases and covered by concurrency/parity tests. Campaign send uses an optimistic `updatedAt` token and 500-recipient limit. Asset/document deletion uses usage checks and `ON DELETE RESTRICT`.
 
 ## Unmapped items
 
