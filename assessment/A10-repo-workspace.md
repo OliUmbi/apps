@@ -18,6 +18,8 @@
 
 ## Workspace/local-dev options
 
+A draft minimal standards/handbook skeleton is in [standards-draft/](standards-draft/README.md) (pending repo name/workspace decision).
+
 | Option | Pros | Cons / risks | Assessment |
 | --- | --- | --- | --- |
 | **A. Workspace repo/manifest** (recommended for evaluation): small `workspace` repo or root manifest with clone/run scripts, local compose for platform+web+Postgres+Mailpit, seed data, E2E/contract harness | One documented entry point; agents see all repos; cross-repo tests easy; independent repos stay clean | One extra repo to maintain; must avoid becoming a hidden monolith; version pinning/workspace config | Best fit for one developer + AI agents; validate with walking skeleton |

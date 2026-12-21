@@ -6,6 +6,8 @@
 
 This directory holds the interface-first assessment artifacts for splitting `apps` into `platform`, `web`, `standards`, `infrastructure` and future `mobile`. It is read-only with respect to production code and data.
 
+Phase 0 draft: [standards-draft/](standards-draft/README.md) contains the minimal standards/handbook skeleton, agent rules and templates pending the final repo name/workspace decision.
+
 ## Rules
 
 - Inventory one fixed snapshot/tag; never a moving working tree.
