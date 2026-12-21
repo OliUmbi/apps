@@ -17,6 +17,8 @@ public interface DocumentRepository extends JpaRepository<Document, UUID> {
 
     Optional<Document> findByIdAndSite(UUID id, String site);
 
+    Optional<Document> findByIdAndVisibleTrue(UUID id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Document> findLockedByIdAndSite(UUID id, String site);
 }

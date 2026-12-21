@@ -65,6 +65,9 @@ web/sites/studio/src/
   the 100-row inbox limit and marks read only visible rows; profile and account
   workspace share `NotificationPreferences`, and the inbox view deep-links to
   records.
+- **Campaign delivery:** queued campaigns show aggregate sent/pending/failed
+  counts and the failed recipient list from the messaging service's correlation
+  summary; administrators can open the Messages view filtered to that campaign.
 - **Content editing:** collections are explicit capabilities (read-only,
   editable, creatable) rendered by the collection machinery; per-type
   `*-view.tsx` files keep record contracts in the owning `*-data` package.
@@ -72,7 +75,7 @@ web/sites/studio/src/
   German and fills Base UI field errors; a stale save returns a conflict with a
   reserved reload slot. Lists/records define loading skeletons, empty states,
   retry errors and missing-record states; mobile tables stack rows.
-- **Images & alt text:** each asset has canonical `alt` (assets V014, ≤ 300
+- **Images, documents & alt text:** each image has canonical `alt` (assets V014, ≤ 300
   chars). The Images view searches by alt server-side and shows a tile grid with
   inline alt editing (save on blur/Enter, reserved status line), visibility
   switch and delete; upload dialogs collect file, preview, alt and visibility in
@@ -80,7 +83,11 @@ web/sites/studio/src/
   inline asset-alt editor; gallery entries keep their per-use alt in the existing
   `description` field (labelled Alt-Text) without a second alt editor. Public
   sites read alt via the assets service's public `/image-meta` endpoint with
-  title fallback.
+  title fallback. Documents stay immutable in the library; Jublawoma's stable
+  website slots (`jublawoma.document_slot`) are managed on the Documents page
+  with upload-replacement or existing-document selection, and `/dokumente/{slot}`
+  proxies visible PDFs. Asset deletion checks usage first and lists referencing
+  records; image and document-slot foreign keys use `ON DELETE RESTRICT`.
 - **Visual styling** lives only in `components/ui/`. Views use layout utilities
   only. State changes reserve their space (measured longest state): login error
   slot 7rem, form rail feedback 8.5rem, field error/status lines 1.25rem, Alert
@@ -153,9 +160,12 @@ server-side; Studio clears the cookie only after identity confirms success.
    rows are inserted into `studio.notification` with title/body bounded to the
    table limits (row-level security allows only the calling site's eligible
    recipients) and one email per email-subscribed account is queued with the
-   site's template and sender. A zero-recipient dispatch logs a rate-limited
-   warning and accepts the submission. Customer confirmations (if any) still go
-   to the customer with the site request mailbox as Reply-To.
+   site's template and sender (`root@oliumbi.ch` via the shared `default`
+   mailbox). A zero-recipient dispatch logs a rate-limited warning and accepts
+   the submission. Customer confirmations (if any) still go
+   to the customer with the site request mailbox as Reply-To. Zelglihof
+   subscriber mail uses the separate `zelglihof-newsletter` mailbox and
+   `newsletter@zelglihof-maegenwil.ch`.
 3. Studio's bell polls the unread count; the Notifications view lists rows for
    sites the actor can still manage; opening marks a row read and navigates to
    the record. Profile/account settings toggle each event's inbox and email
@@ -182,8 +192,11 @@ server-side; Studio clears the cookie only after identity confirms success.
 
 Required: identity and assets service URLs plus their internal authorization
 tokens. Delivery history also needs messaging. `STUDIO_SECURE_COOKIES=true` over
-HTTPS. Site public URLs, request/newsletter reply addresses and the shared
-`MESSAGING_SENDER_EMAIL` are per-site settings. `/api/session/login` is the
+HTTPS. Site public URLs, request/newsletter reply addresses, the shared
+transactional `MESSAGING_SENDER_EMAIL` (`root@oliumbi.ch`) and the separate
+Zelglihof newsletter mailbox credentials are per-environment settings; all
+Zelglihof subscriber mail uses `newsletter@zelglihof-maegenwil.ch` through the
+`zelglihof-newsletter` mailbox. `/api/session/login` is the
 public sign-in path; the proxy rate limit depends on it.
 Health is `GET /`; the container health check uses it. Logs go to journald in
 production. Local setup is in [development/local-setup.md](../../development/local-setup.md).
@@ -201,8 +214,8 @@ production. Local setup is in [development/local-setup.md](../../development/loc
 - Archive, cancellation and queued-campaign behavior are code complete; verify
   stock restoration and archive paths on the real host with live-shaped data.
 - Gallery alt text is per gallery entry (existing description) while single
-  images use canonical asset alt; there is no asset usage view or link-aware
-  delete guard.
-- Newsletter delivery is tested for 150+ account lifecycles and queue state; real
-  SMTP pacing, bounce suppression and per-recipient delivery status remain later
-  work.
+  images use canonical asset alt; asset usage and link-aware deletion are
+  implemented for images and document slots.
+- Newsletter delivery is tested for 150+ account lifecycles and queue state;
+  real SMTP pacing, bounce suppression and explicit retry rules for uncertain
+  sends remain later work.

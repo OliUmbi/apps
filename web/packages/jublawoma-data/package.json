@@ -22,7 +22,9 @@
     "./content/story": "./src/content/story.ts",
     "./content/story.repository": "./src/content/story.repository.ts",
     "./content/story-image": "./src/content/story-image.ts",
-    "./content/story-image.repository": "./src/content/story-image.repository.ts"
+    "./content/story-image.repository": "./src/content/story-image.repository.ts",
+    "./document-slot": "./src/document-slot.ts",
+    "./asset-usage": "./src/asset-usage.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

@@ -88,7 +88,7 @@ export function createCampaignService(
 							limit: campaignRecipientLimit,
 						};
 					const count = await queueRecipients(transaction, campaign, options);
-					await repository.markQueued(id, new Date());
+					await repository.markQueued(id, new Date(), count);
 					return { outcome: "queued", count, savedAt: saved.updatedAt };
 				});
 			});

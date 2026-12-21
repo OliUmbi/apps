@@ -14,6 +14,7 @@ export interface Campaign {
 	subject: string;
 	body: string;
 	status: CampaignStatus;
+	recipientCount: number;
 	createdAt: string;
 	updatedAt: string;
 }

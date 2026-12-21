@@ -60,6 +60,12 @@ public class Message {
     @Column(name = "list_unsubscribe", columnDefinition = "text")
     private String listUnsubscribe;
 
+    @Column(nullable = false, columnDefinition = "text")
+    private String mailbox;
+
+    @Column(name = "correlation_id")
+    private UUID correlationId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "text")
     private MessageStatus status;
@@ -100,6 +106,8 @@ public class Message {
         this.text = request.getText();
         this.html = request.getHtml();
         this.listUnsubscribe = request.getListUnsubscribe();
+        this.mailbox = request.getMailbox();
+        this.correlationId = request.getCorrelationId();
         this.requestedAt = request.getCreatedAt();
         apply(initialState);
     }
@@ -141,6 +149,6 @@ public class Message {
     public DeliveryClaim claim() {
         if (status != MessageStatus.PROCESSING) throw new IllegalStateException("Message is not processing");
         return new DeliveryClaim(id, attemptCount, site, type, sender, recipient, replyTo, subject, text, html,
-                listUnsubscribe);
+                listUnsubscribe, mailbox, correlationId);
     }
 }

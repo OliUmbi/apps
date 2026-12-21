@@ -101,10 +101,13 @@ in the failed-message map before throwing. Do not invert these branches without 
 
 All endpoints require `Authorization: Bearer <MESSAGING_INTERNAL_AUTHORIZATION_TOKEN>`.
 
-- `GET /message?status=failed&page=0&size=50`: Spring Data `PagedModel` with `content` and `page`.
+- `GET /message?status=failed&correlationId=&page=0&size=50`: Spring Data `PagedModel` with `content` and `page`.
   Status is optional and case-insensitive. An unknown status value yields an empty page by design —
   it is not an error and does not return 400, unlike an unknown sort property, which returns 400.
-  Spring resolves pagination and sorting, with size capped at 100 by configuration.
+  Spring resolves pagination and sorting, with size capped at 100 by configuration. `correlationId`
+  optionally filters to one campaign.
+- `GET /message/summary?correlationId=`: counts of pending, processing, sent and failed messages
+  for one campaign.
 - `GET /message/{id}`: `{message, attempts}`, including ordered outcomes and their details.
 
 There is no separate attempts endpoint. List responses carry `sender` and `lockedAt` so operators
@@ -117,11 +120,17 @@ that profile springdoc is disabled and `/docs` does not exist.
 
 ```sql
 INSERT INTO queue.message
-    (id, site, type, sender, recipient, subject, text, html)
+    (id, site, type, mailbox, correlation_id, sender, recipient, subject, text, html)
 VALUES
-    (:id, :site, 'email', :sender, :recipient, :subject, :text, :html)
+    (:id, :site, 'email', :mailbox, :correlation_id, :sender, :recipient, :subject, :text, :html)
 ON CONFLICT (id) DO NOTHING;
 ```
+
+`mailbox` selects the configured SMTP account (`default` for the shared
+`root@oliumbi.ch` mailbox, `zelglihof-newsletter` for
+`newsletter@zelglihof-maegenwil.ch`); the delivery layer rejects an unknown
+mailbox or a sender that does not match the mailbox. `correlation_id` is an
+optional campaign id used for delivery summaries.
 
 Bind parameters in the producer's database library, ideally in its business transaction.
 Text and HTML are separate alternatives of the same email, so the type does not replace either.
@@ -159,7 +168,10 @@ poll delays (`messaging.worker.accept-poll-delay-ms` / `deliver-poll-delay-ms`) 
 explicit two-thread scheduler, so a full delivery batch cannot starve intake.
 The only remaining service outside intake/processing/delivery is the read-only HTTP history API.
 
-SMTP TLS flags (both default to `false` so dev keeps working against mailpit):
+SMTP TLS flags (both default to `false` so dev keeps working against mailpit).
+Each mailbox under `messaging.mailboxes` carries its own host, port, credentials,
+TLS flags and allowed sender; the shared default and the Zelglihof newsletter
+mailbox use separate Ansible vault values.
 
 - `MESSAGING_SMTP_TLS` → `mail.smtp.starttls.enable`: opportunistic STARTTLS. The session is
   upgraded when the server advertises STARTTLS and **silently continues in plaintext otherwise**,

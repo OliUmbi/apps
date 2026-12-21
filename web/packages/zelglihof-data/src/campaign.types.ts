@@ -20,6 +20,8 @@ export interface CampaignOptions {
 	/** human inbox replies go to (requests inbox, hof@) */
 	replyTo: string;
 	publicUrl: string;
+	/** messaging mailbox key selecting the newsletter SMTP credentials */
+	mailbox?: string;
 }
 
 // A send names exactly one saved version of the draft (the caller's updatedAt

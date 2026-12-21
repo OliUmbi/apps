@@ -5,6 +5,7 @@ export const imageVersion = "2026-11-18";
 
 export const imageDimensions = {
 	erbsen: { width: 2000, height: 1500 },
+	"erbsen-feld": { width: 1600, height: 753 },
 	"broccoli-bewaesserung": { width: 1249, height: 945 },
 	"broccoli-ernte-feld": { width: 1536, height: 2048 },
 	"broccoli-ernte-kiste": { width: 1600, height: 1200 },
@@ -14,11 +15,14 @@ export const imageDimensions = {
 	"broccoli-verarbeitung": { width: 1500, height: 2000 },
 	futtermais: { width: 1378, height: 1705 },
 	"jungrinder-weide": { width: 1500, height: 2000 },
+	"kuehe-paar": { width: 1600, height: 1200 },
 	"kuh-mit-kalb": { width: 1500, height: 2000 },
 	kuerbisse: { width: 2000, height: 1500 },
 	"kuerbisse-2": { width: 1500, height: 2000 },
 	"kuerbisse-3": { width: 2000, height: 1500 },
 	"rinder-herde": { width: 2048, height: 1536 },
+	"rinder-herde-huegel": { width: 2000, height: 1500 },
+	"rinder-weide": { width: 1600, height: 1200 },
 	"spinat-beregnung": { width: 1600, height: 1200 },
 	"spinat-feld": { width: 1600, height: 1200 },
 	"traktor-feld": { width: 2000, height: 1500 },

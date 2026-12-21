@@ -49,6 +49,12 @@ public class QueuedMessage {
     @Column(name = "list_unsubscribe", columnDefinition = "text")
     private String listUnsubscribe;
 
+    @Column(nullable = false, columnDefinition = "text")
+    private String mailbox;
+
+    @Column(name = "correlation_id")
+    private UUID correlationId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

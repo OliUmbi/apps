@@ -5,6 +5,8 @@ export const messageSchema = z.object({
 	queueId: z.uuid(),
 	site: z.string(),
 	type: z.string(),
+	mailbox: z.string(),
+	correlationId: z.uuid().nullable(),
 	sender: z.string(),
 	recipient: z.string(),
 	replyTo: z.string().nullable(),
@@ -18,6 +20,13 @@ export const messageSchema = z.object({
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });
+export const messageSummarySchema = z.object({
+	pending: z.number(),
+	processing: z.number(),
+	sent: z.number(),
+	failed: z.number(),
+});
+
 export const attemptSchema = z.object({
 	attemptNumber: z.number().int().positive(),
 	outcome: z.string().nullable(),

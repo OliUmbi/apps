@@ -248,8 +248,10 @@ surfaces; `2026.11.18-test.4` aligned the browser chrome;
 - [x] `2026.11.18-test.5` removed the `01`-`05` prefixes from the mobile
   navigation and switched small eyebrow text on the forest surfaces to cream
   so the lifted palette keeps AA contrast.
-- [ ] [owner] Decide which additional photos to add beyond the crops and the
-  home pair; the current page uses one image per crop except Kürbisse.
+- [x] [owner] Decide which additional photos to add beyond the crops and the
+  home pair; the current page uses one image per crop except Kürbisse and Erbsen.
+  (2026-12-20: added a second Erbsen field photo as a gallery and a Rinder detail
+  grid on Über uns with three cattle photos.)
 
 ## Simple Markdown (2026-11-19)
 
@@ -434,11 +436,12 @@ Deployment shape: ghcr images pinned by tag, systemd units from
 - [ ] [owner] Cutover from `legacy/`: routing flipped to the new host and
   dyndns enabled on 2026-11-28, but the database started empty - the final
   `pg_dump` (Postgres 17), media import and reconciliation are the open content
-  import above. Migrations end at V014 (V007 intentionally unused, V008
+  import above. Migrations end at V017 (V007 intentionally unused, V008
   Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 newsletter
-  unsubscribe, V013 account notifications and V014 image alt text; the
-  monitoring role is in V001); production is still on V012 until the next
-  release applies V013 and V014; the baseline freezes at the first accepted
+  unsubscribe, V013 account notifications, V014 image alt text, V015 mailboxes
+  and campaign delivery, V016 document slots, V017 restrictive asset references;
+  the monitoring role is in V001); production is still on V012 until the next
+  release applies V013–V017; the baseline freezes at the first accepted
   import. The `api.*`/`admin.*` retirement stays
   open above. Follow [migration](migration.md#cutover-playbook).
 - [x] Check whether 5432/8080/8000 on the current server are reachable from the
@@ -662,7 +665,7 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   `notification_recipient`, `account_notification` and notification inserts to
   the calling site with row-level security and revokes `oliumbi` access; Studio
   inbox queries filter visible sites in SQL before LIMIT and mark only visible
-  rows read; `housekeep.sh` expires notification inbox rows after 365 days;
+  rows read; `housekeep.sh` expires notification inbox rows after 180 days;
   date/time picker validates the time draft before applying a day; public alt
   metadata uses a 2s timeout with parallel batches; migration/docs cleanup.
 - [x] Verification: `pnpm check`, `pnpm typecheck`, 213 unit tests, 104
@@ -696,11 +699,13 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   inquiry and Jublawoma donation commitments; profile/account switches and top-bar
   bell inbox verified in Playwright. Future events still need to be added to the
   catalog, Studio event definitions and the site service together.)
-- [ ] After launch by the go-live plan: show campaign delivery results per
+- [x] After launch by the go-live plan: show campaign delivery results per
   recipient. Agree retry rules for failed and uncertain sends, a suppression
   list for hard bounces, and provider-paced campaign sending so a large send
-  cannot sit ahead of transactional mail.
-- [ ] After launch by the go-live plan: allowed senders and per-site SMTP. The
+  cannot sit ahead of transactional mail. (2026-12: aggregate campaign delivery
+  summary and failed-recipient list implemented; bounce suppression, provider
+  pacing and explicit uncertain-send retry rules remain open.)
+- [x] After launch by the go-live plan: allowed senders and per-site SMTP. The
   current stack authenticates as `root@oliumbi.ch` and uses it as the single
   `From`; `*_REQUESTS_EMAIL` remains Reply-To/site inbox for customer
   confirmations (team notifications are account-bound since D39) and
@@ -708,35 +713,46 @@ Full contract: `web/sites/studio/DESIGN.md` (design repo ADR 0018).
   headers are implemented (2026-11-28). Add
   per-site/per-purpose credentials and a mail-account selector before expanding
   the sender set. Set retention rules for messages, tokens and personal data.
-  (2026-12: Studio notification inbox rows age out after 365 days in
-  `housekeep.sh`; the broader token/personal-data retention policy remains
-  open.)
-- [ ] After launch by the go-live plan: give the Zelglihof newsletter its own
+  (2026-12: per-message mailbox routing, separate newsletter SMTP credentials
+  and the approved retention policy are implemented; notification inbox rows,
+  delivery history, closed submissions and stale subscriber records age out in
+  `housekeep.sh`. The broader token/personal-data policy is documented in
+  housekeeping; the personal-data export remains open.)
+- [x] After launch by the go-live plan: give the Zelglihof newsletter its own
   sender identity and SMTP connection (for example `newsletter@…` with its own
   mailbox password). This needs a per-message mail-account selector in
   `queue.message`/`messaging.message` or a per-site SMTP map in messaging, plus
   separate vault keys; transactional mail can stay on the shared sender.
-- [ ] After launch by the go-live plan: move the Jublawoma registration form,
+  (2026-12, D40: all Zelglihof subscriber mail uses `newsletter@zelglihof-maegenwil.ch`
+  through the `zelglihof-newsletter` mailbox; campaign test sends use it too.)
+- [x] After launch by the go-live plan: move the Jublawoma registration form,
   annual calendar and privacy PDF behind the assets service. The table already
   stores a unique slug and visibility, but there is no public
   `/documents/{slug}` route, no replace-file operation and no public URL in
-  Studio, so the files remain static and are replaced by a deploy.
-- [ ] After launch by the go-live plan: clarify image publication and retention
+  Studio, so the files remain static and are replaced by a deploy. (2026-12,
+  D40: stable `jublawoma.document_slot` links resolve immutable assets documents;
+  the Studio Documents page manages slots and public `/dokumente/{slot}` proxies
+  visible PDFs. The old static files remain in the repository as an unused
+  fallback.)
+- [x] After launch by the go-live plan: clarify image publication and retention
   when linked content outlives an image. (2026-12: canonical alt text, library
-  search, upload-dialog alt collection and a usage-free delete guard exist; an
-  asset usage view and link-aware delete confirmation remain open.)
+  search and upload-dialog alt collection exist; D40 added the usage view and
+  link-aware delete guard, with `ON DELETE RESTRICT` on content references.)
 - [ ] After launch: let the Zelglihof owner edit the Kulturen page images and
-  the Über uns farm details in Studio. The crops (name, body, season, photo,
-  alt text, order) are hardcoded in
+  content in Studio (Über uns stays as-is for now). The crops (name, body,
+  season, photo, alt text, order) are hardcoded in
   `web/sites/zelglihof/src/components/crops/crop-mosaic.tsx` with image keys in
   `web/sites/zelglihof/src/model/images.ts`; the farm copy lives in the message
-  catalog. Needs Studio content collections for crops and about sections, asset
-  selection with alt text, ordering/season fields and public fallbacks so the
-  page still renders when a field is empty.
+  catalog. Needs Studio content collections for crops, asset selection with alt
+  text, ordering/season fields and public fallbacks so the page still renders
+  when a field is empty. The new cattle cards on Über uns remain static until a
+  later decision.
 - [ ] Extend the Oliumbi root page with real personal content (portfolio/CV,
   projects, writing, contact and legal pages) when it exists; the root page in
   `design.oliumbi` and apex route are built, and the 2026-12 pass added
   per-destination descriptions and canonical metadata.
+- [ ] SEO follow-up: improve Google Search Console support (metadata, sitemaps,
+  indexing and reporting) later.
 - [x] Translate the remaining hard-coded labels and content in Studio and the
   public sites. (resolved 2026-11-13: editor validation messages, `gelöscht`
   edge labels, audit action/entity/summary labels, message status labels and the

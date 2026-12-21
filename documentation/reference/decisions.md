@@ -126,13 +126,15 @@ Adopted to move the server off Docker Engine ([deployment plan](../history/deplo
   legacy rotation task remains; production still uses only unique vault secrets.
 - **D17 — The pre-launch Flyway baseline stays consolidated.** Owning migration
   files are edited in place until the first accepted production import, and local
-  volumes may be rebuilt from zero. The current head is V014: V001 owns the
+  volumes may be rebuilt from zero. The repository head is V017: V001 owns the
   schemas, roles (including the read-only `monitoring` role) and default
   privileges; V006 is Studio (with the audit history), V007 is intentionally
   unused (no file, so a future Oliumbi table set starts at the then-current
   head, never as an out-of-order V007), V008 Jublawoma, V009 Uncle-T, V010
   Zelglihof, V011 analytics, V012 the optional newsletter unsubscribe column,
-  V013 account notifications and inbox, and V014 canonical image alt text.
+  V013 account notifications and inbox, V014 canonical image alt text, V015
+  mailboxes and campaign delivery, V016 document slots, and V017 restrictive
+  asset references. Production is still on V012 and applies V013–V017 next.
   The Oliumbi content schema and role stay in
   V001; the role is provisioned only for the shared anonymous counter.
   Submission idempotency lives in V008–V010 with the tables it protects. Once
@@ -332,6 +334,23 @@ and set the recovery and cutover boundaries.
   batch/boundary/concurrency coverage. `oliumbi.ch` gains per-destination
   descriptions and canonical metadata. Rationale and rules are also recorded in
   design.oliumbi ADR 0018.
+- **D40 — Post-go-live mail, documents, assets and retention.** Zelglihof
+  subscriber-facing mail (confirmation, welcome, correction, campaigns and
+  campaign tests) uses the separate `newsletter@zelglihof-maegenwil.ch` mailbox
+  and SMTP credentials; transactional notifications and confirmations remain on
+  the shared `root@oliumbi.ch` mailbox. Queue and delivery rows carry a mailbox
+  key, and messaging validates the sender against that mailbox. Documents stay
+  immutable in the assets library; stable website links are named slots in the
+  owning site schema (`jublawoma.document_slot`) and public PDFs are proxied
+  through the site origin. Asset deletion is blocked while content or a slot
+  references the asset (`ON DELETE RESTRICT`), with Studio showing usage. The
+  approved retention policy expires transport copies and notifications after
+  180 days, closed submissions and ended donation commitments after 24 months,
+  pending subscribers after 7 days and unsubscribed subscribers after 12 months;
+  active content, referenced media, published reviews and campaigns stay until
+  the owner removes them. Campaign delivery uses the existing delivery records
+  with a correlation id and an aggregate summary rather than a separate
+  per-recipient campaign table.
 ### O-006 threat model (accepted 2026-11)
 
 Fewer than ten known users, one origin and no public registration. Session

@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import test, { after } from "node:test";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
@@ -225,6 +225,8 @@ test("dispatch writes inbox rows and queues mail per recipient channel", {
 					text: "Details",
 					html: "<p>Details</p>",
 					listUnsubscribe: null,
+					mailbox: "default",
+					correlationId: null,
 				};
 			},
 		);
@@ -322,6 +324,8 @@ test("site roles may resolve, write inbox rows and queue through production gran
 					text: "Details",
 					html: "<p>Details</p>",
 					listUnsubscribe: null,
+					mailbox: "default",
+					correlationId: null,
 				}),
 			);
 		});
@@ -371,6 +375,8 @@ test("oversized notification text is bounded instead of failing the transaction"
 				text: "Details",
 				html: "<p>Details</p>",
 				listUnsubscribe: null,
+				mailbox: "default",
+				correlationId: null,
 			}),
 		);
 		const [row] = await transaction

@@ -47,6 +47,7 @@ export const paraglideOptions = {
 		},
 		{ pattern: "/donations", localized: [["de-CH", "/spenden"]] },
 		{ pattern: "/join", localized: [["de-CH", "/beitreten"]] },
+		{ pattern: "/documents/:slot", localized: [["de-CH", "/dokumente/:slot"]] },
 		{ pattern: "/services", localized: [["de-CH", "/angebot"]] },
 		{ pattern: "/showcases", localized: [["de-CH", "/referenzen"]] },
 		{

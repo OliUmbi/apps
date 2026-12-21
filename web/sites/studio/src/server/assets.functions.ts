@@ -6,10 +6,16 @@ import {
 	siteSchema,
 	slugSchema,
 } from "@oliumbi/contracts";
+import { createImageUsageRepository as jublawomaImageUsage } from "@oliumbi/jublawoma-data/asset-usage";
+import { createDocumentSlotRepository } from "@oliumbi/jublawoma-data/document-slot";
+import { createImageUsageRepository as uncletImageUsage } from "@oliumbi/unclet-data/asset-usage";
+import { createImageUsageRepository as zelglihofImageUsage } from "@oliumbi/zelglihof-data/asset-usage";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { AssetUsageEntry } from "../model/asset-usage";
 import { assets } from "./assets.server";
 import { recordAudit } from "./audit.server";
+import { database } from "./database.server";
 import { studioAuthorization } from "./studio-authorization";
 
 const assetInput = z.object({
@@ -22,6 +28,34 @@ const visibilityInput = assetInput.extend({
 	visible: z.boolean(),
 });
 const deleteAssetInput = assetInput.extend({ id: idSchema });
+
+async function loadAssetUsage(
+	site: z.infer<typeof siteSchema>,
+	kind: "images" | "documents",
+	id: string,
+): Promise<AssetUsageEntry[]> {
+	if (kind === "images") {
+		if (site === "jublawoma") return jublawomaImageUsage(database.db).list(id);
+		if (site === "unclet") return uncletImageUsage(database.db).list(id);
+		if (site === "zelglihof") return zelglihofImageUsage(database.db).list(id);
+		return [];
+	}
+	const slots = await createDocumentSlotRepository(database.db).listByDocument(
+		id,
+	);
+	return slots.map((slot) => ({
+		site: "jublawoma" as const,
+		section: "documents",
+		recordId: null,
+		label: slot.key,
+		field: "document_slot" as const,
+	}));
+}
+
+export const getAssetUsage = createServerFn({ method: "GET" })
+	.middleware([studioAuthorization(assetSite)])
+	.validator(deleteAssetInput)
+	.handler(async ({ data }) => loadAssetUsage(data.site, data.kind, data.id));
 const imageInput = assetInput.extend({
 	kind: z.literal("images"),
 	id: idSchema,
@@ -65,6 +99,9 @@ export const deleteAsset = createServerFn({ method: "POST" })
 	.middleware([studioAuthorization(assetSite)])
 	.validator(deleteAssetInput)
 	.handler(async ({ data, context }) => {
+		const usage = await loadAssetUsage(data.site, data.kind, data.id);
+		if (usage.length > 0)
+			throw new AppError("conflict", "Asset is still in use");
 		await assets[data.kind].delete(data.site, data.id);
 		await recordAudit(context.actor, {
 			site: data.site,

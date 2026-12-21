@@ -9,6 +9,8 @@ export const message = queue.table("message", {
 	id: uuid("id").primaryKey().defaultRandom(),
 	site: text("site").notNull(),
 	type: text("type").notNull(),
+	mailbox: text("mailbox").notNull().default("default"),
+	correlationId: uuid("correlation_id"),
 	sender: text("sender").notNull(),
 	recipient: text("recipient").notNull(),
 	replyTo: text("reply_to"),

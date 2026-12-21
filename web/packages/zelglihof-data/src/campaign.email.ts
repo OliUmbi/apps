@@ -123,6 +123,8 @@ export function campaignEmail(
 				unsubscribeUrl,
 			}),
 			listUnsubscribe: unsubscribeUrl,
+			mailbox: options.mailbox ?? "zelglihof-newsletter",
+			correlationId: campaign.id,
 		},
 	);
 }
@@ -169,6 +171,7 @@ export function campaignTestEmail(
 					: m.zelglihof_newsletter_email_test_note(),
 			}),
 			listUnsubscribe: unsubscribeUrl ?? undefined,
+			mailbox: options.mailbox ?? "zelglihof-newsletter",
 		},
 	);
 }

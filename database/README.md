@@ -34,7 +34,11 @@ the per-account `studio.notification` inbox and the `studio.notification_recipie
 view with narrow site-role grants (SELECT on the view and preference table,
 INSERT on inbox rows), row-level security scoping each site role to its own
 recipients, preferences and inbox inserts, and no `oliumbi` access. V014 adds the canonical `assets.image.alt` text (≤ 300
-characters, `image_alt_length` CHECK). Every table carries `created_at` and
+characters, `image_alt_length` CHECK). V015 adds the per-message `mailbox` key
+and campaign `correlation_id`, plus `zelglihof.campaign.recipient_count`; V016
+adds `jublawoma.document_slot` mapping stable website slots to immutable
+documents; V017 changes content image references from `SET NULL`/`CASCADE` to
+`RESTRICT` so used assets cannot be deleted silently. Every table carries `created_at` and
 `updated_at`, except the append-only `studio.audit_event` (`created_at` only),
 the per-account `studio.notification` inbox (`created_at` and `read_at`) and the
 pre-aggregated `analytics.view_daily` (`day` is its date). A future Oliumbi
@@ -107,6 +111,9 @@ D4); shared spelling is not shared meaning.
 | `zelglihof.campaign` | `campaign_status_domain`: see vocabulary |
 | `zelglihof.inquiry` | `inquiry_status_domain`: see vocabulary; `inquiry_subject_domain`: `subject IN ('hofladen', 'reservation', 'hof', 'other')` |
 | `messaging.message` | `message_attempt_count_nonnegative`: `attempt_count >= 0`; `message_lifecycle`: each status requires its own `available_at`/`locked_at`/`finished_at`/`attempt_count` combination |
+| `queue.message`, `messaging.message` | `queue_message_mailbox_length` / `messaging_message_mailbox_length`: 1–64 characters |
+| `zelglihof.campaign` | `campaign_recipient_count_nonnegative`: `recipient_count >= 0` |
+| `jublawoma.document_slot` | `document_slot_key_format`: lowercase slug; `document_id` references `assets.document` with `ON DELETE RESTRICT` |
 | `assets.image` | `image_alt_length`: `char_length(alt) <= 300` |
 | `studio.notification` | `notification_title_length`: 1–240 characters; `notification_body_length`: ≤ 4000 characters |
 | `messaging.message_attempt` | `message_attempt_number_positive`: `attempt_number > 0`; `message_attempt_lifecycle`: open attempts carry no result; finished attempts carry an outcome and its detail |

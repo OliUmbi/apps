@@ -26,10 +26,11 @@ Studio's role does not read identity, assets or messaging tables directly; it
 uses their HTTP contracts. A site never reads another site's schema. The one
 cross-schema contract is account notifications: `studio.notification_recipient`
 runs with owner rights and exposes only enabled accounts' id/name/email per
-accessible site (never credentials or password hashes); site roles receive
-`SELECT` on that view and `studio.account_notification`, plus `INSERT` on
-`studio.notification` and `USAGE` on the `studio` schema, so a submission can
-resolve recipients, write inbox rows and queue mail in its own transaction.
+accessible site (never credentials or password hashes); the view and both
+notification tables are scoped by row-level security so a site role sees only
+its own recipients and preferences and inserts only its own eligible inbox rows.
+`jublawoma.document_slot` is the small site-owned mapping from stable website
+document slots to immutable `assets.document` rows (`ON DELETE RESTRICT`).
 
 ## Migration map
 
@@ -48,6 +49,9 @@ resolve recipients, write inbox rows and queue mail in its own transaction.
 | `V012__newsletter_unsubscribe.sql` | optional one-click unsubscribe URL on queue and delivery records |
 | `V013__studio_notifications.sql` | account notification channel switches, `studio.notification` inbox rows and the `studio.notification_recipient` view with site-role grants |
 | `V014__image_alt_text.sql` | canonical `assets.image.alt` (≤ 300 chars) |
+| `V015__mailboxes_and_campaign_delivery.sql` | per-message mailbox key, campaign correlation id and recipient count |
+| `V016__document_slots.sql` | `jublawoma.document_slot` mapping stable slots to immutable assets documents |
+| `V017__asset_reference_restrict.sql` | content image foreign keys use `ON DELETE RESTRICT` |
 
 V007 is intentionally unused (no migration file) because the first Oliumbi
 table set is post-launch; it will start at the then-current head, never as an

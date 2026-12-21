@@ -129,6 +129,7 @@ export const campaign = zelglihof.table("campaign", {
 	subject: text("subject").notNull(),
 	body: text("body").notNull(),
 	status: text("status", { enum: campaignStatusValues }).notNull(),
+	recipientCount: integer("recipient_count").notNull().default(0),
 	createdAt: isoTimestamp("created_at").notNull(),
 	updatedAt: isoTimestamp("updated_at").notNull(),
 });

@@ -118,6 +118,8 @@ test("dispatch pages the whole audience exactly once across batches", {
 				text: queuedMessage.text,
 				sender: queuedMessage.sender,
 				replyTo: queuedMessage.replyTo,
+				mailbox: queuedMessage.mailbox,
+				correlationId: queuedMessage.correlationId,
 			})
 			.from(queuedMessage)
 			.where(eq(queuedMessage.recipient, recipient));
@@ -129,11 +131,12 @@ test("dispatch pages the whole audience exactly once across batches", {
 		);
 		assert.equal(mail?.sender, options.sender);
 		assert.equal(mail?.replyTo, options.replyTo);
+		assert.equal(mail?.mailbox, "zelglihof-newsletter");
+		assert.equal(mail?.correlationId, campaignId);
 
-		assert.equal(
-			(await campaignRow(transaction, campaignId))?.status,
-			"queued",
-		);
+		const queuedCampaign = await campaignRow(transaction, campaignId);
+		assert.equal(queuedCampaign?.status, "queued");
+		assert.equal(queuedCampaign?.recipientCount, result.count);
 	});
 });
 

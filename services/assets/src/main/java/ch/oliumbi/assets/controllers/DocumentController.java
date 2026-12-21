@@ -5,6 +5,7 @@ import ch.oliumbi.assets.data.requests.VisibilityRequest;
 import ch.oliumbi.assets.data.responses.DocumentResponse;
 import ch.oliumbi.assets.services.DocumentService;
 import ch.oliumbi.shared.security.BearerTokenVerifier;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -44,6 +45,12 @@ public class DocumentController {
         this.service = service;
         this.authorization = authorization;
         this.contentResponse = contentResponse;
+    }
+
+    @GetMapping("/documents/{id}")
+    @SecurityRequirements
+    public ResponseEntity<Resource> publicContent(@PathVariable UUID id, WebRequest webRequest) {
+        return contentResponse.create(service.publicContent(id), false, webRequest);
     }
 
     @GetMapping("/internal/documents")

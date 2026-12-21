@@ -13,6 +13,7 @@ import {
 	listCampaigns,
 	updateCampaign,
 } from "../../../server/content/zelglihof/campaign.functions";
+import { CampaignDelivery } from "../../campaign-delivery";
 import { CampaignSend } from "../../campaign-send";
 import { CampaignTest } from "../../campaign-test";
 import { RecordField, RecordFields } from "../../ui/record-fields";
@@ -52,13 +53,18 @@ export function CampaignsView() {
 				fallback: {
 					canEdit: (record) => record.status === "draft",
 					renderDetails: (record) => (
-						<RecordFields>
-							<RecordField label={m.subject()}>{record.subject}</RecordField>
-							<RecordField label={m.body()}>{record.body}</RecordField>
-							<RecordField label={m.status()}>
-								{displayStatus(record.status)}
-							</RecordField>
-						</RecordFields>
+						<div className="grid gap-8">
+							<RecordFields>
+								<RecordField label={m.subject()}>{record.subject}</RecordField>
+								<RecordField label={m.body()}>{record.body}</RecordField>
+								<RecordField label={m.status()}>
+									{displayStatus(record.status)}
+								</RecordField>
+							</RecordFields>
+							{record.status === "queued" ? (
+								<CampaignDelivery id={record.id} />
+							) : null}
+						</div>
 					),
 				},
 			}}

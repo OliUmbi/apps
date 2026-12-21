@@ -33,7 +33,8 @@ public class ContentResponse {
         headers.setContentType(MediaType.parseMediaType(content.contentType()));
         headers.setContentLength(content.bytes());
         if (content.downloadName() != null) {
-            headers.setContentDisposition(ContentDisposition.attachment().filename(content.downloadName()).build());
+            var disposition = internal ? ContentDisposition.attachment() : ContentDisposition.inline();
+            headers.setContentDisposition(disposition.filename(content.downloadName()).build());
         }
 
         return ResponseEntity.ok().headers(headers).body(new FileSystemResource(content.path()));

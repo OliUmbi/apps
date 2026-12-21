@@ -12,14 +12,17 @@ Sunday 04:00, `apps-housekeep.timer` runs `ansible/files/housekeep.sh`:
 
 1. **Expired operational data.** Retention comes from
    `/etc/default/apps-housekeep`, templated from `ansible/group_vars/all/all.yml`:
-   `messaging.message` in `SENT`/`FAILED` after 365 days (attempts cascade),
+   `messaging.message` in `SENT`/`FAILED` after 180 days (attempts cascade),
    `queue.message` older than 30 days only when a terminal delivery record
    already exists for it (a row the worker has not taken up is never expired),
    `studio.audit_event` older than 548 days (18 months),
-   `studio.notification` inbox rows older than 365 days (a derived copy of
-   submission PII) and `analytics.view_daily` older than 760 days (25 months).
-   Product data - inquiries, reservations, subscribers, donations - is never
-   deleted here.
+   `studio.notification` inbox rows older than 180 days (a derived copy of
+   submission PII), `analytics.view_daily` older than 760 days (25 months),
+   pending newsletter subscribers after 7 days, unsubscribed subscribers after
+   12 months, and closed/cancelled inquiries, reservations and ended donation
+   commitments after 24 months. Product data with an open status stays until it
+   is closed. Active subscribers, published reviews, campaigns and referenced
+   media stay until the owner removes them.
 2. `podman image prune -af --filter "until=168h"` - remove images older than
    seven days, keeping fresh rollback candidates;
 3. `podman container prune -f` - remove stopped containers;

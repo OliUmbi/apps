@@ -1,4 +1,5 @@
 import { Form } from "@base-ui/react/form";
+import type { AssetDocument } from "@oliumbi/assets";
 import type { SiteId } from "@oliumbi/contracts";
 import { m } from "@oliumbi/i18n/messages";
 import { useMutation } from "@tanstack/react-query";
@@ -18,16 +19,20 @@ export function DocumentUploadDialog({
 	onOpenChange,
 	site,
 	onUploaded,
+	defaultVisible = false,
+	initialSlug = "",
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	site: SiteId;
-	onUploaded: () => void | Promise<void>;
+	onUploaded: (document: AssetDocument) => void | Promise<void>;
+	defaultVisible?: boolean;
+	initialSlug?: string;
 }) {
 	const formId = useId();
 	const upload = useServerFn(uploadAsset);
 	const [file, setFile] = useState<File | null>(null);
-	const [visible, setVisible] = useState(false);
+	const [visible, setVisible] = useState(defaultVisible);
 	const mutation = useMutation({
 		mutationFn: async (input: {
 			file: File;
@@ -42,8 +47,8 @@ export function DocumentUploadDialog({
 			data.set("file", input.file);
 			return upload({ data });
 		},
-		onSuccess: async () => {
-			await onUploaded();
+		onSuccess: async (result) => {
+			if ("id" in result && "slug" in result) await onUploaded(result);
 			onOpenChange(false);
 		},
 	});
@@ -52,10 +57,10 @@ export function DocumentUploadDialog({
 	useEffect(() => {
 		if (!open) {
 			setFile(null);
-			setVisible(false);
+			setVisible(defaultVisible);
 			resetMutation();
 		}
-	}, [open, resetMutation]);
+	}, [open, defaultVisible, resetMutation]);
 
 	return (
 		<DialogRoot
@@ -124,6 +129,7 @@ export function DocumentUploadDialog({
 						name="slug"
 						label={m.studio_assets_document_slug()}
 						hint={m.studio_document_slug_hint()}
+						defaultValue={initialSlug}
 						pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
 						required
 						disabled={mutation.isPending}

@@ -33,6 +33,12 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 
     Page<Message> findByStatus(MessageStatus status, Pageable pageable);
 
+    Page<Message> findByCorrelationId(java.util.UUID correlationId, Pageable pageable);
+
+    Page<Message> findByCorrelationIdAndStatus(java.util.UUID correlationId, MessageStatus status, Pageable pageable);
+
+    long countByCorrelationIdAndStatus(java.util.UUID correlationId, MessageStatus status);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Message> findLockedById(UUID id);
 

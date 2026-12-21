@@ -72,6 +72,13 @@ public class DocumentService {
         return content(documents.findByIdAndSite(id, site).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
+    // Public document reads resolve only visible rows; hidden or unknown ids are 404.
+    @Transactional(readOnly = true)
+    public AssetContent publicContent(UUID id) {
+        return content(documents.findByIdAndVisibleTrue(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+    }
+
     private AssetContent content(Document document) {
         var path = storage.file(AssetKind.DOCUMENT, document.getId(), DocumentProcessor.FILE_KEY);
         return new AssetContent(path, DocumentProcessor.CONTENT_TYPE,

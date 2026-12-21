@@ -366,8 +366,10 @@ warning when no enabled account is eligible for an event:
   the team notification recipient.
 - `ZELGLIHOF_NOTIFICATION_*`, `UNCLET_NOTIFICATION_*` and
   `JUBLAWOMA_NOTIFICATION_*` copy lives in the message catalog and email
-  templates; each site keeps its own sender (`MESSAGING_SENDER_EMAIL`, now also
-  rendered for Jublawoma's environment).
+  templates; transactional mail keeps the shared `root@oliumbi.ch` sender
+  (`MESSAGING_SENDER_EMAIL`), while all Zelglihof subscriber-facing mail uses
+  `newsletter@zelglihof-maegenwil.ch` through the separate
+  `zelglihof-newsletter` mailbox (D40).
 
 **Profile → Benachrichtigungen** lets the signed-in account (or an
 administrator editing another account) toggle “Im Studio” and “Per E-Mail” per
@@ -384,7 +386,7 @@ read and deep-links to the record (`zelglihof.inquiry`,
 `jublawoma.donation_commitment`). “Alle als gelesen markieren” marks only the
 account’s unread rows in visible sites read. Everything has loading/empty/error/
 retry states and focus returns to the content area on route change. Inbox rows
-age out after 365 days in `housekeep.sh`; the latest 100 visible rows are
+age out after 180 days in `housekeep.sh`; the latest 100 visible rows are
 shown without paging.
 
 ## 4. Stable-space contract
@@ -537,14 +539,14 @@ hint). Root metadata includes canonical and `og:url` for `https://oliumbi.ch/`.
   events yet; adding one means extending the contract catalog, Studio event
   definitions and the site service dispatch together.
 - **Inbox** keeps the latest 100 visible rows per account without paging; older
-  rows remain in the database until the 365-day housekeeping delete.
+  rows age out after 180 days in housekeeping.
 - **Gallery alt text** lives per gallery entry, while single-image fields use
-  the canonical asset alt. There is no usage view showing where an asset is
-  referenced and no link-aware delete guard; deletion still removes metadata and
-  leaves file cleanup to the assets service.
+  the canonical asset alt. Asset deletion checks usage and lists references;
+  content and document-slot foreign keys use `ON DELETE RESTRICT`.
 - **Newsletter delivery** is tested through queued mail and database state for
-  150+ users; real SMTP fan-out pacing, bounce suppression and per-recipient
-  delivery status remain later work (open work). Local Mailpit was not running
-  during this pass.
+  150+ users; real SMTP fan-out pacing, bounce suppression and explicit retry
+  rules for uncertain sends remain later work (open work). Queued campaigns show
+  aggregate delivery counts and the failed-recipient list from the messaging
+  correlation summary.
 - **Oliumbi.ch** remains a one-page root index; real personal content
   (portfolio/CV/projects/legal pages) is later work.

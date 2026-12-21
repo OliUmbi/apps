@@ -60,12 +60,13 @@ not live only in frozen review evidence.
    Flyway/schema-per-capability model are the baseline; do not change course
    after live data exists without a new decision.
 5. Pre-launch migrations may be edited in place only until the first accepted
-   production import. The current head is V011 (V007 intentionally unused;
-   V008 Jublawoma, V009 Uncle-T, V010 Zelglihof and V011 analytics; the
-   monitoring role is in V001); the empty Oliumbi placeholder migration is
-   removed and its schema/role stays reserved in V001. The next pre-launch
-   change starts at V012, never as an out-of-order V007. Tag that baseline;
-   afterwards use append-only expand/backfill/verify/contract migrations.
+   production import. The repository head is V017 (V007 intentionally unused;
+   V008 Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 newsletter
+   unsubscribe, V013 notifications, V014 image alt text, V015 mailboxes and
+   campaign delivery, V016 document slots and V017 restrictive asset references;
+   the monitoring role is in V001); production is on V012 and the next release
+   applies V013–V017. Never use an out-of-order V007; after the first import use
+   append-only expand/backfill/verify/contract migrations.
 6. Do not retire legacy until reconciliation, the observation window, final
    encrypted archives and restore evidence are accepted.
 7. The cutover point of no return is the first durable public write. Before it,

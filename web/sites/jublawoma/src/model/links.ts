@@ -1,13 +1,11 @@
-// Every document and contact target the site renders, defined once: the same
-// registration PDF, address and Instagram profile are linked from the header,
-// the join page, the footer and the legal pages.
-// Documents live under /assets, which the app serves as immutable for a
-// year; the query busts the cache whenever a PDF is replaced.
-const documentVersion = "?v=2026-11";
+import { documentSlotUrl } from "@oliumbi/jublawoma-data/document-slot";
 
-export const registrationFormPdf = `/assets/documents/Anmeldung-Jubla-Woma.pdf${documentVersion}`;
-export const calendarPdf = `/assets/documents/Jahreskalender-Jubla-Woma.pdf${documentVersion}`;
-export const privacyPolicyPdf = `/assets/documents/Datenschutzerklärung-Jubla-Woma.pdf${documentVersion}`;
+// Every document and contact target the site renders, defined once. Documents
+// are stable website slots resolved server-side to immutable asset rows, so a
+// replacement uploaded in Studio changes the target without changing the URL.
+export const registrationFormPdf = documentSlotUrl("join-registration");
+export const calendarPdf = documentSlotUrl("events-calendar");
+export const privacyPolicyPdf = documentSlotUrl("privacy-policy");
 export const contactEmail = "scharleitung@jublawoma.ch";
 export const contactMailto = `mailto:${contactEmail}`;
 export const instagramUrl = "https://www.instagram.com/jubla_woma/";

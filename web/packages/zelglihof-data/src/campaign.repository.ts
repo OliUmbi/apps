@@ -76,10 +76,14 @@ export function createCampaignDispatchRepository(transaction: Transaction) {
 				.limit(limit)
 				.for("share");
 		},
-		async markQueued(id: string, now: Date) {
+		async markQueued(id: string, now: Date, recipientCount: number) {
 			await transaction
 				.update(campaign)
-				.set({ status: "queued", updatedAt: now.toISOString() })
+				.set({
+					status: "queued",
+					recipientCount,
+					updatedAt: now.toISOString(),
+				})
 				.where(eq(campaign.id, id));
 		},
 	});

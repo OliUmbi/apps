@@ -74,9 +74,9 @@ per-event channel choices (defaulting to both channels on), and
 resolve enabled accounts with access to their site in the same transaction as
 the submission, insert inbox rows and queue one email per subscribed account.
 `*_REQUESTS_EMAIL` remains the site inbox for customer Reply-To, not the team
-notification recipient; Zelglihof also has a separate newsletter sender.
-`MESSAGING_SENDER_EMAIL` is supplied to every sending site (including
-Jublawoma).
+notification recipient; Zelglihof subscriber mail uses the separate
+`newsletter@zelglihof-maegenwil.ch` mailbox. `MESSAGING_SENDER_EMAIL` is
+supplied to every sending site (including Jublawoma) for transactional mail.
 
 ## Development
 
@@ -102,7 +102,7 @@ Run `pnpm dev:studio`, `pnpm dev:jublawoma`, `pnpm dev:unclet`, `pnpm dev:zelgli
 
 Studio requires the identity and assets service URLs and their `*_INTERNAL_AUTHORIZATION_TOKEN` values; delivery history also requires the messaging service. Access is granted by `studio.admin` (Administrator) or the corresponding `<site>.manage` (Redaktion \<site\>) permission; Studio's role catalog explains both in the account workspace. Account administration, delivery history and audit require `studio.admin`. No default administrator is created by the web apps.
 
-For hosted environments set `STUDIO_SECURE_COOKIES=true`, the site public URL, the request and newsletter addresses, `MESSAGING_SENDER_EMAIL` for each sending site, and `ASSETS_SERVICE_URL` (`ASSETS_PUBLIC_URL` is a fallback). Public sites proxy images through their own origin and resolve alt text through the assets service's public `/image-meta` endpoint in bounded batches (title fallback on failure), so the asset service URL may use the internal hostname and can change at runtime without rebuilding the browser bundle.
+For hosted environments set `STUDIO_SECURE_COOKIES=true`, the site public URL, the request and newsletter addresses, `MESSAGING_SENDER_EMAIL` for each sending site, the separate `MESSAGING_NEWSLETTER_SMTP_*` credentials for the Zelglihof newsletter mailbox, and `ASSETS_SERVICE_URL` (`ASSETS_PUBLIC_URL` is a fallback). Public sites proxy images and Jublawoma document slots through their own origin and resolve alt text through the assets service's public `/image-meta` endpoint in bounded batches (title fallback on failure), so the asset service URL may use the internal hostname and can change at runtime without rebuilding the browser bundle.
 
 Message generation has one owner and one command: `pnpm generate` from `web/` compiles the source catalog `packages/i18n/messages/de-CH.json` into the git-ignored `packages/i18n/src/paraglide` output (entry `packages/i18n/generate.mjs`; the upstream `paraglide-js` CLI cannot boot in the installed dependency tree, so the entry calls the compiler API directly). `pnpm typecheck` runs `pnpm generate` first, so a clean checkout needs only `pnpm install` before checking. Every site's Vite plugin generates through the same shared options (`packages/i18n/config.mjs`) and all writers serialize on a cross-process lock (`packages/i18n/lock.mjs`), so concurrent dev servers and builds cannot interleave writes into the shared output. Only Swiss German is currently configured. English source routes are canonical route ids; the public paths are German
 through the Paraglide `urlPatterns` (D32), and the router applies them on input

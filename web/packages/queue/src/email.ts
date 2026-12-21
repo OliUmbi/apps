@@ -14,6 +14,10 @@ export interface EmailMessageOptions {
 	html?: string;
 	/** Absolute URL for the List-Unsubscribe header; the one-click POST route exists. */
 	listUnsubscribe?: string;
+	/** Mailbox key selecting the messaging SMTP credentials; defaults to shared. */
+	mailbox?: string;
+	/** Campaign id used only for delivery aggregation, never exposed in content. */
+	correlationId?: string;
 }
 
 export function emailMessage(
@@ -28,6 +32,8 @@ export function emailMessage(
 	return {
 		id: randomUUID(),
 		site,
+		mailbox: options?.mailbox ?? "default",
+		correlationId: options?.correlationId ?? null,
 		sender,
 		recipient,
 		replyTo: replyTo ?? null,

@@ -20,12 +20,13 @@ tag actually running afterwards.
 | 2026-11-29 | `2026.11.28-test.4` | `8579001` | `V012` | Oliver | pass with notes | none - first production host | Fresh Debian host; all units healthy; wildcard certificates issued; first admin created; public sites answer; `www.jublawoma.ch` subdomain removed; dyndns enabled after apex fix; first backup pulled. Content import and restore drill still pending. |
 | _example_ | `2026.10.24` | `abc1234` | `V012` | _name_ | pass / pass with notes / rolled back | `2026.10.17` | _what changed, what was checked_ |
 
-The highest migration in the repository is V014 (V006 studio with audit, V007
+The highest migration in the repository is V017 (V006 studio with audit, V007
 intentionally unused, V008–V010 the site schemas, V011 analytics, V012 the
 newsletter unsubscribe column, V013 account-bound notification preferences,
-inbox and scoped recipient access, V014 image alt text; the monitoring role is
-in V001). Production is still on V012; the next release applies V013 and V014.
-The next change after that starts at V015. CI builds every image without pushing, and a
+inbox and scoped recipient access, V014 image alt text, V015 mailboxes and
+campaign delivery, V016 document slots and V017 restrictive asset references;
+the monitoring role is in V001). Production is still on V012; the next release
+applies V013–V017. The next change after that starts at V018. CI builds every image without pushing, and a
 release tag publishes the same matrix with pinned base/tool images, actions and
 the Caddy plugin. `latest` is never a deployment source.
 
@@ -33,7 +34,7 @@ the Caddy plugin. `latest` is never a deployment source.
 
 - **Tag** - the immutable image tag passed to `deploy.yml`.
 - **Source commit** - the commit the tag points at.
-- **Migration** - the highest Flyway version applied (production currently V012; the repository contains V013 and V014).
+- **Migration** - the highest Flyway version applied (production currently V012; the repository contains V013–V017).
 - **Verified by** - the person who ran the checklist.
 - **Result** - pass, pass with notes, or rolled back. A rollback row records the
   failing tag and the tag that is now running.

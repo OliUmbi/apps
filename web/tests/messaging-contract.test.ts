@@ -16,6 +16,8 @@ const message = {
 	queueId: "22222222-2222-4222-8222-222222222222",
 	site: "zelglihof",
 	type: "email",
+	mailbox: "zelglihof-newsletter",
+	correlationId: null,
 	sender: "newsletter@zelglihof-maegenwil.ch",
 	recipient: "person@example.test",
 	replyTo: null,

@@ -20,18 +20,25 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-  mail:
-    host: ${MESSAGING_SMTP_HOST}
-    port: ${MESSAGING_SMTP_PORT}
-    username: ${MESSAGING_SMTP_USERNAME:}
-    password: ${MESSAGING_SMTP_PASSWORD:}
-    properties:
-      "mail.smtp.auth": ${MESSAGING_SMTP_AUTH:false}
-      "mail.smtp.starttls.enable": ${MESSAGING_SMTP_TLS:false}
-      "mail.smtp.starttls.required": ${MESSAGING_SMTP_TLS_REQUIRED:false}
-      "mail.smtp.connectiontimeout": 5000
-      "mail.smtp.timeout": 5000
-      "mail.smtp.writetimeout": 5000
+  mailboxes:
+    default:
+      host: ${MESSAGING_SMTP_HOST}
+      port: ${MESSAGING_SMTP_PORT}
+      username: ${MESSAGING_SMTP_USERNAME:}
+      password: ${MESSAGING_SMTP_PASSWORD:}
+      auth: ${MESSAGING_SMTP_AUTH:false}
+      tls: ${MESSAGING_SMTP_TLS:false}
+      tls-required: ${MESSAGING_SMTP_TLS_REQUIRED:false}
+      sender: ${MESSAGING_SENDER_EMAIL:root@oliumbi.ch}
+    zelglihof-newsletter:
+      host: ${MESSAGING_NEWSLETTER_SMTP_HOST:${MESSAGING_SMTP_HOST}}
+      port: ${MESSAGING_NEWSLETTER_SMTP_PORT:${MESSAGING_SMTP_PORT}}
+      username: ${MESSAGING_NEWSLETTER_SMTP_USERNAME:}
+      password: ${MESSAGING_NEWSLETTER_SMTP_PASSWORD:}
+      auth: ${MESSAGING_NEWSLETTER_SMTP_AUTH:${MESSAGING_SMTP_AUTH:false}}
+      tls: ${MESSAGING_NEWSLETTER_SMTP_TLS:${MESSAGING_SMTP_TLS:false}}
+      tls-required: ${MESSAGING_NEWSLETTER_SMTP_TLS_REQUIRED:${MESSAGING_SMTP_TLS_REQUIRED:false}}
+      sender: ${MESSAGING_NEWSLETTER_SENDER_EMAIL:newsletter@zelglihof-maegenwil.ch}
 management:
   # The mail indicator opens an SMTP connection on every probe. A transient
   # provider or DNS failure must not make the service unready; delivery failures

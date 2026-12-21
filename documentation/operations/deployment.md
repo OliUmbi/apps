@@ -52,9 +52,12 @@ provisioning runs after migrate and before the apps, so a fresh host becomes
 healthy on the first deploy. Do not restart `apps-migrate` by hand: a manual
 restart propagates a stop to the apps.
 
-The pre-launch baseline head is V012 (V007 intentionally unused; V008 Jublawoma,
-V009 Uncle-T, V010 Zelglihof, V011 analytics and V012 the newsletter unsubscribe
-column; the monitoring role is in V001). Until the
+The pre-launch baseline head in the repository is V017 (V007 intentionally
+unused; V008 Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 the
+newsletter unsubscribe column, V013 notifications, V014 image alt text, V015
+mailboxes and campaign delivery, V016 document slots and V017 restrictive asset
+references; the monitoring role is in V001). Production is still on V012; the
+next release applies V013–V017. Until the
 first accepted production import, migrations are edited in place and the local
 database is rebuilt. After the freeze, new changes are append-only:
 expand → backfill → verify → contract across releases. Rollback never runs a

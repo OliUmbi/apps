@@ -13,10 +13,10 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.MailParseException;
 import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -24,11 +24,11 @@ import java.util.stream.Collectors;
 @Service
 public class EmailDelivery {
 
-    private final JavaMailSender mailSender;
+    private final MailboxSenders mailboxes;
     private final Validator validator;
 
-    public EmailDelivery(JavaMailSender mailSender, Validator validator) {
-        this.mailSender = mailSender;
+    public EmailDelivery(MailboxSenders mailboxes, Validator validator) {
+        this.mailboxes = mailboxes;
         this.validator = validator;
     }
 
@@ -37,8 +37,15 @@ public class EmailDelivery {
         if (rejection.isPresent()) {
             return rejection.get();
         }
+        var sender = mailboxes.find(claim.mailbox());
+        if (sender.isEmpty()) {
+            return rejected("INVALID_MAILBOX", "Unknown mailbox: " + claim.mailbox());
+        }
+        if (!sender.get().sender().equals(claim.sender().trim().toLowerCase(Locale.ROOT))) {
+            return rejected("INVALID_SENDER", "The sender does not match the selected mailbox.");
+        }
         try {
-            mailSender.send(prepare(claim));
+            sender.get().mailSender().send(prepare(claim));
             return new DeliveryResult.Sent();
         } catch (Exception exception) {
             log.error("Delivery of message {} failed", claim.messageId(), exception);
@@ -60,7 +67,8 @@ public class EmailDelivery {
     }
 
     private MimeMessage prepare(DeliveryClaim claim) throws MessagingException {
-        var message = mailSender.createMimeMessage();
+        var sender = mailboxes.find(claim.mailbox()).orElseThrow();
+        var message = sender.mailSender().createMimeMessage();
         var helper = new MimeMessageHelper(message, true, "UTF-8");
         helper.setFrom(claim.sender());
         helper.setTo(claim.recipient());
@@ -102,9 +110,8 @@ public class EmailDelivery {
             case MailException ignored ->
                     new DeliveryResult.RetryableFailure(new FailureDetail(
                             "SMTP_DELIVERY_FAILED", "The SMTP server did not confirm delivery."));
-            default ->
-                    new DeliveryResult.RetryableFailure(new FailureDetail(
-                            "DELIVERY_FAILED", "Delivery failed unexpectedly."));
+            default -> new DeliveryResult.RetryableFailure(new FailureDetail(
+                    "DELIVERY_FAILED", "Delivery failed unexpectedly."));
         };
     }
 

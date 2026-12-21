@@ -53,7 +53,7 @@ class ContentResponseTest {
 
         var headers = response.getHeaders();
         assertThat(headers.getCacheControl()).isEqualTo("public, no-cache");
-        assertThat(headers.getContentDisposition().isAttachment()).isTrue();
+        assertThat(headers.getContentDisposition().isInline()).isTrue();
         assertThat(headers.getContentDisposition().getFilename()).isEqualTo("guide.pdf");
     }
 

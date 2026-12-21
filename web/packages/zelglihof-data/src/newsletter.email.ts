@@ -87,6 +87,7 @@ export function confirmationEmail(
 				bodyHtml: `<p style="margin:0 0 16px">Bitte bestätige deine Anmeldung innerhalb von 48 Stunden:</p><p style="margin:0 0 16px"><a href="${escapeHtml(url)}" style="color:${forest};text-decoration:underline">Anmeldung bestätigen</a></p><p style="margin:0">Falls du dich nicht angemeldet hast, kannst du diese Nachricht ignorieren.</p>`,
 				reason: m.zelglihof_newsletter_email_reason(),
 			}),
+			mailbox: options.mailbox ?? "zelglihof-newsletter",
 		},
 	);
 }
@@ -114,6 +115,7 @@ export function welcomeEmail(
 				unsubscribeUrl,
 			}),
 			listUnsubscribe: unsubscribeUrl,
+			mailbox: options.mailbox ?? "zelglihof-newsletter",
 		},
 	);
 }

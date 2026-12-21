@@ -44,6 +44,7 @@ export const studioSearchSchema = z.object({
 	/* A malformed record id must degrade to "no selection" (list view), not a
 	 * thrown parse error on a user-typed URL. */
 	record: z.uuid().optional().catch(undefined),
+	correlation: z.uuid().optional().catch(undefined),
 });
 
 export type StudioSearch = z.infer<typeof studioSearchSchema>;

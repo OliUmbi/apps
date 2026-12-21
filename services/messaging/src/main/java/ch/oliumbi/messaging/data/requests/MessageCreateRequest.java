@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.UUID;
+
 public record MessageCreateRequest(
         @NotBlank String site,
         @NotBlank @Pattern(regexp = "\\Aemail\\z", message = "type must be 'email'") String type,
@@ -21,11 +23,13 @@ public record MessageCreateRequest(
         // rejects line breaks so the header cannot be smuggled into.
         @Size(max = 2048)
         @Pattern(regexp = "\\Ahttps?://[^\\r\\n]+\\z", message = "listUnsubscribe must be an absolute http(s) URL")
-        String listUnsubscribe) {
+        String listUnsubscribe,
+        @NotBlank @Size(max = 64) @Pattern(regexp = "[a-z0-9]+(?:-[a-z0-9]+)*") String mailbox,
+        UUID correlationId) {
 
     public static MessageCreateRequest fromClaim(DeliveryClaim claim) {
         return new MessageCreateRequest(claim.site(), claim.type(), claim.sender(),
                 claim.recipient(), claim.replyTo(), claim.subject(), claim.text(), claim.html(),
-                claim.listUnsubscribe());
+                claim.listUnsubscribe(), claim.mailbox(), claim.correlationId());
     }
 }

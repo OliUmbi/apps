@@ -184,6 +184,8 @@ test("each queued mail carries the body and a working unsubscribe link", async (
 	const [message] = run.log.enqueued as [Record<string, unknown>];
 	assert.equal(message.type, "email");
 	assert.equal(message.site, "zelglihof");
+	assert.equal(message.mailbox, "zelglihof-newsletter");
+	assert.equal(message.correlationId, id);
 	assert.equal(message.sender, options.sender);
 	assert.equal(message.replyTo, options.replyTo);
 	assert.equal(message.recipient, "a@example.com");
@@ -214,6 +216,8 @@ test("the campaign mail is built from the dispatch row, the recipient and the op
 		unsubscribeToken: "tok-a",
 	};
 	const message = campaignEmail(campaign, recipient, options);
+	assert.equal(message.mailbox, "zelglihof-newsletter");
+	assert.equal(message.correlationId, id);
 	assert.equal(message.recipient, "a@example.com");
 	assert.equal(message.subject, "Frühling");
 	assert.ok(message.text.includes("Hallo & willkommen"));
@@ -245,6 +249,8 @@ test("a test send marks itself and only links unsubscribe for a stored subscribe
 		options,
 	);
 	assert.equal(withoutSubscriber.recipient, "me@example.com");
+	assert.equal(withoutSubscriber.mailbox, "zelglihof-newsletter");
+	assert.equal(withoutSubscriber.correlationId, null);
 	assert.equal(withoutSubscriber.subject, "[Test] Frühling");
 	assert.ok(withoutSubscriber.text.includes("Testversand"));
 	assert.equal(withoutSubscriber.listUnsubscribe, null);

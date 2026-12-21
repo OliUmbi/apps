@@ -69,11 +69,23 @@ class MessageControllerTest {
 
     @Test
     void historyWithTheCorrectTokenReturnsThePage() throws Exception {
-        when(messageService.history(any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
+        when(messageService.history(any(), any(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
         mvc.perform(get("/message").header("Authorization", "Bearer " + TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.page.totalElements").value(0));
+    }
+
+    @Test
+    void summaryWithTheCorrectTokenReturnsTheCounts() throws Exception {
+        when(messageService.summary(ID))
+                .thenReturn(new ch.oliumbi.messaging.data.responses.MessageSummaryResponse(1, 2, 3, 4));
+
+        mvc.perform(get("/message/summary").param("correlationId", ID.toString())
+                        .header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sent").value(3))
+                .andExpect(jsonPath("$.failed").value(4));
     }
 }

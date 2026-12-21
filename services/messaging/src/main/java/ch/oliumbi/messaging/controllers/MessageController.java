@@ -33,9 +33,18 @@ public class MessageController {
     @GetMapping
     public PagedModel<MessageResponse> history(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
                                               @RequestParam(required = false) String status,
+                                              @RequestParam(required = false) UUID correlationId,
                                               @SortDefault(sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         this.authorization.requireValid(authorization);
-        return new PagedModel<>(messageService.history(status, pageable));
+        return new PagedModel<>(messageService.history(status, correlationId, pageable));
+    }
+
+    @GetMapping("/summary")
+    public ch.oliumbi.messaging.data.responses.MessageSummaryResponse summary(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestParam UUID correlationId) {
+        this.authorization.requireValid(authorization);
+        return messageService.summary(correlationId);
     }
 
     @GetMapping("/{id}")

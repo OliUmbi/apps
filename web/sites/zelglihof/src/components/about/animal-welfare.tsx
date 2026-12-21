@@ -1,7 +1,29 @@
 import { m } from "@oliumbi/i18n/messages";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Beef } from "lucide-react";
+import { StaticImage } from "../static-image";
+
 export function AnimalWelfare() {
+	const cattle = [
+		{
+			image: "rinder-weide" as const,
+			alt: m.zelglihof_farm_cattle_pasture_alt(),
+			title: m.zelglihof_farm_cattle_pasture_title(),
+			body: m.zelglihof_farm_cattle_pasture_body(),
+		},
+		{
+			image: "kuehe-paar" as const,
+			alt: m.zelglihof_farm_cattle_herd_alt(),
+			title: m.zelglihof_farm_cattle_herd_title(),
+			body: m.zelglihof_farm_cattle_herd_body(),
+		},
+		{
+			image: "rinder-herde-huegel" as const,
+			alt: m.zelglihof_farm_cattle_feed_alt(),
+			title: m.zelglihof_farm_cattle_feed_title(),
+			body: m.zelglihof_farm_cattle_feed_body(),
+		},
+	];
 	return (
 		<section className="shell py-24 md:py-32">
 			<div className="grid gap-14 lg:grid-cols-2 lg:items-center">
@@ -39,6 +61,37 @@ export function AnimalWelfare() {
 					<p className="mt-6 leading-relaxed text-cream/82">
 						{m.zelglihof_farm_animal_welfare_body()}
 					</p>
+				</div>
+			</div>
+			<div className="mt-14 grid gap-6">
+				<div className="flex items-center gap-5">
+					<h3 className="font-serif font-bold leading-[1.04] tracking-[-0.035em] text-3xl">
+						{m.zelglihof_farm_cattle_title()}
+					</h3>
+					<span className="h-px flex-1 bg-ink/15" aria-hidden="true" />
+				</div>
+				<div className="grid gap-4 md:grid-cols-3">
+					{cattle.map((item) => (
+						<article
+							key={item.image}
+							className="overflow-hidden rounded-[1.5rem] bg-cream"
+						>
+							<StaticImage
+								name={item.image}
+								alt={item.alt}
+								sizes="(min-width: 768px) 33vw, 100vw"
+								className="aspect-[4/3] w-full object-cover"
+							/>
+							<div className="p-5">
+								<h4 className="font-serif text-2xl font-bold leading-tight">
+									{item.title}
+								</h4>
+								<p className="mt-2 text-sm leading-relaxed text-ink/66">
+									{item.body}
+								</p>
+							</div>
+						</article>
+					))}
 				</div>
 			</div>
 			<div className="mt-14 grid gap-8 rounded-[2rem] bg-cream p-8 md:grid-cols-[0.9fr_1.1fr] md:gap-12 md:p-12">

@@ -29,7 +29,8 @@
     "./content/promotion": "./src/content/promotion.ts",
     "./content/promotion.repository": "./src/content/promotion.repository.ts",
     "./content/subscriber": "./src/content/subscriber.ts",
-    "./content/subscriber.repository": "./src/content/subscriber.repository.ts"
+    "./content/subscriber.repository": "./src/content/subscriber.repository.ts",
+    "./asset-usage": "./src/asset-usage.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

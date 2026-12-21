@@ -5,11 +5,11 @@ function newsletterService() {
 	return createNewsletterService(database, {
 		publicUrl: process.env.ZELGLIHOF_PUBLIC_URL ?? "http://localhost:8003",
 		sender:
-			process.env.MESSAGING_SENDER_EMAIL ??
 			process.env.ZELGLIHOF_NEWSLETTER_EMAIL ??
 			"newsletter@zelglihof-maegenwil.ch",
 		replyTo:
 			process.env.ZELGLIHOF_REQUESTS_EMAIL ?? "hof@zelglihof-maegenwil.ch",
+		mailbox: "zelglihof-newsletter",
 	});
 }
 

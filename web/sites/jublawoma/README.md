@@ -26,6 +26,16 @@ pnpm --filter jublawoma start
 Smoke check: the home page, one content page and one image load; the analytics
 beacon returns `204`.
 
+## Documents
+
+The join registration, annual calendar and privacy PDF links are stable
+`/dokumente/{slot}` routes. They resolve `jublawoma.document_slot` to an
+immutable document in the assets library and proxy the visible PDF through the
+site origin; Studio's Documents page manages the slot assignments and uploads a
+new version without changing the URL. Until a slot is assigned, the route
+redirects to the old static PDF in `public/assets/documents` as a transition
+fallback.
+
 ## Static images and fonts
 
 Photos under `public/images/people` are rendered through `StaticImage`

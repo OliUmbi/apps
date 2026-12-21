@@ -9,7 +9,9 @@ must never be deleted are in [housekeeping](../housekeeping.md).
 `apps-housekeep.timer` runs Sunday at 04:00 by default. It expires operational
 history (delivery records, inbox rows, audit events, analytics counters), prunes
 images older than a week, prunes stopped containers, caps journald and publishes
-the success metric. Product data is never deleted.
+the success metric. Closed submissions and stale subscriber records age out
+under the retention policy in [housekeeping](../housekeeping.md); open product
+data and referenced media are never deleted by housekeeping.
 
 Run it by hand:
 

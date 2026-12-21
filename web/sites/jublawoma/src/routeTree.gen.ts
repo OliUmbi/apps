@@ -17,6 +17,7 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as DocumentsSlotRouteImport } from './routes/documents.$slot'
 import { Route as StoriesIndexRouteImport } from './routes/stories.index'
 import { Route as StoriesSlugRouteImport } from './routes/stories.$slug'
 import { Route as ApiAnalyticsViewRouteImport } from './routes/api.analytics.view'
@@ -62,6 +63,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsSlotRoute = DocumentsSlotRouteImport.update({
+  id: '/documents/$slot',
+  path: '/documents/$slot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoriesIndexRoute = StoriesIndexRouteImport.update({
   id: '/stories/',
   path: '/stories/',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/legal': typeof LegalRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/documents/$slot': typeof DocumentsSlotRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/stories/': typeof StoriesIndexRoute
   '/api/analytics/view': typeof ApiAnalyticsViewRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/legal': typeof LegalRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/documents/$slot': typeof DocumentsSlotRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/stories': typeof StoriesIndexRoute
   '/api/analytics/view': typeof ApiAnalyticsViewRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/legal': typeof LegalRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/documents/$slot': typeof DocumentsSlotRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/stories/': typeof StoriesIndexRoute
   '/api/analytics/view': typeof ApiAnalyticsViewRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/privacy'
     | '/sitemap.xml'
+    | '/documents/$slot'
     | '/stories/$slug'
     | '/stories/'
     | '/api/analytics/view'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/privacy'
     | '/sitemap.xml'
+    | '/documents/$slot'
     | '/stories/$slug'
     | '/stories'
     | '/api/analytics/view'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/privacy'
     | '/sitemap.xml'
+    | '/documents/$slot'
     | '/stories/$slug'
     | '/stories/'
     | '/api/analytics/view'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   LegalRoute: typeof LegalRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DocumentsSlotRoute: typeof DocumentsSlotRoute
   StoriesSlugRoute: typeof StoriesSlugRoute
   StoriesIndexRoute: typeof StoriesIndexRoute
   ApiAnalyticsViewRoute: typeof ApiAnalyticsViewRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents/$slot': {
+      id: '/documents/$slot'
+      path: '/documents/$slot'
+      fullPath: '/documents/$slot'
+      preLoaderRoute: typeof DocumentsSlotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories/': {
       id: '/stories/'
       path: '/stories'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalRoute: LegalRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DocumentsSlotRoute: DocumentsSlotRoute,
   StoriesSlugRoute: StoriesSlugRoute,
   StoriesIndexRoute: StoriesIndexRoute,
   ApiAnalyticsViewRoute: ApiAnalyticsViewRoute,

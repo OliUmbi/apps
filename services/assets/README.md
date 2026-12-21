@@ -12,10 +12,12 @@ token.
 - Document upload accepts PDFs and preserves their bytes.
 - Images are addressed by UUID; documents have a globally unique slug.
 - Content responses include content-derived ETags and explicit cache policies.
-- Public image reads are wired through the site servers. Documents are
-  management-only; published PDFs are static files shipped with the sites.
+- Public image reads and visible PDF reads (`GET /documents/{id}`) are wired
+  through the site servers; Jublawoma resolves its stable document slots to
+  immutable asset ids. Other site documents remain management-only.
 - Visibility can change, but stored content is immutable. Replacing content
-  creates a new asset.
+  creates a new asset. Used images/documents cannot be deleted: content and slot
+  foreign keys use `ON DELETE RESTRICT` and the service maps that conflict to 409.
 - Unknown ids and mismatched sites return 404 everywhere, including deletion:
   a delete for an asset that does not exist under the requested site removes
   nothing and reports 404, consistent with `get`. A missing variant size on an

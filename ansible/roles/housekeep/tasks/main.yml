@@ -25,6 +25,9 @@
       NOTIFICATION_RETENTION_DAYS={{ notification_retention_days }}
       AUDIT_RETENTION_DAYS={{ audit_retention_days }}
       ANALYTICS_RETENTION_DAYS={{ analytics_retention_days }}
+      PRODUCT_RETENTION_DAYS={{ product_retention_days }}
+      PENDING_SUBSCRIBER_RETENTION_DAYS={{ pending_subscriber_retention_days }}
+      UNSUBSCRIBED_SUBSCRIBER_RETENTION_DAYS={{ unsubscribed_subscriber_retention_days }}
 
 - name: housekeep timer
   ansible.builtin.systemd:

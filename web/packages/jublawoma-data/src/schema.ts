@@ -115,3 +115,10 @@ export const donationCommitment = jublawoma.table("donation_commitment", {
 	createdAt: isoTimestamp("created_at").notNull(),
 	updatedAt: isoTimestamp("updated_at").notNull(),
 });
+
+export const documentSlot = jublawoma.table("document_slot", {
+	key: text("key").primaryKey(),
+	documentId: uuid("document_id"),
+	createdAt: isoTimestamp("created_at").notNull(),
+	updatedAt: isoTimestamp("updated_at").notNull(),
+});

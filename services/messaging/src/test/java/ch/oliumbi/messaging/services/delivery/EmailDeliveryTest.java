@@ -39,8 +39,11 @@ class EmailDeliveryTest {
             "Neue Hofanfrage", "details", "<p>details</p>");
 
     private final JavaMailSender mailSender = mock(JavaMailSender.class);
-    private final EmailDelivery delivery =
-            new EmailDelivery(mailSender, Validation.buildDefaultValidatorFactory().getValidator());
+    private final EmailDelivery delivery = new EmailDelivery(
+            new MailboxSenders(Map.of(
+                    "default", new MailboxSenders.Sender(mailSender, "hof@zelglihof.ch"),
+                    "zelglihof-newsletter", new MailboxSenders.Sender(mock(JavaMailSender.class), "newsletter@zelglihof.ch"))),
+            Validation.buildDefaultValidatorFactory().getValidator());
 
     @BeforeEach
     void mimeMessages() {
@@ -225,6 +228,32 @@ class EmailDeliveryTest {
                 .isEqualTo("<https://zelglihof.example/newsletter/unsubscribe/token>");
         assertThat(message.getHeader("List-Unsubscribe-Post", null))
                 .isEqualTo("List-Unsubscribe=One-Click");
+    }
+
+    @Test
+    void rejectsAnUnknownMailboxWithoutTalkingToSmtp() {
+        var claim = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                CLAIM.sender(), CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null, null,
+                "missing", null);
+
+        var result = delivery.send(claim);
+
+        assertThat(result).isInstanceOf(DeliveryResult.Rejected.class);
+        assertThat(((DeliveryResult.Rejected) result).detail().code()).isEqualTo("INVALID_MAILBOX");
+        verify(mailSender, never()).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void rejectsASenderThatDoesNotMatchTheMailbox() {
+        var claim = new DeliveryClaim(CLAIM.messageId(), CLAIM.attempt(), CLAIM.site(), CLAIM.type(),
+                "newsletter@zelglihof.ch", CLAIM.recipient(), null, CLAIM.subject(), CLAIM.text(), null, null,
+                "default", null);
+
+        var result = delivery.send(claim);
+
+        assertThat(result).isInstanceOf(DeliveryResult.Rejected.class);
+        assertThat(((DeliveryResult.Rejected) result).detail().code()).isEqualTo("INVALID_SENDER");
+        verify(mailSender, never()).send(any(MimeMessage.class));
     }
 
     @Test

@@ -56,11 +56,15 @@ tracking is process-local.
 
 1. A site server function calls the public image endpoint without management
    credentials. Assets checks visibility, then returns the rendition with a
-   content-derived `ETag` and explicit `Cache-Control`. Documents are
-   management-only; current PDFs ship as static site files.
+   content-derived `ETag` and explicit `Cache-Control`.
 2. A conditional request returns 304.
 3. Unknown ids and mismatched sites return 404 everywhere, including deletion.
-4. `GET /image-meta?ids=...` (public, unauthenticated) returns `{id, alt}` for
+4. `GET /documents/{id}` (public, unauthenticated) returns a visible PDF inline
+   with the same ETag/cache validation. Jublawoma resolves a stable document
+   slot (`jublawoma.document_slot`) to the immutable document id and proxies the
+   PDF through its own origin; replacing the slot target leaves the old document
+   in the library and never overwrites content.
+5. `GET /image-meta?ids=...` (public, unauthenticated) returns `{id, alt}` for
    up to 100 visible images per request; unknown or hidden ids are omitted.
    Site servers batch-fetch alt text per page and fall back to the record title
    on missing alt or service failure. The path is `/image-meta` rather than
@@ -98,10 +102,12 @@ size's file while metadata rows stay distinct.
 
 Deletion commits metadata first and removes files afterwards. A failed file
 removal is logged and left for orphan cleanup; metadata is not resurrected.
-Cleanup removes old staging files and unreferenced asset directories after a
-grace period. Each sweep examines a bounded number of candidates, resumes where
-the previous run stopped, and does database work outside the upload bookkeeping
-lock so uploads are never blocked. This closed R18.
+Content image references and document slots use `ON DELETE RESTRICT`, so the
+database refuses to delete a used asset; Studio checks usage first and shows the
+referencing content records. Cleanup removes old staging files and unreferenced
+asset directories after a grace period. Each sweep examines a bounded number of
+candidates, resumes where the previous run stopped, and does database work
+outside the upload bookkeeping lock so uploads are never blocked. This closed R18.
 
 ## Invariants
 
@@ -117,5 +123,6 @@ lock so uploads are never blocked. This closed R18.
   ancestors and cleanup traversal treat NTFS reparse points as links and never
   descend into them. The behavior is covered by tests (TD-05 is code complete;
   verify the Windows-host run before closing it).
-- Image publication and retention when linked content outlives an image is still
-  an open product decision ([open work](../../work/open-work.md)).
+- Image/document publication, usage and retention are covered by the delete
+  guard and the documented housekeeping policy; old library versions stay until
+  the owner deletes them.

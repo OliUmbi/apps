@@ -51,10 +51,13 @@ housekeep_day: sun
 # An inbox row is only expired when its delivery record is terminal; a row the
 # worker has not taken up is never deleted by age.
 queue_retention_days: 30
-message_retention_days: 365
-notification_retention_days: 365
+message_retention_days: 180
+notification_retention_days: 180
 audit_retention_days: 548 # 18 months
 analytics_retention_days: 760 # 25 months
+product_retention_days: 730 # 24 months after closure for non-accounting submissions
+pending_subscriber_retention_days: 7
+unsubscribed_subscriber_retention_days: 365 # 12 months after unsubscribe
 
 # monitoring: admin interfaces bind to the wireguard address only
 monitoring_bind: "{{ wireguard_address.split('/')[0] }}"

@@ -21,12 +21,18 @@ export function MessagesView() {
 	const list = useServerFn(listMessages);
 	const [filter, setFilter] = useState<MessageFilter>("all");
 	const query = useInfiniteQuery({
-		queryKey: ["messages", filter],
+		queryKey: ["messages", filter, search.correlation],
 		enabled: !selected,
 		initialPageParam: 0,
 		queryFn: ({ pageParam }) =>
 			list({
-				data: { page: pageParam, size: limits.page, search: "", filter },
+				data: {
+					page: pageParam,
+					size: limits.page,
+					search: "",
+					filter,
+					correlationId: search.correlation,
+				},
 			}),
 		getNextPageParam: (page) => page.nextPage,
 	});
@@ -48,6 +54,20 @@ export function MessagesView() {
 				title={m.studio_messages()}
 			/>
 			<MessageFilters filter={filter} onChange={setFilter} />
+			{search.correlation ? (
+				<div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-line px-3 py-2">
+					<span className="text-xs text-fg-muted">
+						{m.studio_messages_campaign_filter()}
+					</span>
+					<Button
+						size="sm"
+						variant="ghost"
+						onClick={() => navigate({ ...search, correlation: undefined })}
+					>
+						{m.studio_messages_campaign_clear()}
+					</Button>
+				</div>
+			) : null}
 			{query.isError ? (
 				<Alert>
 					<span>{m.error_generic()}</span>

@@ -14,11 +14,12 @@ import {
 	listAssets,
 	setAssetVisibility,
 } from "../server/assets.functions";
+import { AssetDeleteDialog } from "./assets/asset-delete-dialog";
 import { DocumentAssetCard } from "./assets/document-asset-card";
+import { DocumentSlotsPanel } from "./assets/document-slots-panel";
 import { DocumentUploadDialog } from "./assets/document-upload-dialog";
 import { ImageAssetCard } from "./assets/image-asset-card";
 import { ImageUploadDialog } from "./assets/image-upload-dialog";
-import { DeleteConfirmation } from "./delete-confirmation";
 import { Alert } from "./ui/alert";
 import { Button } from "./ui/button";
 import { EmptyState } from "./ui/empty-state";
@@ -50,8 +51,11 @@ export function AssetsView({
 		setTerm("");
 	}, [site, kind]);
 	const key = ["assets", site, kind, kind === "images" ? term : ""];
-	const refresh = () =>
-		cache.invalidateQueries({ queryKey: ["assets", site, kind] });
+	const refresh = async () => {
+		await cache.invalidateQueries({ queryKey: ["assets", site, kind] });
+		if (site === "jublawoma" && kind === "documents")
+			await cache.invalidateQueries({ queryKey: ["document-slots"] });
+	};
 	const query = useInfiniteQuery({
 		queryKey: key,
 		initialPageParam: 0,
@@ -103,6 +107,9 @@ export function AssetsView({
 					</Button>
 				}
 			/>
+			{kind === "documents" && site === "jublawoma" ? (
+				<DocumentSlotsPanel />
+			) : null}
 			{kind === "images" ? (
 				<div className="max-w-md">
 					<TextField
@@ -243,7 +250,10 @@ export function AssetsView({
 				/>
 			)}
 			{deleting && (
-				<DeleteConfirmation
+				<AssetDeleteDialog
+					site={site}
+					kind={kind}
+					id={deleting}
 					pending={deletion.isPending}
 					error={deletion.isError}
 					onConfirm={() => deletion.mutate(deleting)}

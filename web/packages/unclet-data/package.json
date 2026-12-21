@@ -17,7 +17,8 @@
     "./content/showcase": "./src/content/showcase.ts",
     "./content/showcase-image": "./src/content/showcase-image.ts",
     "./content/showcase-image.repository": "./src/content/showcase-image.repository.ts",
-    "./content/showcase.repository": "./src/content/showcase.repository.ts"
+    "./content/showcase.repository": "./src/content/showcase.repository.ts",
+    "./asset-usage": "./src/asset-usage.ts"
   },
   "scripts": {
     "check": "tsc --noEmit"

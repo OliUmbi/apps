@@ -103,6 +103,15 @@ services:
       MESSAGING_SMTP_AUTH: ${MESSAGING_SMTP_AUTH:-false}
       MESSAGING_SMTP_TLS: ${MESSAGING_SMTP_TLS:-false}
       MESSAGING_SMTP_TLS_REQUIRED: ${MESSAGING_SMTP_TLS_REQUIRED:-false}
+      MESSAGING_SENDER_EMAIL: ${MESSAGING_SENDER_EMAIL:-root@oliumbi.ch}
+      MESSAGING_NEWSLETTER_SMTP_HOST: ${MESSAGING_SMTP_CONTAINER_HOST:-mailpit}
+      MESSAGING_NEWSLETTER_SMTP_PORT: ${MESSAGING_SMTP_PORT:-1025}
+      MESSAGING_NEWSLETTER_SMTP_USERNAME: ""
+      MESSAGING_NEWSLETTER_SMTP_PASSWORD: ""
+      MESSAGING_NEWSLETTER_SMTP_AUTH: "false"
+      MESSAGING_NEWSLETTER_SMTP_TLS: "false"
+      MESSAGING_NEWSLETTER_SMTP_TLS_REQUIRED: "false"
+      MESSAGING_NEWSLETTER_SENDER_EMAIL: ${ZELGLIHOF_NEWSLETTER_EMAIL:-newsletter@zelglihof-maegenwil.ch}
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:
@@ -154,6 +163,7 @@ services:
       ZELGLIHOF_PUBLIC_URL: ${ZELGLIHOF_PUBLIC_URL:-http://localhost:8003}
       ZELGLIHOF_REQUESTS_EMAIL: ${ZELGLIHOF_REQUESTS_EMAIL:-hof@zelglihof-maegenwil.ch}
       ZELGLIHOF_NEWSLETTER_EMAIL: ${ZELGLIHOF_NEWSLETTER_EMAIL:-newsletter@zelglihof-maegenwil.ch}
+      MESSAGING_SENDER_EMAIL: ${MESSAGING_SENDER_EMAIL:-root@oliumbi.ch}
     ports:
       - "127.0.0.1:8003:8003"
     depends_on:
@@ -172,6 +182,7 @@ services:
       DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
       MESSAGING_SERVICE_URL: http://messaging:8082
       UNCLET_REQUESTS_EMAIL: ${UNCLET_REQUESTS_EMAIL:-info@uncle-t.ch}
+      MESSAGING_SENDER_EMAIL: ${MESSAGING_SENDER_EMAIL:-root@oliumbi.ch}
     ports:
       - "127.0.0.1:8002:8002"
     depends_on:
@@ -190,6 +201,7 @@ services:
       ASSETS_SERVICE_URL: http://assets:8083
       DATABASE_URL: postgres://${JUBLAWOMA_DATABASE_USER:-jublawoma}:${JUBLAWOMA_DATABASE_PASSWORD:-jublawoma_password}@postgres:5432/${POSTGRES_DB:-apps}
       DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      MESSAGING_SENDER_EMAIL: ${MESSAGING_SENDER_EMAIL:-root@oliumbi.ch}
     depends_on:
       roles:
         condition: service_completed_successfully
@@ -205,6 +217,7 @@ services:
       ZELGLIHOF_PUBLIC_URL: ${ZELGLIHOF_PUBLIC_URL:-http://localhost:8003}
       ZELGLIHOF_REQUESTS_EMAIL: ${ZELGLIHOF_REQUESTS_EMAIL:-hof@zelglihof-maegenwil.ch}
       ZELGLIHOF_NEWSLETTER_EMAIL: ${ZELGLIHOF_NEWSLETTER_EMAIL:-newsletter@zelglihof-maegenwil.ch}
+      MESSAGING_SENDER_EMAIL: ${MESSAGING_SENDER_EMAIL:-root@oliumbi.ch}
       ASSETS_SERVICE_URL: http://assets:8083
       ASSETS_INTERNAL_AUTHORIZATION_TOKEN: ${ASSETS_INTERNAL_AUTHORIZATION_TOKEN:-dev_assets_internal_authorization}
       MESSAGING_INTERNAL_AUTHORIZATION_TOKEN: ${MESSAGING_INTERNAL_AUTHORIZATION_TOKEN:-dev_messaging_internal_authorization}

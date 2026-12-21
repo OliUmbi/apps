@@ -108,8 +108,9 @@ in place and keep the commit.
   source/migrated/skipped/failed counts and media hashes; historical rows sent no
   notifications.
   Evidence:
-- [ ] **Baseline** Flyway reports V014 (V013 notifications, V014 image alt);
-  the schema is ready to freeze.
+- [ ] **Baseline** Flyway reports V017 (V013 notifications, V014 image alt,
+  V015 mailboxes and campaign delivery, V016 document slots, V017 restrictive
+  asset references); the schema is ready to freeze.
   Evidence:
 
 ## D. Monitoring and alerting

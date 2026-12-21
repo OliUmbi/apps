@@ -52,6 +52,12 @@ vault_messaging_smtp_password: ""
 # so every message uses this owned From address; site addresses stay recipients
 # and Reply-To. Defaults to the SMTP username when omitted.
 vault_messaging_sender_email: ""
+# Separate mailbox for Zelglihof subscriber mail; its authenticated address is
+# also the allowed From for the zelglihof-newsletter mailbox key.
+vault_zelglihof_newsletter_smtp_host: ""
+vault_zelglihof_newsletter_smtp_port: "587"
+vault_zelglihof_newsletter_smtp_username: ""
+vault_zelglihof_newsletter_smtp_password: ""
 
 # --- sites ---
 # requests: form notifications and Reply-To for visitors.

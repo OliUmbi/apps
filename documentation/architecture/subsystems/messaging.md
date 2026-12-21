@@ -35,9 +35,9 @@ domain write:
 
 ```sql
 INSERT INTO queue.message
-    (id, site, type, sender, recipient, subject, text, html, list_unsubscribe)
+    (id, site, type, mailbox, correlation_id, sender, recipient, subject, text, html, list_unsubscribe)
 VALUES
-    (:id, :site, 'email', :sender, :recipient, :subject, :text, :html, :list_unsubscribe);
+    (:id, :site, 'email', :mailbox, :correlation_id, :sender, :recipient, :subject, :text, :html, :list_unsubscribe);
 ```
 
 The id is the producer's request UUID. The domain idempotency check prevents a
@@ -47,6 +47,11 @@ never queue reads. Text and HTML are alternatives of the same email. Templates
 and localization remain producer responsibilities. `list_unsubscribe` is an
 optional absolute URL for subscriber mail; the delivery layer wraps it in
 `List-Unsubscribe` and adds `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
+`mailbox` selects the SMTP credentials; `default` uses the shared
+`root@oliumbi.ch` sender and `zelglihof-newsletter` uses the separate
+`newsletter@zelglihof-maegenwil.ch` mailbox. The messaging service verifies the
+message sender matches the selected mailbox. `correlation_id` is an optional
+campaign id for delivery aggregation, not message content.
 Messaging consumes `type = 'email'` only; other types stay untouched for a
 future consumer. Team notifications (inquiries, reservations, donation
 commitments) now fan out through the same queue to subscribed account email
@@ -91,13 +96,15 @@ rejected; auth failures are retryable operational conditions.
 
 All endpoints require `Authorization: Bearer <MESSAGING_INTERNAL_AUTHORIZATION_TOKEN>`.
 
-- `GET /message?status=failed&page=&size=` - paged history, optional
-  case-insensitive status, size capped at 100. An unknown status yields an empty
-  page; an unknown sort property returns 400.
+- `GET /message?status=failed&correlationId=&page=&size=` - paged history,
+  optional case-insensitive status and campaign correlation filter, size capped
+  at 100. An unknown status yields an empty page; an unknown sort property
+  returns 400.
+- `GET /message/summary?correlationId=` - counts by status for one campaign.
 - `GET /message/{id}` - one message plus ordered attempts.
 
-List responses carry `sender` and `lockedAt` but omit attempt collections. Detail
-uses two bounded queries.
+List responses carry `sender`, `mailbox`, `correlationId` and `lockedAt` but
+omit attempt collections. Detail uses two bounded queries.
 
 ## Limits
 
@@ -125,5 +132,7 @@ Limits are request validation and are re-checked before every SMTP send.
 - Campaign sending pages recipients with a keyset cursor but still runs in one
   transaction and is not bounded by campaign size; see
   [TD-12](../../work/tech-debt.md#td-12) (R19).
-- Campaign delivery results per recipient and retry rules for uncertain sends
-  are open product work ([open work](../../work/open-work.md)).
+- Campaign delivery history is aggregated by correlation id with a failed
+  recipient list; bounce suppression, provider pacing and explicit retry rules
+  for uncertain sends remain open product work
+  ([open work](../../work/open-work.md)).

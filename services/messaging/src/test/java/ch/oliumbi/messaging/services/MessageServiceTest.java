@@ -57,7 +57,7 @@ class MessageServiceTest {
 
     @Test
     void anUnknownStatusFilterReturnsAnEmptyPage() {
-        var page = service.history("nonsense", PAGEABLE);
+        var page = service.history("nonsense", null, PAGEABLE);
 
         assertThat(page).isEmpty();
         verifyNoInteractions(messages, attempts);
@@ -68,7 +68,7 @@ class MessageServiceTest {
         var message = pendingMessage();
         when(messages.findAll(PAGEABLE)).thenReturn(new PageImpl<>(List.of(message), PAGEABLE, 1));
 
-        var page = service.history(null, PAGEABLE);
+        var page = service.history(null, null, PAGEABLE);
 
         verify(messages).findAll(PAGEABLE);
         verify(messages, never()).findByStatus(any(), any());
@@ -80,11 +80,26 @@ class MessageServiceTest {
         when(messages.findByStatus(MessageStatus.SENT, PAGEABLE))
                 .thenReturn(new PageImpl<>(List.of(), PAGEABLE, 0));
 
-        service.history("sent", PAGEABLE);
-        service.history("SENT", PAGEABLE);
+        service.history("sent", null, PAGEABLE);
+        service.history("SENT", null, PAGEABLE);
 
         verify(messages, times(2)).findByStatus(MessageStatus.SENT, PAGEABLE);
         verify(messages, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void summaryCountsTheCorrelationStates() {
+        when(messages.countByCorrelationIdAndStatus(ID, MessageStatus.PENDING)).thenReturn(1L);
+        when(messages.countByCorrelationIdAndStatus(ID, MessageStatus.PROCESSING)).thenReturn(2L);
+        when(messages.countByCorrelationIdAndStatus(ID, MessageStatus.SENT)).thenReturn(3L);
+        when(messages.countByCorrelationIdAndStatus(ID, MessageStatus.FAILED)).thenReturn(4L);
+
+        var summary = service.summary(ID);
+
+        assertThat(summary.pending()).isEqualTo(1);
+        assertThat(summary.processing()).isEqualTo(2);
+        assertThat(summary.sent()).isEqualTo(3);
+        assertThat(summary.failed()).isEqualTo(4);
     }
 
     @Test

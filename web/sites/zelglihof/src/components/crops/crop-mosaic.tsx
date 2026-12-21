@@ -120,6 +120,10 @@ function specialCrops(): Crop[] {
 					name: "erbsen",
 					alt: m.zelglihof_crops_peas_alt(),
 				},
+				{
+					name: "erbsen-feld",
+					alt: m.zelglihof_crops_peas_alt_2(),
+				},
 			],
 		},
 		{
