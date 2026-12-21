@@ -20,25 +20,6 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-  mailboxes:
-    default:
-      host: ${MESSAGING_SMTP_HOST}
-      port: ${MESSAGING_SMTP_PORT}
-      username: ${MESSAGING_SMTP_USERNAME:}
-      password: ${MESSAGING_SMTP_PASSWORD:}
-      auth: ${MESSAGING_SMTP_AUTH:false}
-      tls: ${MESSAGING_SMTP_TLS:false}
-      tls-required: ${MESSAGING_SMTP_TLS_REQUIRED:false}
-      sender: ${MESSAGING_SENDER_EMAIL:root@oliumbi.ch}
-    zelglihof-newsletter:
-      host: ${MESSAGING_NEWSLETTER_SMTP_HOST:${MESSAGING_SMTP_HOST}}
-      port: ${MESSAGING_NEWSLETTER_SMTP_PORT:${MESSAGING_SMTP_PORT}}
-      username: ${MESSAGING_NEWSLETTER_SMTP_USERNAME:}
-      password: ${MESSAGING_NEWSLETTER_SMTP_PASSWORD:}
-      auth: ${MESSAGING_NEWSLETTER_SMTP_AUTH:${MESSAGING_SMTP_AUTH:false}}
-      tls: ${MESSAGING_NEWSLETTER_SMTP_TLS:${MESSAGING_SMTP_TLS:false}}
-      tls-required: ${MESSAGING_NEWSLETTER_SMTP_TLS_REQUIRED:${MESSAGING_SMTP_TLS_REQUIRED:false}}
-      sender: ${MESSAGING_NEWSLETTER_SENDER_EMAIL:newsletter@zelglihof-maegenwil.ch}
 management:
   # The mail indicator opens an SMTP connection on every probe. A transient
   # provider or DNS failure must not make the service unready; delivery failures
@@ -59,6 +40,25 @@ springdoc:
     enabled: false
 messaging:
   authorization-token: ${MESSAGING_INTERNAL_AUTHORIZATION_TOKEN}
+  mailboxes:
+    default:
+      host: ${MESSAGING_SMTP_HOST}
+      port: ${MESSAGING_SMTP_PORT}
+      username: ${MESSAGING_SMTP_USERNAME:}
+      password: ${MESSAGING_SMTP_PASSWORD:}
+      auth: ${MESSAGING_SMTP_AUTH:false}
+      tls: ${MESSAGING_SMTP_TLS:false}
+      tls-required: ${MESSAGING_SMTP_TLS_REQUIRED:false}
+      sender: ${MESSAGING_SENDER_EMAIL:root@oliumbi.ch}
+    zelglihof-newsletter:
+      host: ${MESSAGING_NEWSLETTER_SMTP_HOST:${MESSAGING_SMTP_HOST}}
+      port: ${MESSAGING_NEWSLETTER_SMTP_PORT:${MESSAGING_SMTP_PORT}}
+      username: ${MESSAGING_NEWSLETTER_SMTP_USERNAME:}
+      password: ${MESSAGING_NEWSLETTER_SMTP_PASSWORD:}
+      auth: ${MESSAGING_NEWSLETTER_SMTP_AUTH:${MESSAGING_SMTP_AUTH:false}}
+      tls: ${MESSAGING_NEWSLETTER_SMTP_TLS:${MESSAGING_SMTP_TLS:false}}
+      tls-required: ${MESSAGING_NEWSLETTER_SMTP_TLS_REQUIRED:${MESSAGING_SMTP_TLS_REQUIRED:false}}
+      sender: ${MESSAGING_NEWSLETTER_SENDER_EMAIL:newsletter@zelglihof-maegenwil.ch}
   worker:
     # Worst case is batch-size x (connect + read + write timeout) = 10 x 15s =
     # 150s, well below the lease. Raising either number without rechecking that
