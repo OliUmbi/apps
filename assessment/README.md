@@ -8,6 +8,8 @@ This directory holds the interface-first assessment artifacts for splitting `app
 
 Phase 0 draft: [standards-draft/](standards-draft/README.md) contains the minimal standards/handbook skeleton, agent rules and templates pending the final repo name/workspace decision.
 
+Phase 2 drafts: [adrs/](adrs/README.md) contains proposed ADRs 001–012 covering modules/Modulith, persistence, OpenAPI/client, sessions, errors/validation, templates, assets, degraded mode, migrations/DB roles, workspace/repo split, standards/design and release/compatibility. None are accepted or implemented yet.
+
 ## Rules
 
 - Inventory one fixed snapshot/tag; never a moving working tree.
@@ -36,8 +38,8 @@ Phase 0 draft: [standards-draft/](standards-draft/README.md) contains the minima
 
 ## Next actions
 
-1. Review A11 candidate endpoint grouping/schema for the three vertical slices and resolve open contract details.
-2. Decide A10 workspace option and repo naming/CI ownership; draft minimal standards/handbook skeleton.
-3. Complete A3 full column/role/constraint map and A2 DTO/config/storage map.
-4. Build the three slice spikes/walking-skeleton proof once A11 v0 is accepted.
+1. Owner review/acceptance of A11 contract v0 and ADR-001–ADR-012; resolve open questions (workspace option, repo name, session/template/asset/error details).
+2. Draft minimal standards/handbook repo from the Phase 0 draft once naming/workspace is decided.
+3. Complete A3 full column/role/constraint map and A2 DTO/config/storage map (partially done).
+4. Build the three slice spikes/walking-skeleton proof once A11/ADRs are accepted.
 5. Review A4 package splits (`contracts`, `assets`, `analytics`, `http-client`/service clients) against the contract.
