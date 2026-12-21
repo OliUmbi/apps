@@ -7,6 +7,7 @@
 
 - **Host:** single Debian server (`oliumbi-server-01`), Podman + Quadlet systemd units; Caddy edge on 80/443; PostgreSQL 18; monitoring containers (Prometheus, Alertmanager, Grafana, node-exporter, blackbox, postgres-exporter).
 - **App containers:** `postgres`, `identity`, `messaging`, `assets`, `jublawoma`, `unclet`, `zelglihof`, `oliumbi`, `studio`, `caddy`, monitoring stack; images pinned by release tag (`2026.12.21.3` current).
+- **Env/secret template families:** `env-{postgres,migrate,identity,messaging,assets,studio,jublawoma,unclet,zelglihof,oliumbi,caddy,grafana,postgres-exporter}.j2`; database URL without credentials + per-role password + internal bearer tokens + site email/sender/newsletter mailbox keys; secrets rendered `no_log` from vault. Local dev uses `infrastructure/.env.dev`/compose.
 - **Deploy:** Ansible roles `server`, `app`, `dyndns`, `backup`, `housekeep`; `deploy.yml` renders units/env, pulls images, runs one-shot `apps-migrate`, provisions DB roles, starts units in dependency order. WSL control host sync via `apps-sync`; vault at `ansible/group_vars/all/vault.yml`.
 - **Local dev:** `infrastructure/compose.dev.yaml` + `.env.dev`; Postgres/Flyway/roles/Mailpit + sites/services; dev URLs localhost:8000-8004/8081-8083/8025.
 - **Caddy:** `infrastructure/caddy/Caddyfile`; wildcard certs via DNS-01; baseline security headers/CSP; rate limits public 20/2s, login 10/min; body limits 10MB public / 55MB Studio; static asset caching rules.

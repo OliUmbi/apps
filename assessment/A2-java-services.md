@@ -15,6 +15,7 @@
 ## Configuration/environment observed
 
 - `identity`, `messaging`, `assets` each run as separate Spring Boot containers with internal bearer token env vars; database per-service credentials; messaging SMTP env (shared + newsletter mailbox); assets media path/storage env.
+- Ansible env templates (`ansible/roles/app/templates/env-*.j2`) render `DATABASE_URL` without credentials, per-role `*_DATABASE_PASSWORD`, internal bearer tokens, site request/newsletter emails, messaging sender/SMTP keys and newsletter mailbox keys from vault. Secrets are rendered with `no_log`; production secrets are not in repo.
 - Service docs/OpenAPI disabled outside dev; actuator health/prometheus enabled; integration tests are PostgreSQL-gated (Testcontainers/CI Postgres).
 
 ## Target mapping

@@ -21,6 +21,14 @@
 
 Migrations: `V001`–`V017` (V007 intentionally unused). Current production head is V017; V013–V017 applied 2026-12-21.
 
+## Roles, constraints and lifecycle notes (from V001–V017)
+
+- **Roles:** nine `NOLOGIN` roles without passwords in migrations: `identity`, `messaging`, `assets`, `studio`, `jublawoma`, `unclet`, `zelglihof`, `oliumbi` (counter only), `monitoring` (`pg_monitor`). Credentials provisioned per environment after migrations (dev compose roles service; production Ansible after migrate); no password literals in repo.
+- **Grants/default privileges:** V001 grants schema usage/default table privileges; `studio` has cross-site/analytics/queue access; site roles have own schema + queue INSERT + analytics; `oliumbi` only analytics counter; `monitoring` stats views only. V013 adds notification view/preference grants, RLS scoping site roles to own recipients/preferences/inbox inserts, and no `oliumbi` access.
+- **Constraints:** CHECK domains for promotion/event/donation windows, positive quantities/steps, review stars 1–5, workflow status domains, campaign recipient count, message lifecycle/attempts, document slot key format, image alt ≤300, notification title/body bounds. Unique nullable `submission_id` indexes on five public-submission tables are idempotency keys.
+- **Lifecycle:** products/variants archive via `archived_at`/`archived_by` (not status); reservation cancellation one-way with `stock_restored` exactly once; queued campaigns irreversible; donation commitments/reservations keep snapshots with parent `ON DELETE SET NULL`; image/document references are `RESTRICT` (V017) with usage-aware deletion.
+- **Target:** platform owns schema/migrations/roles; runtime/migration roles separate; backup/restore/monitoring explicit exceptions; cleanup in platform. Schema cleanup later must preserve these semantics or deliberately redesign with tests.
+
 ## Known cross-cutting data concerns
 
 - **Transactions/locks/idempotency:** public submissions (donations, reservations, reviews, inquiries, newsletter) and stock/donation capacity use transactions/row locks and idempotency; exact per-use-case map pending from data packages.

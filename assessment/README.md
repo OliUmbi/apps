@@ -27,7 +27,7 @@ This directory holds the interface-first assessment artifacts for splitting `app
 | A6 | [Infrastructure & operations](A6-infrastructure-operations.md) | Started | High-level runtime/deploy/backup/cleanup/monitoring map recorded; full env/secret/route matrix pending |
 | A7 | [API & tooling](A7-api-tooling.md) | Started | Current service conventions and target questions recorded |
 | A8 | Target schema & domain model | Blocked until split checkpoint | Schema cleanup is a later project |
-| A9 | Risk register & test baseline | Pending | Use plan risk register and A12 initially |
+| A9 | [Test baseline & parity strategy](A9-test-baseline.md) | Started | Current commands/suites/CI gates mapped; parity strategy and gaps recorded |
 | A10 | [Repo split & workspace](A10-repo-workspace.md) | Started | Target repo map, workspace options, extraction/release/agent workflow recorded; owner decisions open |
 | A11 | [Interface contract & candidate endpoints](A11-interface-contract.md) | Draft v0 | 92 candidate endpoints/groups in [A11-endpoint-candidates.csv](A11-endpoint-candidates.csv); detailed draft in [A11-contract-v0.md](A11-contract-v0.md); owner review and slice spikes next |
 | A12 | [Workaround-risk register](A12-workaround-risks.md) | Started | Risks from plan D-P18 captured with design/test/stop owners |
