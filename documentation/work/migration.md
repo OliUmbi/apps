@@ -17,7 +17,7 @@ end at V017 (V008 Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012
 the newsletter unsubscribe column, V013 account notifications, V014 image alt
 text, V015 mailboxes and campaign delivery, V016 document slots and V017
 restrictive asset references; the monitoring role is in V001); production is
-still on V012 and the next release applies V013–V017. V007 is intentionally unused, and the old empty Oliumbi placeholder migration is removed with its
+on V017 (applied 2026-12-21). V007 is intentionally unused, and the old empty Oliumbi placeholder migration is removed with its
 schema/role reserved in V001. Deploy mechanics are in
 [deployment](../operations/deployment.md); the cutover sequence is below.
 
@@ -35,7 +35,7 @@ schema/role reserved in V001. Deploy mechanics are in
 
 Use the [owner-led manual migration checklist](manual-migration-checklist.md)
 (D16); no importer will be built. The replacement schema in the repository is at
-the V017 baseline (production applies V013–V017 on the next release) until
+the V017 baseline (applied in production on 2026-12-21) until
 the first accepted production import freezes it.
 
 - **Discover**: row counts, invalid references, status values, duplicates,

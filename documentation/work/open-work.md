@@ -440,9 +440,8 @@ Deployment shape: ghcr images pinned by tag, systemd units from
   Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 newsletter
   unsubscribe, V013 account notifications, V014 image alt text, V015 mailboxes
   and campaign delivery, V016 document slots, V017 restrictive asset references;
-  the monitoring role is in V001); production is still on V012 until the next
-  release applies V013–V017; the baseline freezes at the first accepted
-  import. The `api.*`/`admin.*` retirement stays
+  the monitoring role is in V001); production is on V017 (applied 2026-12-21);
+  the baseline freezes at the first accepted import. The `api.*`/`admin.*` retirement stays
   open above. Follow [migration](migration.md#cutover-playbook).
 - [x] Check whether 5432/8080/8000 on the current server are reachable from the
   internet (legacy exposure). (checked 2026-11-11 - not reachable; the new stack

@@ -13,7 +13,7 @@ content. Keep source extracts, mapping notes and production values outside git.
 - [ ] Real email is disabled for rehearsal. Historical records will not create
       queue rows or notifications.
 - [ ] The replacement schema is at the accepted pinned migration baseline (V017
-      in the repository; production applies V013–V017 on the next release)
+      in the repository; production is on V017 as of 2026-12-21)
       before the first accepted import.
 
 ## Map before copying

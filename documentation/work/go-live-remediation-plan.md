@@ -64,8 +64,8 @@ not live only in frozen review evidence.
    V008 Jublawoma, V009 Uncle-T, V010 Zelglihof, V011 analytics, V012 newsletter
    unsubscribe, V013 notifications, V014 image alt text, V015 mailboxes and
    campaign delivery, V016 document slots and V017 restrictive asset references;
-   the monitoring role is in V001); production is on V012 and the next release
-   applies V013–V017. Never use an out-of-order V007; after the first import use
+   the monitoring role is in V001); production is on V017 (applied 2026-12-21);
+   the next change starts at V018. Never use an out-of-order V007; after the first import use
    append-only expand/backfill/verify/contract migrations.
 6. Do not retire legacy until reconciliation, the observation window, final
    encrypted archives and restore evidence are accepted.

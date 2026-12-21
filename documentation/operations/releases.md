@@ -9,6 +9,7 @@ tag actually running afterwards.
 
 | Date (UTC) | Tag deployed | Source commit | Migration | Verified by | Result | Rollback target | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 | `2026.12.21.2` | `6f90941` | `V017` | Agent | pass with notes | `2026.11.30` | Mailbox routing, document slots, restrictive asset references, retention policy, campaign delivery summary and Zelglihof content; V013–V017 applied. `2026.12.21` failed messaging startup (ambiguous constructor), `2026.12.21.1` failed with no bound mailboxes (YAML placed under `spring`), fixed in `2026.12.21.2`. Pre-deploy backup pulled; all units healthy; public sites/Studio 200; legacy document fallback redirects to PDF; CSP/security headers present; public rate limit returns 429; alerts empty. Live SMTP, Studio login/browser flows and first housekeeping run left to owner. |
 | 2026-11-30 | `2026.11.30` | `aac45c8` | `V012` | Oliver | pass with notes | `2026.11.29.7` | Messaging no longer probes SMTP from readiness; `Service5xxRate` excludes `/actuator/health*`. Over 24h there were no non-health 5xx, only 66 health 503s from the mail/DNS probe. The first deploy used the stale control tree and kept the old rule until `apps-sync` and a second run (TD-25). |
 | 2026-11-29 | `2026.11.29.7` | `2879e3c` | `V012` | Oliver | pass | `2026.11.29.6` | Uncle-T service steps no longer print numbers. Zelglihof feed copy now says all animal feed comes from the farm's fields; the pea photo moved off the Bohnen tile to Erbsen and the asset is renamed `erbsen` (`bohnen.jpg` now 404). All app containers on the tag. |
 | 2026-11-29 | `2026.11.29.6` | `0d54b29` | `V012` | Oliver | pass | `2026.11.29.5` | Review expansion no longer retries a failed page fetch; the analytics counter spec now isolates itself from persisted daily rows. Live: 2 cards, expand to 13, collapse to 2. All app containers on the tag. |
@@ -25,8 +26,8 @@ intentionally unused, V008–V010 the site schemas, V011 analytics, V012 the
 newsletter unsubscribe column, V013 account-bound notification preferences,
 inbox and scoped recipient access, V014 image alt text, V015 mailboxes and
 campaign delivery, V016 document slots and V017 restrictive asset references;
-the monitoring role is in V001). Production is still on V012; the next release
-applies V013–V017. The next change after that starts at V018. CI builds every image without pushing, and a
+the monitoring role is in V001). Production is on V017; the next change starts
+at V018. CI builds every image without pushing, and a
 release tag publishes the same matrix with pinned base/tool images, actions and
 the Caddy plugin. `latest` is never a deployment source.
 
@@ -34,7 +35,7 @@ the Caddy plugin. `latest` is never a deployment source.
 
 - **Tag** - the immutable image tag passed to `deploy.yml`.
 - **Source commit** - the commit the tag points at.
-- **Migration** - the highest Flyway version applied (production currently V012; the repository contains V013–V017).
+- **Migration** - the highest Flyway version applied (production is on V017; the repository head is V017).
 - **Verified by** - the person who ran the checklist.
 - **Result** - pass, pass with notes, or rolled back. A rollback row records the
   failing tag and the tag that is now running.

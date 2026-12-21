@@ -134,7 +134,8 @@ Adopted to move the server off Docker Engine ([deployment plan](../history/deplo
   Zelglihof, V011 analytics, V012 the optional newsletter unsubscribe column,
   V013 account notifications and inbox, V014 canonical image alt text, V015
   mailboxes and campaign delivery, V016 document slots, and V017 restrictive
-  asset references. Production is still on V012 and applies V013–V017 next.
+  asset references. Production is on V017 (applied 2026-12-21); the next change
+  starts at V018.
   The Oliumbi content schema and role stay in
   V001; the role is provisioned only for the shared anonymous counter.
   Submission idempotency lives in V008–V010 with the tables it protects. Once
