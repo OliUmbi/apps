@@ -8,7 +8,12 @@ This directory holds the interface-first assessment artifacts for splitting `app
 
 Phase 0 draft: [standards-draft/](standards-draft/README.md) contains the minimal standards/handbook skeleton, agent rules and templates pending the final repo name/workspace decision.
 
-Phase 2 drafts: [adrs/](adrs/README.md) contains proposed ADRs 001–012 covering modules/Modulith, persistence, OpenAPI/client, sessions, errors/validation, templates, assets, degraded mode, migrations/DB roles, workspace/repo split, standards/design and release/compatibility. None are accepted or implemented yet.
+Phase 2 drafts: [adrs/](adrs/README.md) contains ADRs 001–012, accepted 2026-12-22 with owner clarifications (no generic content module/SOLID; JPA default with clear-benefit escape hatches; code-first OpenAPI; opaque session spike; logical template naming; semantic release tags `vMAJOR.MINOR.PATCH`).
+
+Implementation started:
+- `standards` repo initialized with taxonomy, agent rules, verification guide and repo templates.
+- `platform` repo initialized with Spring Boot 4.1.2 / Java 25 / Spring Modulith walking skeleton, shared request-id/error envelope, Flyway V001–V017 baseline, first Jublawoma events read model and PostgreSQL-gated integration test/CI.
+- `web` and `infrastructure` remain empty until their extraction phases.
 
 ## Rules
 
