@@ -1,6 +1,6 @@
 # ADR-009 — Migrations, backup, monitoring and database roles
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2/3  
 **Related:** D-P09, D-P10, D-P11, R9/R11/R18
 

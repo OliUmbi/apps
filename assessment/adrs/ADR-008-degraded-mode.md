@@ -1,6 +1,6 @@
 # ADR-008 — Degraded mode and static/legal pages
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / web boundary  
 **Related:** D-P06, D-P17, W-05
 

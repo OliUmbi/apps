@@ -1,6 +1,6 @@
 # ADR-012 — Release, compatibility and environment manifest
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2/5/7  
 **Related:** D-P04, D-P12, D-P13, R10/R20
 
@@ -14,6 +14,7 @@ Currently one `apps` tag pins all images; per-site containers deploy together. A
 - Platform must be able to release backward-compatibly without updating every consumer. Generated client/spec checks in CI.
 - During transition, web+platform release together as one coordinated release; split release only after separation implemented; independent releases after split checkpoint.
 - Infrastructure owns an environment manifest pinning exact platform/web image tags and versions per environment; per-site web images remain independently deployable; rollback is a manifest/tag change plus compatibility policy.
+- Release tags use `vMAJOR.MINOR.PATCH` (major.minor.bugfix), not date tags. Platform API versions (`/api/v1`) are independent of image release tags.
 - Keep `apps` as rollback target until split stable; record release log/rollback target.
 - Consumer inventory/metrics track old endpoint use; mobile support policy defined before mobile release.
 

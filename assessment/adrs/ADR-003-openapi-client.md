@@ -1,6 +1,6 @@
 # ADR-003 — OpenAPI and generated client
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / API contract  
 **Related:** D-P03, D-P07, D-P12, D-P13, R5/R20
 

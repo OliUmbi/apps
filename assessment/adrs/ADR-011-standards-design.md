@@ -1,6 +1,6 @@
 # ADR-011 — Standards and design boundary
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 0 / ongoing  
 **Related:** D-P16, R22
 

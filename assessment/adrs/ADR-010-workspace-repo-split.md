@@ -1,6 +1,6 @@
 # ADR-010 — Workspace and repository split
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 0/5  
 **Related:** D-P03, D-P16, D-P19, R10/R14/R22
 
@@ -14,6 +14,7 @@
 - Add a small workspace/dev entry point (repo or manifest) containing clone/bootstrap scripts, local compose for platform+web+Postgres+Mailpit, seed data, E2E/contract harness and workspace map; no product code in workspace.
 - Use `git filter-repo`/subtree for meaningful history; preserve `apps` tags/archive; fresh repos where history is noise.
 - Transition releases ship web+platform together; after checkpoint independent tags with backward-compatible API. Infrastructure environment manifest pins exact images/versions per environment.
+- Release tags use `vMAJOR.MINOR.PATCH` (major.minor.bugfix) semantic versioning, not date tags. Existing `apps` date tags remain historical; new repos start at `v0.x.y`.
 - Per-repo README/AGENTS; workspace root AGENTS map; one worktree/branch per work package; generated files never hand-edited; contract-first cross-repo changes.
 
 ## Alternatives / tradeoffs

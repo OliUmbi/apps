@@ -1,6 +1,6 @@
 # ADR-001 — Platform modules and Spring Modulith
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / platform foundation  
 **Related:** D-P01, D-P02, D-P14, R4/R19/R21
 
@@ -12,7 +12,8 @@
 
 - One Spring Boot application, one deployable, one database ownership boundary.
 - Use Spring Modulith for module boundaries and verification after confirming compatibility with Spring Boot 4.1.2 / Java 25.
-- Initial modules: `identity`, `assets`, `messaging`, `notifications`, `content` (site/product modules inside or separate as assessment shows), `submissions`, `analytics`, `reporting`, `shared`.
+- Initial modules: shared capabilities `identity`, `assets`, `messaging`, `notifications`, `analytics`, `reporting`, `shared`, plus site/product domain modules (for example `jublawoma`, `unclet`, `zelglihof`).
+- **No generic content module.** Content is domain-specific; do not introduce a generic CMS/content abstraction. Follow SOLID principles; shared abstractions only after a real second consumer proves the need.
 - Each module owns its tables/data; no cross-module repository/table access. Cross-module reads go through public module interfaces or deliberate read models owned by the reading module.
 - Use Modulith event publication/outbox for transactional side effects (email/notification/queue) where it reduces coupling; simple synchronous reads stay direct calls. Plan retention/cleanup of event publication rows.
 - Project/tenant scoping is enforced in module APIs/queries; not a substitute for Spring Modulith.

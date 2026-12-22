@@ -1,6 +1,6 @@
 # ADR-002 — Persistence approach
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / platform foundation  
 **Related:** D-P01, R6
 
@@ -10,8 +10,9 @@ Existing `identity`, `messaging`, `assets` use Spring Data JPA/Hibernate with Fl
 
 ## Decision (recommended)
 
-- Use Spring Data JPA/Hibernate for domain entities and transactional use cases, consistent with existing Java services.
-- Allow JdbcClient (or jOOQ if a concrete need appears) for deliberate complex read/reporting models where ORM queries would be awkward or slow; decide per module and document.
+- Use Spring Data JPA/Hibernate for domain entities and transactional use cases, consistent with existing Java services. JPA is the default; it also covers custom queries where needed.
+- Non-JPA approaches are allowed only when they bring a clear benefit. JdbcClient is the preferred escape hatch for deliberate complex read/reporting models where ORM queries would be awkward or slow; decide per module and document.
+- jOOQ must prove real value over JdbcClient before adoption; do not add it by default.
 - Keep Flyway migrations as the single schema source of truth; integration tests apply migrations from zero against real PostgreSQL.
 - Use `@Transactional` at use-case boundaries; row locks (`FOR UPDATE`) and idempotency keys explicit in repositories/use cases; no lazy-loading in controllers/API serialization.
 

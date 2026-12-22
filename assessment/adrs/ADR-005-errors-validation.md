@@ -1,6 +1,6 @@
 # ADR-005 — Errors, validation and translation
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / API contract  
 **Related:** D-P06, D-P07, D-P12, W-02/W-20
 

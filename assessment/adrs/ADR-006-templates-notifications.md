@@ -1,6 +1,6 @@
 # ADR-006 — Templates, notifications and outbox
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / notifications slice  
 **Related:** D-P08, D-P14, W-01/W-03/W-10
 
@@ -11,7 +11,7 @@ Email copy/templates currently live in `web/packages/*-data/*.email.ts` and impo
 ## Decision (recommended)
 
 - Platform owns transactional/notification email templates and localized content; UI/validation/error copy remains in web.
-- Templates are versioned: `templateKey@version` tied to message/event contract; old endpoints/message contracts resolve old template versions.
+- Template naming/version schema must be logical and consistent. Use lowercase kebab/dot segments: `<project>.<domain>.<event>@v<major>` (for example `zelglihof.reservation.notification@v1`); bump the major version when template fields/message contract change. Old endpoint/message contracts resolve old template versions.
 - Templates declare required/optional variables and types; strict escaping/no arbitrary code (SSTI prevention); preview/test send; abuse/recipient limits for campaign/test sends.
 - Store rendered snapshot or compact abbreviation plus template version metadata in delivery/notification records so later template changes do not rewrite history.
 - Use transactional outbox/event publication for notification/email side effects inside the submission transaction; workers are idempotent and handle retries.

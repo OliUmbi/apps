@@ -1,6 +1,6 @@
-# Platform migration ADRs (draft)
+# Platform migration ADRs
 
-**Status:** Proposed — Phase 2 drafts for owner review; none implemented.  
+**Status:** Accepted (2026-12-22) — implementation starts with the walking skeleton.  
 **Plan:** [backend-platform-migration-plan.md](../../documentation/work/backend-platform-migration-plan.md)  
 **Assessment:** [assessment/README.md](../README.md)
 

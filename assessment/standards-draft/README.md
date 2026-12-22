@@ -22,7 +22,7 @@
 - Verification commands are exact and documented per repo; no silent skipped suites.
 - Secrets never enter source, docs, logs or generated artifacts; production data never enters dev fixtures.
 - Cross-repo changes use explicit work packages; generated files are never hand-edited.
-- Release tags are immutable; deployment pins exact image tags and records the deployed manifest/rollback target.
+- Release tags are immutable `vMAJOR.MINOR.PATCH` (major.minor.bugfix), not date tags; deployment pins exact image tags and records the deployed manifest/rollback target.
 
 ## Templates and guides (draft)
 

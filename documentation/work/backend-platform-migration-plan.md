@@ -1,6 +1,6 @@
 # Platform / Web / Infrastructure migration plan
 
-**Status:** In progress — Phase 0/1 started (see [assessment/README.md](../../assessment/README.md))
+**Status:** In progress — Phase 0/1 complete enough; ADR-001–012 accepted (2026-12-22); walking skeleton next (see [assessment/README.md](../../assessment/README.md))
 **Scope:** Split `apps` into independently owned `platform`, `web`, `standards`, `infrastructure` and (later) `mobile`, with `design` evolving as the design-language project. Archive `apps` only after the split is live and stable.
 **Plan rule:** no implementation phase starts until the preceding gate is accepted. The platform/web interface contract comes first and is derived from current database usage. Keep the current `apps` deployment working until the split release is verified.
 
@@ -276,7 +276,7 @@ Produce an ADR per area with options considered, chosen option and consequences:
 
 ### 6.6 Infrastructure, repo and standards boundary
 
-- Image contracts, tag format, env contract, migration execution trigger, environment manifest pinning exact `platform`/`web` images per environment.
+- Image contracts, tag format (`vMAJOR.MINOR.PATCH` semantic versioning, not date tags), env contract, migration execution trigger, environment manifest pinning exact `platform`/`web` images per environment.
 - CI split: per-repo workflows/tags; during transition web+platform release together; after split checkpoint independent releases with backward-compatible API.
 - Local dev: workspace manifest/small workspace repo with one-command stack for `web` + `platform` + Postgres + Mailpit, seeded dev data, shared E2E/contract harness; no production data.
 - Standards/handbook stays minimal: taxonomy, templates, AGENTS/README/ADR/work-register conventions, verification/release/security rules, workspace map; tools help rather than restrict.

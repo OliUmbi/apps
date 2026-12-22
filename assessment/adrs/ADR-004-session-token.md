@@ -1,6 +1,6 @@
 # ADR-004 — Session, token and CSRF
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / auth spike  
 **Related:** D-P04, D-P05, D-P06, R3
 

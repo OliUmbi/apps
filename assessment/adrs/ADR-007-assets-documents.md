@@ -1,6 +1,6 @@
 # ADR-007 — Assets and documents
 
-**Status:** Proposed  
+**Status:** Accepted (2026-12-22)  
 **Phase:** 2 / assets slice  
 **Related:** D-P15, W-07
 
