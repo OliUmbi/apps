@@ -1,6 +1,6 @@
 # Platform / Web / Infrastructure migration plan
 
-**Status:** In progress — ADR-001–012 accepted (2026-12-22); `standards` repo initialized and `platform` walking skeleton + first Jublawoma events read model started (see [assessment/README.md](../../assessment/README.md))
+**Status:** In progress — ADR-001–012 accepted (2026-12-22); `standards` initialized; `platform` foundation + Jublawoma public reads + identity sessions + assets metadata implemented with tests; `web`/`infrastructure` placeholders; no production changes (see [assessment/README.md](../../assessment/README.md) and `platform/documentation/assumptions.md`)
 **Scope:** Split `apps` into independently owned `platform`, `web`, `standards`, `infrastructure` and (later) `mobile`, with `design` evolving as the design-language project. Archive `apps` only after the split is live and stable.
 **Plan rule:** no implementation phase starts until the preceding gate is accepted. The platform/web interface contract comes first and is derived from current database usage. Keep the current `apps` deployment working until the split release is verified.
 
